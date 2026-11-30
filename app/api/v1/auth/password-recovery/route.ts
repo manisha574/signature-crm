@@ -1,9 +1,10 @@
 import { createSupabaseServerClient } from "@/src/lib/auth/supabase";
-import { checkRateLimit } from "@/src/lib/auth/rate-limit";
+import { consumeDistributedRateLimit } from "@/src/lib/auth/distributed-rate-limit";
 import { jsonError, jsonSuccess } from "@/src/lib/http/response";
+import { writeAudit } from "@/src/lib/auth/audit";
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0] ?? "unknown";
-  if (!checkRateLimit(`recovery:${ip}`, 3, 300_000))
+  if (!(await consumeDistributedRateLimit(`recovery:${ip}`, 3, 300)))
     return jsonError("RATE_LIMITED", "Too many recovery requests.", 429);
   let body: unknown;
   try {
@@ -16,5 +17,6 @@ export async function POST(request: Request) {
     return jsonError("INVALID_REQUEST", "A valid identifier is required.", 400);
   const supabase = await createSupabaseServerClient();
   await supabase.auth.resetPasswordForEmail(email);
+  await writeAudit("PASSWORD_RECOVERY_REQUESTED", null, null, { identifierType: "email" });
   return jsonSuccess(null);
 }

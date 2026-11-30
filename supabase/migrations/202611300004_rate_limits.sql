@@ -1,0 +1,5 @@
+create table public.auth_rate_limits (key text primary key, count integer not null default 0, reset_at timestamptz not null);
+alter table public.auth_rate_limits enable row level security;
+revoke all on public.auth_rate_limits from anon, authenticated;
+grant select, insert, update, delete on public.auth_rate_limits to service_role;
+create or replace function public.consume_rate_limit(p_key text, p_limit integer, p_window_seconds integer) returns boolean language plpgsql security definer set search_path = public as $$ declare current_row public.auth_rate_limits%rowtype; begin select * into current_row from public.auth_rate_limits where key = p_key for update; if not found or current_row.reset_at <= now() then insert into public.auth_rate_limits(key,count,reset_at) values(p_key,1,now() + make_interval(secs => p_window_seconds)) on conflict(key) do update set count=1,reset_at=excluded.reset_at; return true; end if; if current_row.count >= p_limit then return false; end if; update public.auth_rate_limits set count=count+1 where key=p_key; return true; end; $$;

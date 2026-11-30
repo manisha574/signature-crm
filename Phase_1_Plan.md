@@ -1,4 +1,5 @@
 # SIGNATURE DEVELOPERS â€” REAL ESTATE CRM
+
 ## Phase 1: Authentication, Role-Based Access & Associate ID Creation
 
 **Project:** Signature â€” Real Estate CRM  
@@ -36,10 +37,10 @@ The system must distinguish between an account type, an office role and an assoc
 
 There are three office account roles:
 
-| Role | Purpose |
-|---|---|
-| Super Admin | Highest-level system authority. Global administration and user/role oversight. |
-| Admin | Office operations and registration approval. Admin approval alone is sufficient where the workflow allows Admin approval. |
+| Role                | Purpose                                                                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Super Admin         | Highest-level system authority. Global administration and user/role oversight.                                                           |
+| Admin               | Office operations and registration approval. Admin approval alone is sufficient where the workflow allows Admin approval.                |
 | In-Office Associate | A new office-based associate account type. It is separate from Super Admin and Admin, and separate from the field associate rank ladder. |
 
 ### 2.2 Field associate hierarchy
@@ -137,17 +138,17 @@ The sponsor/creator relationship must be assigned and validated by the server. D
 
 Use this initial matrix from the current business workflow:
 
-| Logged-in creator | Ranks they may create |
-|---|---|
-| PA | None |
-| SPA | PA |
-| TM | SPA, PA |
-| AGM | TM, SPA, PA |
-| BM | AGM and all lower ranks |
-| RBM | BM and all lower ranks |
-| ZBM | RBM and all lower ranks |
-| EBP / EP | ZBM and all lower ranks |
-| CBP / CP | EBP and all lower ranks |
+| Logged-in creator | Ranks they may create   |
+| ----------------- | ----------------------- |
+| PA                | None                    |
+| SPA               | PA                      |
+| TM                | SPA, PA                 |
+| AGM               | TM, SPA, PA             |
+| BM                | AGM and all lower ranks |
+| RBM               | BM and all lower ranks  |
+| ZBM               | RBM and all lower ranks |
+| EBP / EP          | ZBM and all lower ranks |
+| CBP / CP          | EBP and all lower ranks |
 
 â€œAll lower ranksâ€ means all ranks beneath the creator in the defined hierarchy, not equal or higher ranks.
 
@@ -267,6 +268,7 @@ At minimum:
 The existing joining routes remain:
 
 **A. Personal Plot Booking**
+
 - Project
 - Plot
 - Amount
@@ -274,6 +276,7 @@ The existing joining routes remain:
 - Proof upload, where required
 
 **B. Customer Reference**
+
 - No personal payment UTR is required.
 - The account follows the restricted/limited access rule until the configured customer-reference condition is met.
 
@@ -456,17 +459,17 @@ The UI may hide unavailable actions, but backend enforcement remains mandatory.
 
 The final schema must align with the existing project database. These are logical entities, not a mandate to duplicate tables if equivalent structures already exist.
 
-| Entity | Purpose / key fields |
-|---|---|
-| `users` | `id`, login identifier, password hash, account type, status, timestamps |
-| `office_roles` or role assignment | User ID, office role, active flag |
-| `associate_profiles` | User ID, SG ID, rank, referral ID, sponsor SG ID, creator ID |
-| `customer_profiles` | User/profile ID, SG ID if applicable, contact details, created-by user and associate SG ID |
-| `investor_profiles` | User/profile ID, SG ID if applicable, contact details, created-by user and associate SG ID |
-| `associate_registrations` | Applicant, requested rank, sponsor, creator, joining method, status, decision metadata |
-| `invitation_tokens` | User/registration, token hash, expiry, used/revoked timestamps |
-| `role_permissions` | Role/rank, resource, action, allowed flag |
-| `audit_logs` | Actor, action, target, before/after state, timestamp, metadata |
+| Entity                            | Purpose / key fields                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------ |
+| `users`                           | `id`, login identifier, password hash, account type, status, timestamps                    |
+| `office_roles` or role assignment | User ID, office role, active flag                                                          |
+| `associate_profiles`              | User ID, SG ID, rank, referral ID, sponsor SG ID, creator ID                               |
+| `customer_profiles`               | User/profile ID, SG ID if applicable, contact details, created-by user and associate SG ID |
+| `investor_profiles`               | User/profile ID, SG ID if applicable, contact details, created-by user and associate SG ID |
+| `associate_registrations`         | Applicant, requested rank, sponsor, creator, joining method, status, decision metadata     |
+| `invitation_tokens`               | User/registration, token hash, expiry, used/revoked timestamps                             |
+| `role_permissions`                | Role/rank, resource, action, allowed flag                                                  |
+| `audit_logs`                      | Actor, action, target, before/after state, timestamp, metadata                             |
 
 Use foreign keys, unique constraints and indexes. Enforce unique SG IDs and any approved unique login identifiers at database level.
 
@@ -476,35 +479,35 @@ Use foreign keys, unique constraints and indexes. Enforce unique SG IDs and any 
 
 These acceptance tests are mandatory. They must pass through both the UI and direct API/backend requests wherever applicable.
 
-| Test ID | Scenario | Expected result |
-|---|---|---|
-| AT-01 | SPA creates PA | Allowed; pending approval created. |
-| AT-02 | PA creates SPA | Blocked server-side. |
-| AT-03 | SPA creates TM | Blocked server-side. |
-| AT-04 | TM creates SPA/PA | Allowed. |
-| AT-05 | Associate adds customer | Customer created with associate attribution. |
-| AT-06 | Associate adds investor | Investor created with associate attribution. |
-| AT-09 | Admin approves registration | Approved without Super Admin approval. |
-| AT-10 | Super Admin approves registration | Approved without Admin approval. |
-| AT-11 | Concurrent dual approval | Only first valid decision recorded. |
-| AT-12 | Expired/reused magic link | Rejected. |
+| Test ID | Scenario                          | Expected result                              |
+| ------- | --------------------------------- | -------------------------------------------- |
+| AT-01   | SPA creates PA                    | Allowed; pending approval created.           |
+| AT-02   | PA creates SPA                    | Blocked server-side.                         |
+| AT-03   | SPA creates TM                    | Blocked server-side.                         |
+| AT-04   | TM creates SPA/PA                 | Allowed.                                     |
+| AT-05   | Associate adds customer           | Customer created with associate attribution. |
+| AT-06   | Associate adds investor           | Investor created with associate attribution. |
+| AT-09   | Admin approves registration       | Approved without Super Admin approval.       |
+| AT-10   | Super Admin approves registration | Approved without Admin approval.             |
+| AT-11   | Concurrent dual approval          | Only first valid decision recorded.          |
+| AT-12   | Expired/reused magic link         | Rejected.                                    |
 
 ### Additional essential security tests
 
 The listed AT cases above must be preserved exactly. The following additional tests are recommended to make the phase safe to release:
 
-| Test ID | Scenario | Expected result |
-|---|---|---|
-| SEC-01 | User manually calls API to create a rank above their authority | Rejected by backend. |
-| SEC-02 | User changes sponsor SG ID in request payload | Server ignores/rejects tampering; authenticated sponsor is retained. |
-| SEC-03 | Associate attempts to approve own registration | Rejected. |
-| SEC-04 | Customer attempts to read another customer's record | Rejected. |
-| SEC-05 | Investor attempts to read another investor's record | Rejected. |
-| SEC-06 | Suspended user uses an existing session | Access rejected; session invalidated. |
-| SEC-07 | Two users redeem the same invitation token simultaneously | At most one succeeds. |
-| SEC-08 | Duplicate SG ID generation is attempted concurrently | Database guarantees uniqueness; no duplicate IDs. |
-| SEC-09 | In-Office Associate attempts Admin/Super Admin action | Rejected. |
-| SEC-10 | In-Office Associate attempts field associate creation before permission is approved | Rejected. |
+| Test ID | Scenario                                                                            | Expected result                                                      |
+| ------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| SEC-01  | User manually calls API to create a rank above their authority                      | Rejected by backend.                                                 |
+| SEC-02  | User changes sponsor SG ID in request payload                                       | Server ignores/rejects tampering; authenticated sponsor is retained. |
+| SEC-03  | Associate attempts to approve own registration                                      | Rejected.                                                            |
+| SEC-04  | Customer attempts to read another customer's record                                 | Rejected.                                                            |
+| SEC-05  | Investor attempts to read another investor's record                                 | Rejected.                                                            |
+| SEC-06  | Suspended user uses an existing session                                             | Access rejected; session invalidated.                                |
+| SEC-07  | Two users redeem the same invitation token simultaneously                           | At most one succeeds.                                                |
+| SEC-08  | Duplicate SG ID generation is attempted concurrently                                | Database guarantees uniqueness; no duplicate IDs.                    |
+| SEC-09  | In-Office Associate attempts Admin/Super Admin action                               | Rejected.                                                            |
+| SEC-10  | In-Office Associate attempts field associate creation before permission is approved | Rejected.                                                            |
 
 **Note:** The user-specified test numbering skips AT-07 and AT-08. Preserve the supplied IDs; do not renumber them without approval.
 
