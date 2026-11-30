@@ -224,20 +224,20 @@ Investor return formula, payout frequency and investment terms are
 
 # 3. Permanent ID, referral and sponsor logic
 
-Recommended ID format: `SG` + six digits, e.g. `SG000123`. Generate
+Recommended ID format: `SD` + six digits, e.g. `SD000123`. Generate
 using a database-safe unique sequence.
 
   -----------------------------------------------------------------------
   Field                               Rule
   ----------------------------------- -----------------------------------
-  Permanent SG ID                     Unique and never changes
+  Permanent SD ID                     Unique and never changes
 
-  Associate Referral ID               Same value as that associate's SG
+  Associate Referral ID               Same value as that associate's SD
                                       ID; do not create a second referral
                                       code
 
   Sponsor ID                          Separate field storing referring
-                                      associate's SG ID
+                                      associate's SD ID
 
   Current Rank                        Changes only after approved
                                       promotion
@@ -249,9 +249,9 @@ using a database-safe unique sequence.
                                       approver, reason
   -----------------------------------------------------------------------
 
-Promotion must not create a new account or change SG ID, Referral ID,
+Promotion must not create a new account or change SD ID, Referral ID,
 Sponsor ID, downline, bookings or commission history. Customers and
-Investors also get permanent SG IDs but no associate rank.
+Investors also get permanent SD IDs but no associate rank.
 
 # 4. Associate joining and registration
 
@@ -262,7 +262,7 @@ Two joining routes are supported.
 Applicant has personally booked a plot and paid the required joining
 amount.
 
-Required: - Applicant name and mobile - Proposed rank - Sponsor SG ID
+Required: - Applicant name and mobile - Proposed rank - Sponsor SD ID
 (auto-filled from logged-in sponsor) - Project and plot from inventory -
 Amount paid - UTR/transaction reference - Proof upload if required
 
@@ -271,7 +271,7 @@ Sponsor login → Add Associate → choose allowed junior rank
 → basic details → Personal Plot Booking
 → project + plot + amount + UTR
 → validate rank/mobile/required fields
-→ generate permanent SG ID + invitation
+→ generate permanent SD ID + invitation
 → Pending Approval → notify Admin AND Super Admin
 → either Admin OR Super Admin verifies and approves
 → payment confirmed received
@@ -296,7 +296,7 @@ customer.
 Sponsor login → Add Associate → choose allowed junior rank
 → basic details → Customer Reference
 → no personal UTR required
-→ generate permanent SG ID + invitation
+→ generate permanent SD ID + invitation
 → Pending Approval → notify Admin AND Super Admin
 → either Admin OR Super Admin approves
 → applicant opens invitation and sets password
@@ -319,7 +319,7 @@ financially qualified sale.
 -   Mobile Number
 -   Rank to be created
 -   Joining Method: Personal Plot Booking / Customer Reference
--   Sponsor SG ID (auto-filled/read-only)
+-   Sponsor SD ID (auto-filled/read-only)
 -   For Personal Plot Booking only: Project, Plot, Amount,
     UTR/reference, optional proof
 
@@ -376,7 +376,7 @@ Avoid cluttering the first popup with unnecessary accounting fields.
 -   Share actions may open WhatsApp/SMS/email with a pre-filled message;
     sender confirms sending.
 -   Applicant opens link → validate → Congratulations screen → show
-    permanent SG ID → enter/confirm new password → save → mark token
+    permanent SD ID → enter/confirm new password → save → mark token
     used → role/state-specific dashboard.
 -   Expired, used, revoked or wrong-user token must be rejected.
 -   Password stored as secure hash, never plain text.
@@ -399,7 +399,7 @@ Avoid cluttering the first popup with unnecessary accounting fields.
 ## 5.2 Customer data
 
 Capture as applicable: - Name, mobile, email, address - Project of
-interest - Enquiry source - Interested plot/type - Creator/associate SG
+interest - Enquiry source - Interested plot/type - Creator/associate SD
 ID - Visit/appointment/follow-up - KYC/document references only where
 required
 
@@ -413,7 +413,7 @@ after booking, or by Admin invitation? Does customer need approval?
 ## 5.3 Investor
 
 -   Separate account type and investor form.
--   Optional Sponsor Code/SG ID.
+-   Optional Sponsor Code/SD ID.
 -   Record investment and payment.
 -   Verify payment before sponsor commission.
 -   Investor login issuance and activation follow approved policy.
@@ -483,7 +483,7 @@ plot/booking and collector.
 
 ## 8.1 Payment fields
 
-Customer name/ID; Associate name/SG ID where applicable; Project; Plot;
+Customer name/ID; Associate name/SD ID where applicable; Project; Plot;
 Payment Type (Booking/EMI/PLC/EDC/Other); Amount; Date/time; Mode
 (Cash/UPI/Bank Transfer/Cheque/Razorpay); UTR/reference; proof if
 applicable; Payment Received By; status; verifier/approver metadata.
@@ -592,7 +592,7 @@ are possible.
 ## 8.8 Payment dashboard filters and summaries
 
 Filters: Month/Year, custom date range, Project, Customer name/ID,
-Associate name/SG ID, Payment Type, Payment Mode, Status, Payment
+Associate name/SD ID, Payment Type, Payment Mode, Status, Payment
 Received By.
 
 Summaries: Total Approved Collection, Booking Collection, EMI
@@ -806,7 +806,7 @@ ranks are not currently defined. Do not invent them.
     final authority policy.
 -   Record previous rank, new rank, date, approver, reason and history.
 -   Recalculate recruitment permissions after promotion.
--   Keep permanent SG ID, Referral ID, Sponsor ID, downline and history
+-   Keep permanent SD ID, Referral ID, Sponsor ID, downline and history
     unchanged.
 
 ``` text
@@ -884,7 +884,7 @@ automatically show Super Admin-only analytics.
 
 ## Associate dashboard
 
-Own rank/SG ID/sponsor; direct juniors and permitted team size; own
+Own rank/SD ID/sponsor; direct juniors and permitted team size; own
 customers/bookings/sales; promotion progress; own commission/payout;
 permitted downline; onboarding progress and next action.
 
@@ -971,7 +971,7 @@ appropriate, reason and request reference.
 
 ## Data integrity
 
-Unique SG ID; duplicate checks for mobile and UTR/reference; single-use
+Unique SD ID; duplicate checks for mobile and UTR/reference; single-use
 invitation; no double booking; no duplicate payment/receipt; idempotent
 gateway webhook; no silent attribution overwrite; no deletion of
 financial history.
@@ -1131,7 +1131,7 @@ Do not silently assume any of these:
     first-customer requirement.
 -   [ ] Customer-reference route remains limited until first customer is
     added.
--   [ ] SG ID and associate Referral ID are same and permanent.
+-   [ ] SD ID and associate Referral ID are same and permanent.
 -   [ ] Magic link is single-use, expiring and user-bound.
 -   [ ] Only Admin/Super Admin maintain project/plot master.
 -   [ ] Unavailable plots cannot be booked.
@@ -1151,7 +1151,7 @@ Do not silently assume any of these:
 -   [ ] Payout lifecycle follows Generated → Verified → Approved →
     Payable → Paid.
 -   [ ] Promotion creates eligibility alert, not automatic promotion.
--   [ ] Manual promotion retains SG
+-   [ ] Manual promotion retains SD
     ID/referral/sponsor/downline/history.
 -   [ ] Customer and Investor data isolation passes.
 -   [ ] Associate sees only own/permitted downline data.
