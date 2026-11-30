@@ -169,6 +169,8 @@ export const API_PERMISSION_REGISTRY = {
   "GET:/api/v1/permissions": PERMISSIONS.DASHBOARD_VIEW,
   "GET:/api/v1/audit-logs": PERMISSIONS.AUDIT_VIEW,
 } as const;
+export const ASSOCIATE_CREATION_MATRIX: Record<AssociateRank, readonly AssociateRank[]> = { PA: [], SPA: ["PA"], TM: ["PA", "SPA"], AGM: ["PA", "SPA", "TM"], BM: ["PA", "SPA", "TM", "AGM"], RBM: ["PA", "SPA", "TM", "AGM", "BM"], ZBM: ["PA", "SPA", "TM", "AGM", "BM", "RBM"], EBP: ["PA", "SPA", "TM", "AGM", "BM", "RBM", "ZBM"], CBP: ["PA", "SPA", "TM", "AGM", "BM", "RBM", "ZBM", "EBP"] };
+export function canCreateAssociate(creator: string, target: AssociateRank): boolean { return creator in ASSOCIATE_CREATION_MATRIX ? ASSOCIATE_CREATION_MATRIX[creator as AssociateRank].includes(target) : creator === "ADMIN" || creator === "SUPER_ADMIN"; }
 export function effectiveRole(account: {
   account_type: AccountType;
   office_role: OfficeRole | null;

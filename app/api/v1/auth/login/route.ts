@@ -1,6 +1,7 @@
 import { createSupabaseServerClient } from "@/src/lib/auth/supabase";
 import { checkRateLimit } from "@/src/lib/auth/rate-limit";
 import { jsonError, jsonSuccess } from "@/src/lib/http/response";
+import { writeAudit } from "@/src/lib/auth/audit";
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0] ?? "unknown";
   if (!checkRateLimit(`login:${ip}`, 5))
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
   });
   if (error || !data.session)
     return jsonError("INVALID_CREDENTIALS", "Invalid credentials.", 401);
+  await writeAudit("LOGIN_SUCCESS", data.user.id, data.user.id, { identifierType: "email" });
   return jsonSuccess({
     userId: data.user.id,
     expiresAt: data.session.expires_at ?? null,
