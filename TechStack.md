@@ -227,7 +227,7 @@ this example.
         and registration.
     -   Approving/rejecting a registration.
     -   Consuming a single-use invitation.
-    -   Generating a unique permanent SD ID.
+    -   Generating a unique permanent SG ID.
 9.  Use server-side trusted identity/JWT claims to determine the actor.
     Never trust `created_by`, `sponsor_id`, `owner_id`, rank or account
     status supplied by the browser.
@@ -302,7 +302,7 @@ Enforce valid combinations at the database/application boundary.
 Build permissions as data, not scattered hard-coded checks.
 
 -   Maintain a permission catalogue with stable permission keys,
-    e.g. `associates.create`, `registrations.approve`,
+    e.g.Â `associates.create`, `registrations.approve`,
     `customers.create`.
 -   Maintain role/rank-to-permission assignments.
 -   Maintain a page/navigation registry that maps each page or route to
@@ -330,7 +330,7 @@ text referral code.
 
 Keep these concepts distinct:
 
--   **Associate ID / SD ID:** permanent identity of an associate.
+-   **Associate ID / SG ID:** permanent identity of an associate.
 -   **Sponsor / referred-by associate:** the immediate associate who
     referred the new associate.
 -   **Created by:** the authenticated user who performed the
@@ -344,7 +344,7 @@ the authorised office user to select an existing sponsor if business
 policy permits; otherwise allow an explicitly un-sponsored/root account.
 Always store the actual creator separately from the sponsor.
 
-Recommended data model: - `associate_profiles` with unique `sd_id`,
+Recommended data model: - `associate_profiles` with unique `sg_id`,
 `rank`, and profile identity. - `associate_relationships` or equivalent
 with `associate_id`, `sponsor_associate_id`, `created_by_user_id`,
 `created_at`, and relationship status. - Optionally a closure table such
@@ -356,7 +356,7 @@ associate unless the business explicitly approves multiple
 sponsorships. - Prevent self-sponsorship and cycles. - Do not let an
 associate edit their sponsor or referral relationship. - Preserve
 relationship history; do not silently re-parent an associate. - Rank
-promotion must not alter SD ID, sponsor, referral identity or downline.
+promotion must not alter SG ID, sponsor, referral identity or downline.
 
 ### Associate visibility rule
 
@@ -380,14 +380,14 @@ bypasses these rules.
 For Admin and Super Admin, visibility is governed by their office
 permissions, not associate tree scope.
 
-## 8. SD ID and referral integrity
+## 8. SG ID and referral integrity
 
--   Generate permanent SD IDs on the server/database using a sequence or
+-   Generate permanent SG IDs on the server/database using a sequence or
     collision-safe mechanism.
 -   Enforce uniqueness in PostgreSQL.
--   Never reuse an SD ID, including after rejection, deactivation or
+-   Never reuse an SG ID, including after rejection, deactivation or
     deletion.
--   For associates, referral ID equals their permanent SD ID if the
+-   For associates, referral ID equals their permanent SG ID if the
     business retains that convention.
 -   Store sponsor relationship separately; do not confuse the referral
     ID with the sponsor ID.

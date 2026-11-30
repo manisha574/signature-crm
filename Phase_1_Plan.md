@@ -1,7 +1,7 @@
-# SIGNATURE DEVELOPERS — REAL ESTATE CRM
+# SIGNATURE DEVELOPERS â€” REAL ESTATE CRM
 ## Phase 1: Authentication, Role-Based Access & Associate ID Creation
 
-**Project:** Signature — Real Estate CRM  
+**Project:** Signature â€” Real Estate CRM  
 **Business:** Signature Developers / Eco Vista, Dhanbad, Jharkhand  
 **Document:** Phase 1 Developer Implementation README  
 **Version:** 1.0  
@@ -47,7 +47,7 @@ There are three office account roles:
 The existing field associate hierarchy remains unchanged:
 
 ```text
-PA → SPA → TM → AGM → BM → RBM → ZBM → EBP → CBP
+PA â†’ SPA â†’ TM â†’ AGM â†’ BM â†’ RBM â†’ ZBM â†’ EBP â†’ CBP
 ```
 
 - PA = Property Associate
@@ -86,7 +86,7 @@ A user must not have contradictory combinations, such as `account_type=CUSTOMER`
 
 Implement:
 
-- Login using the approved identifier (mobile/email/SD ID, as configured).
+- Login using the approved identifier (mobile/email/SG ID, as configured).
 - Secure password hashing using a modern password-hashing algorithm. Never store plaintext passwords.
 - Logout and server-side session/token invalidation.
 - Session expiry and refresh handling.
@@ -98,7 +98,7 @@ Implement:
 
 ### 3.2 Authorisation
 
-Authentication answers “Who is signed in?” Authorisation answers “What is this user allowed to do?”
+Authentication answers â€œWho is signed in?â€ Authorisation answers â€œWhat is this user allowed to do?â€
 
 Every protected backend endpoint and database operation must verify:
 
@@ -149,7 +149,7 @@ Use this initial matrix from the current business workflow:
 | EBP / EP | ZBM and all lower ranks |
 | CBP / CP | EBP and all lower ranks |
 
-“All lower ranks” means all ranks beneath the creator in the defined hierarchy, not equal or higher ranks.
+â€œAll lower ranksâ€ means all ranks beneath the creator in the defined hierarchy, not equal or higher ranks.
 
 ### 4.3 Office authorities
 
@@ -159,7 +159,7 @@ Use this initial matrix from the current business workflow:
 - Neither approval authority needs approval from the other.
 - An approval action must be recorded only once. See Section 8.
 
-### 4.4 In-Office Associate — new role
+### 4.4 In-Office Associate â€” new role
 
 Create **In-Office Associate** as a separate office role. It must not be confused with a field rank such as PA or SPA.
 
@@ -179,14 +179,14 @@ The developer must implement the role so its permissions can be configured witho
 
 ## 5. Permanent IDs, sponsor and attribution
 
-### 5.1 Permanent SD ID
+### 5.1 Permanent SG ID
 
-Generate a unique permanent SD ID for each account type that requires an SD ID, using a database-safe sequence or equivalent collision-proof mechanism.
+Generate a unique permanent SG ID for each account type that requires an SG ID, using a database-safe sequence or equivalent collision-proof mechanism.
 
 Example format:
 
 ```text
-SD000123
+SG000123
 ```
 
 Requirements:
@@ -202,9 +202,9 @@ Requirements:
 
 For field associates:
 
-- `sd_id` is the permanent identity.
-- `referral_id` is the same value as the associate's permanent SD ID.
-- `sponsor_sd_id` identifies the associate who created/referred the new associate.
+- `sg_id` is the permanent identity.
+- `referral_id` is the same value as the associate's permanent SG ID.
+- `sponsor_sg_id` identifies the associate who created/referred the new associate.
 - Creator and sponsor attribution must be immutable in normal user flows.
 - Preserve the original creator/sponsor relationship in the audit history.
 
@@ -214,7 +214,7 @@ Do not allow a user to replace their sponsor by editing a form or API payload.
 
 When an associate creates a Customer or Investor:
 
-- Save the authenticated associate's SD ID as the creator/associate attribution.
+- Save the authenticated associate's SG ID as the creator/associate attribution.
 - Save the creator user ID as an immutable reference.
 - Do not accept attribution solely from a client-supplied form field.
 - Do not silently overwrite existing attribution when a duplicate customer/investor is found.
@@ -228,27 +228,27 @@ When an associate creates a Customer or Investor:
 
 ```text
 Associate signs in
-       ↓
+       â†“
 Opens "Add Associate"
-       ↓
+       â†“
 Server loads ranks this creator is allowed to create
-       ↓
+       â†“
 Creator selects an allowed junior rank
-       ↓
+       â†“
 Enters applicant details and joining route
-       ↓
+       â†“
 Server validates rank, mobile, required fields and sponsor
-       ↓
+       â†“
 Server creates pending associate registration
-       ↓
-Permanent SD ID + secure invitation token generated
-       ↓
+       â†“
+Permanent SG ID + secure invitation token generated
+       â†“
 Registration appears in Admin and Super Admin approval queues
-       ↓
+       â†“
 Admin OR Super Admin makes the first valid decision
-       ↓
+       â†“
 Applicant uses invitation link and sets password
-       ↓
+       â†“
 Account access is determined by approved joining route/status
 ```
 
@@ -261,7 +261,7 @@ At minimum:
 - Email (if required by the configured login policy)
 - Requested associate rank
 - Joining method
-- Sponsor SD ID (read-only, server-derived where possible)
+- Sponsor SG ID (read-only, server-derived where possible)
 - Required joining details for the selected joining method
 
 The existing joining routes remain:
@@ -297,10 +297,10 @@ An authenticated Associate can add a Customer.
 On successful creation:
 
 - Create the customer record.
-- Store the authenticated associate's SD ID and user ID as attribution.
+- Store the authenticated associate's SG ID and user ID as attribution.
 - Validate required fields.
 - Check for duplicate mobile/email according to configured uniqueness policy.
-- Return the new Customer ID/SD ID and creation status.
+- Return the new Customer ID/SG ID and creation status.
 - Do not allow the associate to assign the customer to another associate by changing request parameters.
 
 ### 7.2 Investor creation
@@ -310,10 +310,10 @@ An authenticated Associate can add an Investor.
 On successful creation:
 
 - Create the investor record.
-- Store the authenticated associate's SD ID and user ID as attribution.
+- Store the authenticated associate's SG ID and user ID as attribution.
 - Validate required fields.
 - Check for duplicates.
-- Return the new Investor ID/SD ID and creation status.
+- Return the new Investor ID/SG ID and creation status.
 - Do not allow the associate to spoof another associate's attribution.
 
 ### 7.3 Access boundaries
@@ -324,7 +324,7 @@ Exact field-level visibility and whether an associate can view another associate
 
 ---
 
-## 8. Registration approval — Admin OR Super Admin
+## 8. Registration approval â€” Admin OR Super Admin
 
 ### 8.1 Approval rule
 
@@ -402,21 +402,21 @@ Invitation tokens must be:
 
 ```text
 Registration approved
-       ↓
+       â†“
 Applicant receives invitation URL
-       ↓
+       â†“
 Server validates token hash, expiry, status and user binding
-       ↓
-Valid → password setup page
-       ↓
+       â†“
+Valid â†’ password setup page
+       â†“
 Applicant sets password
-       ↓
+       â†“
 Server securely hashes password
-       ↓
+       â†“
 Token is atomically marked USED
-       ↓
+       â†“
 Account activation/access state is evaluated
-       ↓
+       â†“
 Applicant can sign in
 ```
 
@@ -460,15 +460,15 @@ The final schema must align with the existing project database. These are logica
 |---|---|
 | `users` | `id`, login identifier, password hash, account type, status, timestamps |
 | `office_roles` or role assignment | User ID, office role, active flag |
-| `associate_profiles` | User ID, SD ID, rank, referral ID, sponsor SD ID, creator ID |
-| `customer_profiles` | User/profile ID, SD ID if applicable, contact details, created-by user and associate SD ID |
-| `investor_profiles` | User/profile ID, SD ID if applicable, contact details, created-by user and associate SD ID |
+| `associate_profiles` | User ID, SG ID, rank, referral ID, sponsor SG ID, creator ID |
+| `customer_profiles` | User/profile ID, SG ID if applicable, contact details, created-by user and associate SG ID |
+| `investor_profiles` | User/profile ID, SG ID if applicable, contact details, created-by user and associate SG ID |
 | `associate_registrations` | Applicant, requested rank, sponsor, creator, joining method, status, decision metadata |
 | `invitation_tokens` | User/registration, token hash, expiry, used/revoked timestamps |
 | `role_permissions` | Role/rank, resource, action, allowed flag |
 | `audit_logs` | Actor, action, target, before/after state, timestamp, metadata |
 
-Use foreign keys, unique constraints and indexes. Enforce unique SD IDs and any approved unique login identifiers at database level.
+Use foreign keys, unique constraints and indexes. Enforce unique SG IDs and any approved unique login identifiers at database level.
 
 ---
 
@@ -496,13 +496,13 @@ The listed AT cases above must be preserved exactly. The following additional te
 | Test ID | Scenario | Expected result |
 |---|---|---|
 | SEC-01 | User manually calls API to create a rank above their authority | Rejected by backend. |
-| SEC-02 | User changes sponsor SD ID in request payload | Server ignores/rejects tampering; authenticated sponsor is retained. |
+| SEC-02 | User changes sponsor SG ID in request payload | Server ignores/rejects tampering; authenticated sponsor is retained. |
 | SEC-03 | Associate attempts to approve own registration | Rejected. |
 | SEC-04 | Customer attempts to read another customer's record | Rejected. |
 | SEC-05 | Investor attempts to read another investor's record | Rejected. |
 | SEC-06 | Suspended user uses an existing session | Access rejected; session invalidated. |
 | SEC-07 | Two users redeem the same invitation token simultaneously | At most one succeeds. |
-| SEC-08 | Duplicate SD ID generation is attempted concurrently | Database guarantees uniqueness; no duplicate IDs. |
+| SEC-08 | Duplicate SG ID generation is attempted concurrently | Database guarantees uniqueness; no duplicate IDs. |
 | SEC-09 | In-Office Associate attempts Admin/Super Admin action | Rejected. |
 | SEC-10 | In-Office Associate attempts field associate creation before permission is approved | Rejected. |
 
@@ -578,8 +578,8 @@ The following points are not fully specified and must be confirmed rather than g
 1. **In-Office Associate permissions:** Can this role create field associate IDs? If yes, which ranks and under whose sponsor attribution?
 2. **In-Office Associate customer/investor access:** Can it add Customers and Investors? Can it view only its own records or office-wide records?
 3. **Office role creation:** Can Admin create another Admin, or only Super Admin? Can either office role create In-Office Associate accounts?
-4. **Login identifier:** Mobile, email, SD ID, or a combination?
-5. **Customer/Investor SD ID:** Confirm whether these profiles receive permanent SD IDs at creation or only when login is issued.
+4. **Login identifier:** Mobile, email, SG ID, or a combination?
+5. **Customer/Investor SG ID:** Confirm whether these profiles receive permanent SG IDs at creation or only when login is issued.
 6. **Invitation expiry:** Confirm the expiry duration and resend/rate limits.
 7. **Customer duplicate handling:** Confirm whether mobile number must be globally unique and the authorised duplicate-link process.
 8. **Investor duplicate handling:** Confirm the unique fields and duplicate-link process.
@@ -621,7 +621,7 @@ Phase 1 is complete only when:
 6. Provide a test account for each role and rank in a non-production environment.
 7. Provide screenshots or a short recording of each acceptance test.
 8. Do not use production personal data in development/testing.
-9. Do not hard-code credentials, secrets, SD IDs, invitation tokens or permission decisions.
+9. Do not hard-code credentials, secrets, SG IDs, invitation tokens or permission decisions.
 10. Raise the client decisions in Section 16 before making assumptions that affect hierarchy, attribution or account access.
 
 **Phase 1 release gate:** No production release until the client confirms the open decisions that affect In-Office Associate permissions, account activation and identity attribution.

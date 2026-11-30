@@ -106,21 +106,21 @@ Main business lifecycle:
 
 ``` text
 Admin creates Projects + Plots
-          ↓
+          â†“
 Customer / Investor / Associate onboarding
-          ↓
+          â†“
 Associate approval + joining conditions
-          ↓
-Customer enquiry → plot selection → booking
-          ↓
-Payment entry → verification → approval
-          ↓
-Money receipt → ledger → EMI / outstanding / reports
-          ↓
-Verified sale → commission → payout
-          ↓
-Team / sales criteria → promotion eligibility alert
-          ↓
+          â†“
+Customer enquiry â†’ plot selection â†’ booking
+          â†“
+Payment entry â†’ verification â†’ approval
+          â†“
+Money receipt â†’ ledger â†’ EMI / outstanding / reports
+          â†“
+Verified sale â†’ commission â†’ payout
+          â†“
+Team / sales criteria â†’ promotion eligibility alert
+          â†“
 Manual Admin or Super Admin promotion decision
 ```
 
@@ -137,7 +137,7 @@ Manual Admin or Super Admin promotion decision
                               |
                     ASSOCIATE NETWORK
                               |
-       PA → SPA → TM → AGM → BM → RBM → ZBM → EBP → CBP
+       PA â†’ SPA â†’ TM â†’ AGM â†’ BM â†’ RBM â†’ ZBM â†’ EBP â†’ CBP
 
        CUSTOMER                         INVESTOR
    Independent account              Independent account
@@ -224,20 +224,20 @@ Investor return formula, payout frequency and investment terms are
 
 # 3. Permanent ID, referral and sponsor logic
 
-Recommended ID format: `SD` + six digits, e.g. `SD000123`. Generate
+Recommended ID format: `SG` + six digits, e.g.Â `SG000123`. Generate
 using a database-safe unique sequence.
 
   -----------------------------------------------------------------------
   Field                               Rule
   ----------------------------------- -----------------------------------
-  Permanent SD ID                     Unique and never changes
+  Permanent SG ID                     Unique and never changes
 
-  Associate Referral ID               Same value as that associate's SD
+  Associate Referral ID               Same value as that associate's SG
                                       ID; do not create a second referral
                                       code
 
   Sponsor ID                          Separate field storing referring
-                                      associate's SD ID
+                                      associate's SG ID
 
   Current Rank                        Changes only after approved
                                       promotion
@@ -249,9 +249,9 @@ using a database-safe unique sequence.
                                       approver, reason
   -----------------------------------------------------------------------
 
-Promotion must not create a new account or change SD ID, Referral ID,
+Promotion must not create a new account or change SG ID, Referral ID,
 Sponsor ID, downline, bookings or commission history. Customers and
-Investors also get permanent SD IDs but no associate rank.
+Investors also get permanent SG IDs but no associate rank.
 
 # 4. Associate joining and registration
 
@@ -262,21 +262,21 @@ Two joining routes are supported.
 Applicant has personally booked a plot and paid the required joining
 amount.
 
-Required: - Applicant name and mobile - Proposed rank - Sponsor SD ID
+Required: - Applicant name and mobile - Proposed rank - Sponsor SG ID
 (auto-filled from logged-in sponsor) - Project and plot from inventory -
 Amount paid - UTR/transaction reference - Proof upload if required
 
 ``` text
-Sponsor login → Add Associate → choose allowed junior rank
-→ basic details → Personal Plot Booking
-→ project + plot + amount + UTR
-→ validate rank/mobile/required fields
-→ generate permanent SD ID + invitation
-→ Pending Approval → notify Admin AND Super Admin
-→ either Admin OR Super Admin verifies and approves
-→ payment confirmed received
-→ applicant opens invitation and sets password
-→ full permitted access
+Sponsor login â†’ Add Associate â†’ choose allowed junior rank
+â†’ basic details â†’ Personal Plot Booking
+â†’ project + plot + amount + UTR
+â†’ validate rank/mobile/required fields
+â†’ generate permanent SG ID + invitation
+â†’ Pending Approval â†’ notify Admin AND Super Admin
+â†’ either Admin OR Super Admin verifies and approves
+â†’ payment confirmed received
+â†’ applicant opens invitation and sets password
+â†’ full permitted access
 ```
 
 Entering a UTR is not proof that money has been received. Payment
@@ -293,16 +293,16 @@ Applicant does not personally buy a plot to join and will bring a
 customer.
 
 ``` text
-Sponsor login → Add Associate → choose allowed junior rank
-→ basic details → Customer Reference
-→ no personal UTR required
-→ generate permanent SD ID + invitation
-→ Pending Approval → notify Admin AND Super Admin
-→ either Admin OR Super Admin approves
-→ applicant opens invitation and sets password
-→ limited dashboard + permitted plot view + Add Customer only
-→ applicant adds at least one customer
-→ full permitted access
+Sponsor login â†’ Add Associate â†’ choose allowed junior rank
+â†’ basic details â†’ Customer Reference
+â†’ no personal UTR required
+â†’ generate permanent SG ID + invitation
+â†’ Pending Approval â†’ notify Admin AND Super Admin
+â†’ either Admin OR Super Admin approves
+â†’ applicant opens invitation and sets password
+â†’ limited dashboard + permitted plot view + Add Customer only
+â†’ applicant adds at least one customer
+â†’ full permitted access
 ```
 
 Approval alone is not sufficient for full access on this route. Before
@@ -319,7 +319,7 @@ financially qualified sale.
 -   Mobile Number
 -   Rank to be created
 -   Joining Method: Personal Plot Booking / Customer Reference
--   Sponsor SD ID (auto-filled/read-only)
+-   Sponsor SG ID (auto-filled/read-only)
 -   For Personal Plot Booking only: Project, Plot, Amount,
     UTR/reference, optional proof
 
@@ -375,9 +375,9 @@ Avoid cluttering the first popup with unnecessary accounting fields.
 -   Single-use, expiring and revocable.
 -   Share actions may open WhatsApp/SMS/email with a pre-filled message;
     sender confirms sending.
--   Applicant opens link → validate → Congratulations screen → show
-    permanent SD ID → enter/confirm new password → save → mark token
-    used → role/state-specific dashboard.
+-   Applicant opens link â†’ validate â†’ Congratulations screen â†’ show
+    permanent SG ID â†’ enter/confirm new password â†’ save â†’ mark token
+    used â†’ role/state-specific dashboard.
 -   Expired, used, revoked or wrong-user token must be rejected.
 -   Password stored as secure hash, never plain text.
 -   Link expiry and resend policy are **OPEN**.
@@ -399,7 +399,7 @@ Avoid cluttering the first popup with unnecessary accounting fields.
 ## 5.2 Customer data
 
 Capture as applicable: - Name, mobile, email, address - Project of
-interest - Enquiry source - Interested plot/type - Creator/associate SD
+interest - Enquiry source - Interested plot/type - Creator/associate SG
 ID - Visit/appointment/follow-up - KYC/document references only where
 required
 
@@ -413,7 +413,7 @@ after booking, or by Admin invitation? Does customer need approval?
 ## 5.3 Investor
 
 -   Separate account type and investor form.
--   Optional Sponsor Code/SD ID.
+-   Optional Sponsor Code/SG ID.
 -   Record investment and payment.
 -   Verify payment before sponsor commission.
 -   Investor login issuance and activation follow approved policy.
@@ -448,24 +448,24 @@ extend/release are **OPEN**.
 
 ``` text
 Authorised user selects/adds customer
-    ↓
+    â†“
 Select active project
-    ↓
+    â†“
 Load only Available plots
-    ↓
+    â†“
 Select plot
-    ↓
+    â†“
 Enter approved price, discount and charges
-    ↓
+    â†“
 Select Full Payment / EMI plan (if enabled)
-    ↓
+    â†“
 Reservation / booking request
-    ↓
+    â†“
 Record booking payment
-    ↓
+    â†“
 Verify payment and booking
-    ├─ Verified + approved: confirm booking, update plot status, issue receipt
-    └─ Not verified: keep pending/request correction; do not mark sold
+    â”œâ”€ Verified + approved: confirm booking, update plot status, issue receipt
+    â””â”€ Not verified: keep pending/request correction; do not mark sold
 ```
 
 Checks: customer valid; project active; plot available; plot still
@@ -483,7 +483,7 @@ plot/booking and collector.
 
 ## 8.1 Payment fields
 
-Customer name/ID; Associate name/SD ID where applicable; Project; Plot;
+Customer name/ID; Associate name/SG ID where applicable; Project; Plot;
 Payment Type (Booking/EMI/PLC/EDC/Other); Amount; Date/time; Mode
 (Cash/UPI/Bank Transfer/Cheque/Razorpay); UTR/reference; proof if
 applicable; Payment Received By; status; verifier/approver metadata.
@@ -492,17 +492,17 @@ applicable; Payment Received By; status; verifier/approver metadata.
 
 ``` text
 Admin searches Customer ID / Associate ID
-→ selects correct profile and booking
-→ enters amount, type, mode and transaction details
-→ verifies:
+â†’ selects correct profile and booking
+â†’ enters amount, type, mode and transaction details
+â†’ verifies:
    Cash: physically receive/count
    UPI/Bank: confirm credit in company account
    Cheque: wait for clearance
    Razorpay: verify gateway status/signature
-→ if verified, Admin approves immediately
-→ generate official receipt
-→ print/PDF/share
-→ update ledger, EMI, outstanding and reports
+â†’ if verified, Admin approves immediately
+â†’ generate official receipt
+â†’ print/PDF/share
+â†’ update ledger, EMI, outstanding and reports
 ```
 
 Verified office payment does **not** need separate Super Admin approval.
@@ -512,12 +512,12 @@ UTR alone is not proof of credit. Cheque is not approved until cleared.
 
 ``` text
 Customer/Associate submits details and proof
-→ Pending Verification
-→ Admin/authorised verifier checks bank evidence
-→ Verified: Approve
-→ Invalid: Reject with reason
-→ Incomplete: Correction Required
-→ approval triggers receipt + ledger + EMI + reports
+â†’ Pending Verification
+â†’ Admin/authorised verifier checks bank evidence
+â†’ Verified: Approve
+â†’ Invalid: Reject with reason
+â†’ Incomplete: Correction Required
+â†’ approval triggers receipt + ledger + EMI + reports
 ```
 
 ## 8.4 Razorpay / online
@@ -592,7 +592,7 @@ are possible.
 ## 8.8 Payment dashboard filters and summaries
 
 Filters: Month/Year, custom date range, Project, Customer name/ID,
-Associate name/SD ID, Payment Type, Payment Mode, Status, Payment
+Associate name/SG ID, Payment Type, Payment Mode, Status, Payment
 Received By.
 
 Summaries: Total Approved Collection, Booking Collection, EMI
@@ -651,10 +651,10 @@ Daily job:
 
 ``` text
 Find past-due installments not fully paid
-→ count consecutive missed EMIs
-→ set Green / Orange / Yellow / Red
-→ notify customer + originating associate on each new miss
-→ if Red, create Super Admin plot-release approval request
+â†’ count consecutive missed EMIs
+â†’ set Green / Orange / Yellow / Red
+â†’ notify customer + originating associate on each new miss
+â†’ if Red, create Super Admin plot-release approval request
 ```
 
 Red does not automatically release plot. Super Admin approves/rejects
@@ -667,7 +667,7 @@ penalty applies only if enabled in Settings.
 
 Original SRS formula:
 
-`Refund = Amount Paid − Commission − GST − Government Fee`
+`Refund = Amount Paid âˆ’ Commission âˆ’ GST âˆ’ Government Fee`
 
 -   Cancellation releases plot to Available after authorised
     cancellation.
@@ -700,8 +700,8 @@ All rates configurable in Settings, never hard-coded.
 
 ## 11.2 Commission base and eligibility
 
-Developer illustration used a ₹20,00,000 plot price less ₹50,000
-discount = ₹19,50,000 base. This is an example only. Confirm whether
+Developer illustration used a â‚¹20,00,000 plot price less â‚¹50,000
+discount = â‚¹19,50,000 base. This is an example only. Confirm whether
 PLC, EDC, GST, registration and other charges are included/excluded.
 
 Only approved/verified qualifying sales count. Pending, failed and
@@ -717,13 +717,13 @@ Higher ranks receive configured leadership rates where applicable.
 Developer's illustration suggests inactive upline can be skipped, but
 active definition and skip logic require sign-off.
 
-**OPEN:** If a rank is missing (e.g. PA directly under TM), does TM
+**OPEN:** If a rank is missing (e.g.Â PA directly under TM), does TM
 receive normal 1% leadership, the difference between TM and PA direct
 rates, or another rule? Do not invent formula.
 
 ## 11.4 Incentive
 
-Original client sheet: ₹3,000 per eligible plot if associate achieves
+Original client sheet: â‚¹3,000 per eligible plot if associate achieves
 100% of individual six-month sales target. Configurable amount; only
 verified eligible sales count.
 
@@ -743,48 +743,48 @@ overlap.
 
 # 12. Promotion and rank targets --- latest client clarification
 
-> This section reflects later client-provided criteria and 3×
+> This section reflects later client-provided criteria and 3Ã—
 > team-multiplication table. It differs from some earlier SRS sheet
 > values. Use this as the current working baseline only after written
 > client sign-off.
 
-Rank ladder: `PA → SPA → TM → AGM → BM → RBM → ZBM → EBP/EP → CBP/CP`
+Rank ladder: `PA â†’ SPA â†’ TM â†’ AGM â†’ BM â†’ RBM â†’ ZBM â†’ EBP/EP â†’ CBP/CP`
 
-## 12.1 PA → SPA
+## 12.1 PA â†’ SPA
 
 -   Minimum 10 eligible property sales within 6 months.
 -   Fully paid and verified sales.
 -   Eligibility notification only; no automatic promotion.
 
-## 12.2 SPA → TM
+## 12.2 SPA â†’ TM
 
 -   Minimum 5 Active PAs.
 -   Minimum 50 Eligible Property Sales.
 -   Both conditions must be met.
 -   Qualifying sales must be fully paid and verified.
 
-## 12.3 Higher-rank 3× active team structure
+## 12.3 Higher-rank 3Ã— active team structure
 
   -----------------------------------------------------------------------
   Promotion                           Required active downline
   ----------------------------------- -----------------------------------
-  TM → AGM                            3 Active SPAs + 15 Active PAs
+  TM â†’ AGM                            3 Active SPAs + 15 Active PAs
 
-  AGM → BM                            3 Active TMs + 9 Active SPAs + 45
+  AGM â†’ BM                            3 Active TMs + 9 Active SPAs + 45
                                       Active PAs
 
-  BM → RBM                            3 Active AGMs + 9 Active TMs + 27
+  BM â†’ RBM                            3 Active AGMs + 9 Active TMs + 27
                                       Active SPAs + 135 Active PAs
 
-  RBM → ZBM                           3 Active BMs + 9 Active AGMs + 27
+  RBM â†’ ZBM                           3 Active BMs + 9 Active AGMs + 27
                                       Active TMs + 81 Active SPAs + 405
                                       Active PAs
 
-  ZBM → EBP/EP                        3 Active RBMs + 9 Active BMs + 27
+  ZBM â†’ EBP/EP                        3 Active RBMs + 9 Active BMs + 27
                                       Active AGMs + 81 Active TMs + 243
                                       Active SPAs + 1,215 Active PAs
 
-  EBP/EP → CBP/CP                     3 Active ZBMs + 9 Active RBMs + 27
+  EBP/EP â†’ CBP/CP                     3 Active ZBMs + 9 Active RBMs + 27
                                       Active BMs + 81 Active AGMs + 243
                                       Active TMs + 729 Active SPAs +
                                       3,645 Active PAs
@@ -806,15 +806,15 @@ ranks are not currently defined. Do not invent them.
     final authority policy.
 -   Record previous rank, new rank, date, approver, reason and history.
 -   Recalculate recruitment permissions after promotion.
--   Keep permanent SD ID, Referral ID, Sponsor ID, downline and history
+-   Keep permanent SG ID, Referral ID, Sponsor ID, downline and history
     unchanged.
 
 ``` text
 Calculate active team + qualifying sales
-→ criteria complete?
+â†’ criteria complete?
    NO: show achieved/pending/% and keep current rank
    YES: notify Admin + Super Admin
-        → authorised manual decision
+        â†’ authorised manual decision
            APPROVE: update rank/permissions/history
            REJECT: retain rank + reason
            DEFER: retain rank + reason/review date
@@ -822,13 +822,13 @@ Calculate active team + qualifying sales
 
 **OPEN definitions:** Active associate; direct reports vs total
 downline; own vs downline sales; rolling vs fixed six months;
-cancelled/refunded booking treatment; whether SPA→TM 50 sales are own +
-downline or downline-only; direct vs total downline interpretation of 3×
+cancelled/refunded booking treatment; whether SPAâ†’TM 50 sales are own +
+downline or downline-only; direct vs total downline interpretation of 3Ã—
 structure; EBP/CBP annual criteria.
 
 # 13. Payout system
 
-Lifecycle: `Generated → Verified → Approved → Payable → Paid`
+Lifecycle: `Generated â†’ Verified â†’ Approved â†’ Payable â†’ Paid`
 
 Statement must separate: - Direct sales commission - Leadership
 commission - Individual target incentive - Investor sponsor commission -
@@ -884,7 +884,7 @@ automatically show Super Admin-only analytics.
 
 ## Associate dashboard
 
-Own rank/SD ID/sponsor; direct juniors and permitted team size; own
+Own rank/SG ID/sponsor; direct juniors and permitted team size; own
 customers/bookings/sales; promotion progress; own commission/payout;
 permitted downline; onboarding progress and next action.
 
@@ -908,15 +908,15 @@ only; associates own/permitted team; Customer/Investor own records only.
 
 # 17. Notifications
 
-In-app alerts: - New associate registration → Admin + Super Admin. -
-Registration approved/rejected → applicant + creator. - Invitation →
-applicant/creator. - New customer/investor → creator and Admin as
-configured. - Booking submitted → Admin/authorised verifier. - Payment
-verified/approved → customer, associate and office user. - EMI missed →
-customer + originating associate. - Red EMI → Super Admin approval
-request. - Promotion eligibility → Admin + Super Admin. - Promotion
-decision → associate. - Payout status → associate/approver. - Investor
-payment verification → approver and sponsor as configured.
+In-app alerts: - New associate registration â†’ Admin + Super Admin. -
+Registration approved/rejected â†’ applicant + creator. - Invitation â†’
+applicant/creator. - New customer/investor â†’ creator and Admin as
+configured. - Booking submitted â†’ Admin/authorised verifier. - Payment
+verified/approved â†’ customer, associate and office user. - EMI missed â†’
+customer + originating associate. - Red EMI â†’ Super Admin approval
+request. - Promotion eligibility â†’ Admin + Super Admin. - Promotion
+decision â†’ associate. - Payout status â†’ associate/approver. - Investor
+payment verification â†’ approver and sponsor as configured.
 
 Notification bell: unread count, mark read/all read, click through to
 authorised record. Original scope includes in-app notifications.
@@ -971,7 +971,7 @@ appropriate, reason and request reference.
 
 ## Data integrity
 
-Unique SD ID; duplicate checks for mobile and UTR/reference; single-use
+Unique SG ID; duplicate checks for mobile and UTR/reference; single-use
 invitation; no double booking; no duplicate payment/receipt; idempotent
 gateway webhook; no silent attribution overwrite; no deletion of
 financial history.
@@ -1038,10 +1038,10 @@ audit.
 # 22. Hosting, backup, handover and ownership
 
 Original quotation/agreement estimates (not guaranteed current
-prices): - Supabase Pro approx. ₹2,200/month. - Vercel Pro approx.
-₹1,760/month. - Option B estimate approx. ₹3,960/month. - DigitalOcean
-alternative approx. ₹1,056/month; Option C with Supabase Pro approx.
-₹3,256/month. - Razorpay estimate 2% + GST; some card types may be
+prices): - Supabase Pro approx. â‚¹2,200/month. - Vercel Pro approx.
+â‚¹1,760/month. - Option B estimate approx. â‚¹3,960/month. - DigitalOcean
+alternative approx. â‚¹1,056/month; Option C with Supabase Pro approx.
+â‚¹3,256/month. - Razorpay estimate 2% + GST; some card types may be
 higher. - Hosting/database/gateway costs are paid by client separately.
 
 Original SRS backup proposal: - Daily production DB backup, 7-day
@@ -1060,9 +1060,9 @@ this README/repository.
 
 # 23. Commercial scope reference
 
-Original quotation/agreement: - One-time development charge: ₹85,000. -
+Original quotation/agreement: - One-time development charge: â‚¹85,000. -
 First 3 months after delivery: bug fixes/support/reasonable enhancements
-free under agreement. - From month 4: ₹5,000/month maintenance; 15 days'
+free under agreement. - From month 4: â‚¹5,000/month maintenance; 15 days'
 written notice to stop. - Third-party hosting/database/gateway charges
 are separate. - Automated SMS/WhatsApp sending, native Android/iOS apps
 and data migration excluded unless separately approved. - Agreement says
@@ -1091,8 +1091,8 @@ Do not silently assume any of these:
 12. Own bookings vs downline bookings in promotion.
 13. Rolling vs fixed six-month period.
 14. Treatment of cancelled/refunded bookings in targets.
-15. Exact SPA→TM 50-sale attribution.
-16. Whether higher ranks require sales targets in addition to 3×
+15. Exact SPAâ†’TM 50-sale attribution.
+16. Whether higher ranks require sales targets in addition to 3Ã—
     structure.
 17. Missing-rank leadership commission formula.
 18. EBP/CBP direct commission rates.
@@ -1131,7 +1131,7 @@ Do not silently assume any of these:
     first-customer requirement.
 -   [ ] Customer-reference route remains limited until first customer is
     added.
--   [ ] SD ID and associate Referral ID are same and permanent.
+-   [ ] SG ID and associate Referral ID are same and permanent.
 -   [ ] Magic link is single-use, expiring and user-bound.
 -   [ ] Only Admin/Super Admin maintain project/plot master.
 -   [ ] Unavailable plots cannot be booked.
@@ -1148,10 +1148,10 @@ Do not silently assume any of these:
 -   [ ] Cancellation/refund follows approved formula and preserves
     history.
 -   [ ] Commission breakdown follows signed policy.
--   [ ] Payout lifecycle follows Generated → Verified → Approved →
-    Payable → Paid.
+-   [ ] Payout lifecycle follows Generated â†’ Verified â†’ Approved â†’
+    Payable â†’ Paid.
 -   [ ] Promotion creates eligibility alert, not automatic promotion.
--   [ ] Manual promotion retains SD
+-   [ ] Manual promotion retains SG
     ID/referral/sponsor/downline/history.
 -   [ ] Customer and Investor data isolation passes.
 -   [ ] Associate sees only own/permitted downline data.
@@ -1203,7 +1203,7 @@ positive/negative tests and evidence are all verified.
 4.  `Signature_Quotation (2).pdf` --- commercial charges and
     included/excluded scope.
 5.  Client-provided Final Payment Management & Approval Workflow.
-6.  Client-provided Rank Promotion Criteria and 3× Team Multiplication
+6.  Client-provided Rank Promotion Criteria and 3Ã— Team Multiplication
     details/images.
 7.  Client-provided commission calculation illustration. It is
     illustrative until missing-rank policy is signed off.

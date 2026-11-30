@@ -1,0 +1,12 @@
+create sequence public.sg_id_sequence start 1;
+alter table public.accounts add column sg_id text unique;
+create or replace function public.generate_sg_id() returns text language plpgsql security definer set search_path = public as $$ begin return 'SG' || lpad(nextval('public.sg_id_sequence')::text, 6, '0'); end; $$;
+create table public.associate_registrations (id uuid primary key default gen_random_uuid(), applicant_auth_user_id uuid not null references auth.users(id) on delete restrict, created_by_user_id uuid not null references auth.users(id) on delete restrict, sponsor_account_id uuid references public.accounts(id) on delete restrict, proposed_rank public.associate_rank not null, joining_method text not null check (joining_method in ('PERSONAL_PLOT_BOOKING','CUSTOMER_REFERENCE')), status text not null default 'PENDING' check (status in ('PENDING','APPROVED','REJECTED')), rejection_reason text, decided_by_user_id uuid references auth.users(id), decided_at timestamptz, created_at timestamptz not null default now(), constraint one_registration_per_applicant unique (applicant_auth_user_id));
+create table public.invitations (id uuid primary key default gen_random_uuid(), account_id uuid not null references public.accounts(id) on delete cascade, token_hash text not null unique, expires_at timestamptz not null, used_at timestamptz, revoked_at timestamptz, created_by_user_id uuid references auth.users(id), created_at timestamptz not null default now());
+alter table public.associate_registrations enable row level security; alter table public.invitations enable row level security;
+grant usage on schema public to authenticated, service_role;
+grant select, insert on public.associate_registrations to authenticated; grant select, insert, update on public.associate_registrations to service_role;
+grant select on public.invitations to authenticated; grant select, insert, update on public.invitations to service_role;
+create policy registrations_creator_read on public.associate_registrations for select to authenticated using (created_by_user_id = auth.uid() or applicant_auth_user_id = auth.uid());
+create policy registrations_creator_insert on public.associate_registrations for insert to authenticated with check (created_by_user_id = auth.uid());
+create policy invitations_owner_read on public.invitations for select to authenticated using (account_id in (select id from public.accounts where auth_user_id = auth.uid()));
