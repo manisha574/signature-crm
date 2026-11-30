@@ -57,6 +57,16 @@ export function Icon({ name, className = "h-5 w-5" }: IconProps) {
       return <svg {...svgProps}><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4" /></svg>;
     case "approval":
       return <svg {...svgProps}><circle cx="9" cy="8" r="5" /><path d="M2 21v-2a7 7 0 0 1 12-4.9M15 19l2 2 5-5" /></svg>;
+    case "clock":
+      return <svg {...svgProps}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>;
+    case "check":
+      return <svg {...svgProps}><path d="m5 12 4 4L19 6" /></svg>;
+    case "close":
+      return <svg {...svgProps}><circle cx="12" cy="12" r="9" /><path d="m9 9 6 6m0-6-6 6" /></svg>;
+    case "arrowRight":
+      return <svg {...svgProps}><path d="M4 12h16m-7-7 7 7-7 7" /></svg>;
+    case "trend":
+      return <svg {...svgProps}><path d="m3 17 6-6 4 4 8-9M14 6h7v7" /></svg>;
     case "payments":
       return <svg {...svgProps}><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v5c0 1.66 3.58 3 8 3M4 10v5c0 1.66 2.55 2.75 5.5 2.96M20 8v4M16 10.5c1.13-.3 2.52-.5 4-.5M16 16h6M19 13v6" /></svg>;
     case "commission":

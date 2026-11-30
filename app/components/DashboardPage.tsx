@@ -9,6 +9,8 @@ import TeamOverview from "./TeamOverview";
 import WelcomeBanner from "./WelcomeBanner";
 import SectionCard from "./SectionCard";
 import { Icon } from "./icons";
+import { ActivitiesSection, ApprovalsSection, AssociateCreationSection, HierarchyCountsSection, OfficeOverviewSection, ProjectOverviewSection, QuickActionPanel, SalesChartSection, SalesProgressSection, TeamHierarchySection } from "./RoleDashboardSections";
+import CustomerDashboardSections from "./CustomerDashboardSections";
 
 function sectionIsVisible(section: DashboardSection, config: DashboardConfig) {
   return !section.requires || config.permissions[section.requires];
@@ -23,7 +25,7 @@ function renderSection(section: DashboardSection, config: DashboardConfig) {
       return <QuickActions key={`${section.row}-${section.type}`} actions={actions} user={config.user} copy={dashboardCopy.quickActions} />;
     }
     case "recentBookings":
-      return <RecentBookings key={`${section.row}-${section.type}`} bookings={section.bookings} copy={dashboardCopy.bookings} />;
+      return <RecentBookings key={`${section.row}-${section.type}`} bookings={section.bookings} copy={dashboardCopy.bookings} showRowNumber={section.numbered} />;
     case "commission":
       return <CommissionCard key={`${section.row}-${section.type}`} commission={section.commission} copy={dashboardCopy.commission} />;
     case "teamOverview":
@@ -43,6 +45,28 @@ function renderSection(section: DashboardSection, config: DashboardConfig) {
           </ul>
         </SectionCard>
       );
+    case "approvals":
+      return <ApprovalsSection key={`${section.row}-${section.type}`} section={section} />;
+    case "quickActionPanel":
+      return <QuickActionPanel key={`${section.row}-${section.type}`} section={section} user={config.user} />;
+    case "salesChart":
+      return <SalesChartSection key={`${section.row}-${section.type}`} section={section} />;
+    case "projectOverview":
+      return <ProjectOverviewSection key={`${section.row}-${section.type}`} section={section} />;
+    case "activities":
+      return <ActivitiesSection key={`${section.row}-${section.type}`} section={section} />;
+    case "hierarchyCounts":
+      return <HierarchyCountsSection key={`${section.row}-${section.type}`} section={section} />;
+    case "officeOverview":
+      return <OfficeOverviewSection key={`${section.row}-${section.type}`} section={section} />;
+    case "associateCreation":
+      return <AssociateCreationSection key={`${section.row}-${section.type}`} section={section} />;
+    case "teamHierarchy":
+      return <TeamHierarchySection key={`${section.row}-${section.type}`} section={section} />;
+    case "salesProgress":
+      return <SalesProgressSection key={`${section.row}-${section.type}`} section={section} />;
+    case "customerDashboard":
+      return <CustomerDashboardSections key={`${section.row}-${section.type}`} data={section.data} />;
   }
 }
 
@@ -50,6 +74,12 @@ const rowLayouts: Record<string, string> = {
   promotion: "grid-cols-1 lg:grid-cols-[3fr_2fr]",
   bottom: "grid-cols-1 lg:grid-cols-[1.7fr_1fr]",
   details: "grid-cols-1 lg:grid-cols-[1fr_1.3fr]",
+  approvals: "grid-cols-1 lg:grid-cols-[1.2fr_1fr]",
+  salesProjects: "grid-cols-1 lg:grid-cols-[1fr_1fr]",
+  activitiesHierarchy: "grid-cols-1 lg:grid-cols-[1.25fr_1fr]",
+  officeActions: "grid-cols-1 lg:grid-cols-[1.1fr_1fr_1fr]",
+  officeBottom: "grid-cols-1 lg:grid-cols-[1.7fr_1.3fr]",
+  activities: "grid-cols-1 lg:grid-cols-[1.7fr_1fr]",
 };
 
 export default function DashboardPage({ config }: { config: DashboardConfig }) {
@@ -71,7 +101,7 @@ export default function DashboardPage({ config }: { config: DashboardConfig }) {
         </section>
       )}
       {rows.map((row) => (
-        <section key={row.id} aria-label={dashboardCopy.dashboard[row.id as keyof typeof dashboardCopy.dashboard] ?? row.sections.map((section) => section.title).join(" and ")} className={`grid min-w-0 gap-5 ${rowLayouts[row.id] ?? "grid-cols-1"}`}>
+        <section key={row.id} aria-label={dashboardCopy.dashboard[row.id as keyof typeof dashboardCopy.dashboard] ?? row.sections.map((section) => section.title).join(" and ")} className={`grid min-w-0 gap-5 ${row.sections.length === 1 ? "grid-cols-1" : rowLayouts[row.id] ?? "grid-cols-1"}`}>
           {row.sections.map((section) => renderSection(section, config))}
         </section>
       ))}

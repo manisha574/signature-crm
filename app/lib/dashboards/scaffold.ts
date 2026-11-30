@@ -15,6 +15,10 @@ export function createRoleScaffold(options: {
   topbarActions?: TopbarAction[];
   financial?: boolean;
   restrictedAdminFinancials?: boolean;
+  adminFinancialVisibility?: boolean;
+  inOfficeCommission?: boolean;
+  inOfficeAssociateCreation?: boolean;
+  badge?: string;
 }): DashboardConfig {
   const user: UserProfile = {
     name: options.name,
@@ -32,9 +36,15 @@ export function createRoleScaffold(options: {
     user,
     welcome: { subtitle: options.welcomeSubtitle, details: options.welcomeDetails },
     sidebar: { navigationLabel: "Primary navigation", logoutLabel: "Logout", items: options.sidebarItems },
-    topbar: { title: options.role === "in-office" ? "In-Office Associate Dashboard" : options.role === "customer" ? "Customer Dashboard" : "Dashboard", actions: options.topbarActions ?? [], notificationsLabel: "Notifications", userMenuLabel: "Open user menu" },
+    topbar: { title: options.role === "in-office" ? "In-Office Associate Dashboard" : options.role === "customer" ? "Customer Dashboard" : "Dashboard", badge: options.badge, actions: options.topbarActions ?? [], notificationsLabel: "Notifications", userMenuLabel: "Open user menu" },
     stats: [],
     sections: [],
-    permissions: { financial: options.financial ?? false, restrictedAdminFinancials: options.restrictedAdminFinancials ?? false },
+    permissions: {
+      financial: options.financial ?? false,
+      restrictedAdminFinancials: options.restrictedAdminFinancials ?? false,
+      adminFinancialVisibility: options.adminFinancialVisibility ?? false,
+      inOfficeCommission: options.inOfficeCommission ?? false,
+      inOfficeAssociateCreation: options.inOfficeAssociateCreation ?? false,
+    },
   };
 }

@@ -81,5 +81,5 @@ export const spaDashboard: DashboardConfig = {
     { type: "recentBookings", title: "Recent Bookings", icon: "list", row: "bottom", bookings },
     { type: "commission", title: "My Commission", icon: "coins", row: "bottom", commission, requires: "financial" },
   ],
-  permissions: { financial: true, restrictedAdminFinancials: false },
+  permissions: { financial: true, restrictedAdminFinancials: false, adminFinancialVisibility: false, inOfficeCommission: false, inOfficeAssociateCreation: false },
 };

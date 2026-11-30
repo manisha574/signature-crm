@@ -1,13 +1,50 @@
+import type { DashboardStat, QuickAction, VisibilityCondition } from "../mock-data";
+import { rankLadder } from "../mock-data";
+import type { ActivityItem, ProjectTile, TableEntry } from "./types";
 import { createRoleScaffold } from "./scaffold";
+
+const allRolesVisible: VisibilityCondition = { ranks: [...rankLadder], statuses: ["Active"] };
+const stats: DashboardStat[] = [
+  { label: "Total Associates", value: 1248, icon: "team", tone: "associate" },
+  { label: "Total Customers", value: 3562, icon: "customers", tone: "customer" },
+  { label: "Total Investors", value: 428, icon: "layers", tone: "investor" },
+  { label: "Total Bookings", value: 1084, icon: "bookings", tone: "booking" },
+  { label: "Total Sales Value", value: 864_000_000, icon: "sales", tone: "sales", formatAsCurrency: true },
+];
+const actions: QuickAction[] = [
+  { label: "Add Associate", icon: "userPlus", href: "#add-associate", tone: "blue", visibleWhen: allRolesVisible },
+  { label: "Add Customer", icon: "customers", href: "#add-customer", tone: "green", visibleWhen: allRolesVisible },
+  { label: "Add Project", icon: "project", href: "#add-project", tone: "purple", visibleWhen: allRolesVisible },
+  { label: "Manage Projects", icon: "list", href: "#manage-projects", tone: "amber", visibleWhen: allRolesVisible },
+  { label: "System Settings", icon: "settings", href: "#settings", tone: "blue", visibleWhen: allRolesVisible },
+];
+const projects: ProjectTile[] = [
+  { label: "Total Projects", value: 12, icon: "project", tone: "blue" },
+  { label: "Total Plots", value: 4860, icon: "layers", tone: "green" },
+  { label: "Available Plots", value: 2946, icon: "bookings", tone: "amber" },
+  { label: "Booked Plots", value: 1914, icon: "targets", tone: "red" },
+];
+const activities: ActivityItem[] = [
+  { icon: "userPlus", text: "Associate registration: PA - BKG-0143", status: "Pending Approval", timestamp: "25 Nov 2026, 11:24 AM" },
+  { icon: "bookings", text: "Booking confirmed: BKG-0142", status: "Confirmed", timestamp: "25 Nov 2026, 10:48 AM" },
+  { icon: "sales", text: "Payment received:", amount: 1_000_000, suffix: " (BKG-0141)", status: "Received", timestamp: "25 Nov 2026, 10:15 AM" },
+];
+const leftHierarchy: TableEntry[] = [
+  { id: "pa", label: "PA", value: 902 }, { id: "spa", label: "SPA", value: 210 }, { id: "tm", label: "TM", value: 68 }, { id: "agm", label: "AGM", value: 32 },
+];
+const rightHierarchy: TableEntry[] = [
+  { id: "bm", label: "BM", value: 18 }, { id: "rbm", label: "RBM", value: 10 }, { id: "zbm", label: "ZBM", value: 5 }, { id: "ebp", label: "EBP / EP", value: 2 }, { id: "cbp", label: "CBP / CP", value: 1 },
+];
 
 export const superAdminDashboard = createRoleScaffold({
   role: "super-admin", name: "Super Admin", initials: "U", accountType: "System Administrator", officeRole: "System Administrator", associateRank: null,
-  associateId: null, welcomeSubtitle: "Manage Users, Projects, Plots, Approvals, Payments, Reports", welcomeDetails: [{ label: "", value: "Full System Access" }], financial: true,
+  associateId: null, welcomeSubtitle: "", welcomeDetails: [{ label: "", value: "Full System Access" }, { label: "", value: "Manage Users, Projects, Plots, Approvals, Payments, Reports" }],
   sidebarItems: [
     { id: "dashboard", label: "Dashboard", href: "/", icon: "home" },
     { id: "users", label: "User Management", icon: "team", defaultExpanded: true, children: [{ id: "associate-users", label: "Associates", href: "#associates" }, { id: "customer-users", label: "Customers", href: "#customers" }] },
     { id: "projects", label: "Projects & Plots", icon: "project", defaultExpanded: true, children: [{ id: "add-project", label: "Add Project", href: "#add-project" }, { id: "manage-projects", label: "Manage Projects", href: "#manage-projects" }, { id: "plot-inventory", label: "Plot Inventory", href: "#plot-inventory" }] },
     { id: "customers", label: "Customers", href: "#customers", icon: "customers" },
+    { id: "investors", label: "Investors", href: "#investors", icon: "investors" },
     { id: "bookings", label: "Bookings", href: "#bookings", icon: "bookings" },
     { id: "payments", label: "Payments", href: "#payments", icon: "payments", requires: "financial" },
     { id: "commission-payouts", label: "Commission & Payouts", href: "#commission-payouts", icon: "commission" },
@@ -16,4 +53,15 @@ export const superAdminDashboard = createRoleScaffold({
     { id: "settings", label: "Settings", href: "#settings", icon: "settings" },
   ],
   topbarActions: [{ label: "Add Associate", icon: "userPlus" }, { label: "Add Customer", icon: "customers" }],
+  financial: true,
 });
+
+superAdminDashboard.stats = stats;
+superAdminDashboard.sections = [
+  { type: "approvals", title: "Registration Approvals", icon: "approval", row: "approvals", href: "#approvals", counts: { pending: 24, approved: 6482, rejected: 138 } },
+  { type: "quickActionPanel", title: "Quick Actions", icon: "lightning", row: "approvals", columns: 5, actions },
+  { type: "salesChart", title: "Sales Overview", icon: "reports", row: "salesProjects", points: [{ label: "Week 1", value: 24_000_000 }, { label: "Week 2", value: 57_000_000 }, { label: "Week 3", value: 64_000_000 }, { label: "Week 4", value: 86_000_000 }], thisMonth: 86_000_000, lastMonth: 62_000_000, periodLabel: "This Month", summary: "Weekly sales rise from ₹ 2,40,00,000 in week one to ₹ 8,60,00,000 in week four. This month is compared with last month." },
+  { type: "projectOverview", title: "Project Overview", icon: "project", row: "salesProjects", href: "#projects", tiles: projects },
+  { type: "activities", title: "Recent System Activity", icon: "bookings", row: "activitiesHierarchy", href: "#activities", items: activities },
+  { type: "hierarchyCounts", title: "Associate Hierarchy", icon: "hierarchy", row: "activitiesHierarchy", href: "#hierarchy", left: leftHierarchy, right: rightHierarchy },
+];

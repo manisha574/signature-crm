@@ -5,9 +5,10 @@ import StatusPill from "./StatusPill";
 type RecentBookingsProps = {
   bookings: Booking[];
   copy: typeof dashboardCopy.bookings;
+  showRowNumber?: boolean;
 };
 
-export default function RecentBookings({ bookings, copy }: RecentBookingsProps) {
+export default function RecentBookings({ bookings, copy, showRowNumber = false }: RecentBookingsProps) {
   return (
     <section aria-labelledby="recent-bookings-title" className="min-w-0 rounded-card border border-card-border bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.09)] sm:p-6">
       <div className="flex items-center justify-between gap-4">
@@ -25,21 +26,23 @@ export default function RecentBookings({ bookings, copy }: RecentBookingsProps) 
           </colgroup>
           <thead>
             <tr className="bg-slate-100 text-[13px] font-bold text-slate-950">
-              <th scope="col" className="px-3 py-3 min-[1280px]:px-1.5">{copy.columns.reference}</th>
-              <th scope="col" className="px-3 py-3 min-[1280px]:px-1.5">{copy.columns.customer}</th>
+              {showRowNumber && <th scope="col" className="whitespace-nowrap px-3 py-3 min-[1280px]:px-1.5">#</th>}
+              <th scope="col" className="px-3 py-3 min-[1280px]:px-1.5">{showRowNumber ? "Booking ID" : copy.columns.reference}</th>
+              <th scope="col" className="px-3 py-3 min-[1280px]:px-1.5">{showRowNumber ? "Customer Name" : copy.columns.customer}</th>
               <th scope="col" className="px-3 py-3 min-[1280px]:px-1.5">{copy.columns.project}</th>
-              <th scope="col" className="px-3 py-3 min-[1280px]:px-1.5">{copy.columns.plot}</th>
+              {!showRowNumber && <th scope="col" className="px-3 py-3 min-[1280px]:px-1.5">{copy.columns.plot}</th>}
               <th scope="col" className="whitespace-nowrap px-3 py-3 min-[1280px]:px-1.5">{copy.columns.amount}</th>
               <th scope="col" className="px-3 py-3 min-[1280px]:px-1.5">{copy.columns.status}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {bookings.length > 0 ? bookings.map((booking) => (
+            {bookings.length > 0 ? bookings.map((booking, index) => (
               <tr key={booking.id}>
+                {showRowNumber && <td className="whitespace-nowrap px-3 py-3.5 min-[1280px]:px-1.5">{index + 1}</td>}
                 <td className="whitespace-nowrap px-3 py-3.5 min-[1280px]:px-1.5">{booking.id}</td>
                 <td className="px-3 py-3.5 font-medium min-[1280px]:px-1.5"><span className="block truncate">{booking.customer}</span></td>
                 <td className="px-3 py-3.5 min-[1280px]:px-1.5"><span className="block truncate">{booking.project}</span></td>
-                <td className="whitespace-nowrap px-3 py-3.5 min-[1280px]:px-1.5">{booking.plotNumber}</td>
+                {!showRowNumber && <td className="whitespace-nowrap px-3 py-3.5 min-[1280px]:px-1.5">{booking.plotNumber}</td>}
                 <td className="whitespace-nowrap px-3 py-3.5 font-medium min-[1280px]:px-1.5">{formatCurrency(booking.amount)}</td>
                 <td className="px-3 py-3.5 min-[1280px]:px-1.5">
                   <StatusPill status={booking.status} />

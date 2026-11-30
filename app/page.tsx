@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import DashboardPage from "./components/DashboardPage";
 import DashboardShell from "./components/DashboardShell";
 import { dashboards, isDashboardRole } from "./lib/dashboards";
@@ -8,20 +9,15 @@ function renderDashboard(role: keyof typeof dashboards) {
   return <DashboardShell config={config}><DashboardPage config={config} /></DashboardShell>;
 }
 
-async function DashboardPreview({ searchParams }: { searchParams: Promise<{ role?: string | string[] }> }) {
-  const { role: requestedRole } = await searchParams;
-  const roleParam = typeof requestedRole === "string" ? requestedRole : undefined;
-  const role = isDashboardRole(roleParam) ? roleParam : "pa";
+async function DashboardFromCookie() {
+  const previewEnabled = process.env.NEXT_PUBLIC_ENABLE_ROLE_PREVIEW === "true";
+  const cookieStore = await cookies();
+  const cookieRole = cookieStore.get("dashboard-role-preview")?.value;
+  const role = previewEnabled && isDashboardRole(cookieRole) ? cookieRole : "pa";
+  // The preview cookie grants no real access; production role comes from the signed-in session and permissions are enforced by the backend.
   return renderDashboard(role);
 }
 
-export default function Home(props: PageProps<"/">) {
-  // Production role comes from the signed-in session; real permission checks are enforced by the backend, not this UI.
-  if (process.env.NODE_ENV === "production") return renderDashboard("pa");
-
-  return (
-    <Suspense fallback={renderDashboard("pa")}>
-      <DashboardPreview searchParams={props.searchParams} />
-    </Suspense>
-  );
+export default function Home() {
+  return <Suspense fallback={renderDashboard("pa")}><DashboardFromCookie /></Suspense>;
 }

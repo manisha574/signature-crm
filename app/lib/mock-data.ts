@@ -36,7 +36,12 @@ export type IconName =
   | "reports"
   | "hierarchy"
   | "project"
-  | "approval";
+  | "approval"
+  | "clock"
+  | "check"
+  | "close"
+  | "arrowRight"
+  | "trend";
 
 export type StatTone = "customer" | "investor" | "booking" | "sales" | "associate" | "team" | "project" | "commission";
 
@@ -46,12 +51,12 @@ export type DashboardStat = {
   icon: IconName;
   tone: StatTone;
   formatAsCurrency?: boolean;
-  requires?: "financial" | "restrictedAdminFinancials";
+  requires?: "financial" | "restrictedAdminFinancials" | "adminFinancialVisibility" | "inOfficeCommission";
 };
 
 export type VisibilityCondition = {
-  ranks: AssociateRank[];
-  statuses: AccountStatus[];
+  ranks: readonly AssociateRank[];
+  statuses: readonly AccountStatus[];
 };
 
 export type NavigationItem = {
@@ -99,6 +104,7 @@ export const STATUS_LABELS = {
   Approved: "Approved",
   Rejected: "Rejected",
   Received: "Received",
+  "Pending Approval": "Pending Approval",
 } as const;
 
 export type StatusLabel = keyof typeof STATUS_LABELS;

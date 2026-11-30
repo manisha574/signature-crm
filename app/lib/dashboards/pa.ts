@@ -35,5 +35,5 @@ export const paDashboard: DashboardConfig = {
     { type: "recentBookings", title: "Recent Bookings", icon: "list", row: "bottom", bookings: recentBookings },
     { type: "commission", title: "My Commission", icon: "coins", row: "bottom", commission: commissionSummary, requires: "financial" },
   ],
-  permissions: { financial: true, restrictedAdminFinancials: false },
+  permissions: { financial: true, restrictedAdminFinancials: false, adminFinancialVisibility: false, inOfficeCommission: false, inOfficeAssociateCreation: false },
 };

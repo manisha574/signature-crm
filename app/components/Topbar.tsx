@@ -10,21 +10,23 @@ type TopbarProps = {
   copy: { title: string; openNavigation: string; closeNavigation: string; notifications: string; userMenu: string };
   toggleRef: RefObject<HTMLButtonElement | null>;
   actions: TopbarAction[];
+  badge?: string;
 };
 
-export default function Topbar({ user, sidebarOpen, onToggleSidebar, copy, toggleRef, actions }: TopbarProps) {
+export default function Topbar({ user, sidebarOpen, onToggleSidebar, copy, toggleRef, actions, badge }: TopbarProps) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 shadow-[0_1px_4px_rgba(15,23,42,0.06)] sm:px-6">
-      <div className="flex min-w-0 items-center gap-4">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-4">
         <button ref={toggleRef} type="button" aria-label={sidebarOpen ? copy.closeNavigation : copy.openNavigation} aria-expanded={sidebarOpen} onClick={onToggleSidebar} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-800 transition-colors hover:bg-slate-100 focus-visible:outline-offset-2">
           <Icon name="menu" className="h-6 w-6" />
         </button>
         <h1 className="truncate text-xl font-bold tracking-tight text-slate-950 sm:text-[22px]">{copy.title}</h1>
+        {badge && <span className="hidden shrink-0 rounded-control bg-banner px-2.5 py-1 text-xs font-semibold text-slate-800 sm:inline-flex">{badge}</span>}
       </div>
 
-      <div className="ml-4 flex shrink-0 items-center gap-4 sm:gap-5">
+      <div className="ml-2 flex shrink-0 items-center gap-1 sm:ml-4 sm:gap-3 xl:gap-4">
         {actions.map((action) => (
-          <button key={action.label} type="button" aria-label={action.label} title={action.secondLine} className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold text-white shadow-sm focus-visible:outline-offset-2 sm:px-3 ${action.tone === "green" ? "bg-green-600 hover:bg-green-700" : "bg-primary hover:bg-blue-700"}`}>
+          <button key={action.label} type="button" aria-label={action.label} title={action.secondLine} className={`inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg px-1 text-sm font-semibold text-white shadow-sm focus-visible:outline-offset-2 sm:h-10 sm:w-10 sm:px-2 xl:w-auto xl:px-3 ${action.tone === "green" ? "bg-green-600 hover:bg-green-700" : "bg-primary hover:bg-blue-700"}`}>
             <Icon name={action.icon} className="h-5 w-5 shrink-0" />
             <span className="hidden xl:inline">{action.label}</span>
           </button>

@@ -1,12 +1,12 @@
 import type { QuickAction, UserProfile } from "../lib/mock-data";
 import { isVisibleWhen } from "../lib/mock-data";
-import { dashboardCopy } from "../lib/mock-data";
 import { Icon } from "./icons";
 
 type QuickActionsProps = {
   actions: QuickAction[];
   user: UserProfile;
-  copy: typeof dashboardCopy.quickActions;
+  copy: { title: string };
+  columns?: 2 | 4 | 5;
 };
 
 const toneClasses = {
@@ -16,8 +16,9 @@ const toneClasses = {
   amber: { tile: "border-amber-200 bg-[#fff6df]", icon: "text-amber-700" },
 } as const;
 
-export default function QuickActions({ actions, user, copy }: QuickActionsProps) {
+export default function QuickActions({ actions, user, copy, columns = 2 }: QuickActionsProps) {
   const visibleActions = actions.filter((action) => isVisibleWhen(action.visibleWhen, user));
+  const gridColumns = columns === 5 ? "grid-cols-2 xl:grid-cols-5" : columns === 4 ? "grid-cols-2 xl:grid-cols-4" : "grid-cols-2";
 
   return (
     <section aria-labelledby="quick-actions-title" className="rounded-card border border-card-border bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.09)] sm:p-6">
@@ -25,7 +26,7 @@ export default function QuickActions({ actions, user, copy }: QuickActionsProps)
         <Icon name="lightning" className="h-7 w-7 text-amber-500" />
         {copy.title}
       </h2>
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className={`mt-4 grid ${gridColumns} gap-3`}>
         {visibleActions.map((action) => (
           <a
             key={action.label}

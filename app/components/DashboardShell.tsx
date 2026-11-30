@@ -5,6 +5,7 @@ import { dashboardCopy } from "../lib/mock-data";
 import type { DashboardConfig } from "../lib/dashboards/types";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
+import RolePreview from "./RolePreview";
 
 export default function DashboardShell({ children, config }: { children: React.ReactNode; config: DashboardConfig }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -53,6 +54,7 @@ export default function DashboardShell({ children, config }: { children: React.R
           user={config.user}
           copy={{ ...dashboardCopy.topbar, title: config.topbar.title, notifications: config.topbar.notificationsLabel, userMenu: config.topbar.userMenuLabel }}
           actions={config.topbar.actions}
+          badge={config.topbar.badge}
           toggleRef={toggleRef}
           sidebarOpen={sidebarOpen}
           onToggleSidebar={() => setSidebarOpen((open) => !open)}
@@ -61,6 +63,7 @@ export default function DashboardShell({ children, config }: { children: React.R
           {children}
         </main>
       </div>
+      <RolePreview role={config.role} />
     </div>
   );
 }

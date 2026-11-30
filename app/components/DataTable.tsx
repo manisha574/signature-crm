@@ -12,15 +12,17 @@ export default function DataTable<Row>({
   columns,
   rowKey,
   emptyLabel,
+  minWidth = "560px",
 }: {
   rows: Row[];
   columns: DataTableColumn<Row>[];
   rowKey: (row: Row) => string;
   emptyLabel: string;
+  minWidth?: string;
 }) {
   return (
     <div className="w-full min-w-0 overflow-x-auto">
-      <table className="w-full min-w-[560px] border-collapse text-left text-sm text-slate-900">
+      <table style={{ minWidth }} className="w-full border-collapse text-left text-sm text-slate-900">
         <thead>
           <tr className="bg-slate-100 text-[13px] font-bold text-slate-950">
             {columns.map((column) => <th key={column.key} scope="col" className={`px-3 py-2.5 ${column.className ?? ""}`}>{column.label}</th>)}

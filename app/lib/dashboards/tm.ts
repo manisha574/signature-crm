@@ -88,5 +88,5 @@ export const tmDashboard: DashboardConfig = {
     { type: "teamOverview", title: "Team Overview", icon: "team", row: "details", rows: teamOverview },
     { type: "recentBookings", title: "Recent Bookings", icon: "list", row: "details", bookings },
   ],
-  permissions: { financial: true, restrictedAdminFinancials: false },
+  permissions: { financial: true, restrictedAdminFinancials: false, adminFinancialVisibility: false, inOfficeCommission: false, inOfficeAssociateCreation: false },
 };
