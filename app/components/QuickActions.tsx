@@ -1,0 +1,42 @@
+import type { QuickAction, UserProfile } from "../lib/mock-data";
+import { isVisibleWhen } from "../lib/mock-data";
+import { dashboardCopy } from "../lib/mock-data";
+import { Icon } from "./icons";
+
+type QuickActionsProps = {
+  actions: QuickAction[];
+  user: UserProfile;
+  copy: typeof dashboardCopy.quickActions;
+};
+
+const toneClasses = {
+  blue: { tile: "border-blue-200 bg-[#e8f1ff]", icon: "text-blue-700" },
+  purple: { tile: "border-purple-200 bg-[#f1eaff]", icon: "text-purple-700" },
+  green: { tile: "border-green-200 bg-[#e7f8ee]", icon: "text-green-700" },
+  amber: { tile: "border-amber-200 bg-[#fff6df]", icon: "text-amber-700" },
+} as const;
+
+export default function QuickActions({ actions, user, copy }: QuickActionsProps) {
+  const visibleActions = actions.filter((action) => isVisibleWhen(action.visibleWhen, user));
+
+  return (
+    <section aria-labelledby="quick-actions-title" className="rounded-card border border-card-border bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.09)] sm:p-6">
+      <h2 id="quick-actions-title" className="flex items-center gap-3 text-xl font-bold tracking-tight text-slate-950">
+        <Icon name="lightning" className="h-7 w-7 text-amber-500" />
+        {copy.title}
+      </h2>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        {visibleActions.map((action) => (
+          <a
+            key={action.label}
+            href={action.href}
+            className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-control border px-2 py-3 text-center text-[14px] font-medium leading-5 text-slate-900 transition-colors hover:brightness-[0.98] focus-visible:outline-offset-2 sm:min-h-[84px] sm:text-[15px] ${toneClasses[action.tone].tile}`}
+          >
+            <Icon name={action.icon} className={`h-7 w-7 ${toneClasses[action.tone].icon}`} />
+            <span>{action.label}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
