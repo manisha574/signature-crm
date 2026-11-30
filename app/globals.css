@@ -1,26 +1,48 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: #f8fafc;
+  --color-foreground: #111827;
+  --color-sidebar: #0b1f3a;
+  --color-primary: #2563eb;
+  --color-banner: #dbe8fb;
+  --color-card-border: #e5e7eb;
+  --color-customer-tint: #e6f7ec;
+  --color-customer-icon: #22a55b;
+  --color-investor-tint: #efe7fb;
+  --color-investor-icon: #7c3aed;
+  --color-booking-tint: #e3eeff;
+  --color-booking-icon: #2563eb;
+  --color-sales-tint: #e3eeff;
+  --color-sales-icon: #2563eb;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --radius-card: 0.75rem;
+  --radius-control: 0.625rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
 }
