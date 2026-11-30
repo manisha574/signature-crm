@@ -1,16 +1,10 @@
-import { dashboardCopy, type Booking, type BookingStatus } from "../lib/mock-data";
+import { dashboardCopy, formatCurrency, type Booking } from "../lib/mock-data";
 import { Icon } from "./icons";
+import StatusPill from "./StatusPill";
 
 type RecentBookingsProps = {
   bookings: Booking[];
   copy: typeof dashboardCopy.bookings;
-};
-
-const amountFormatter = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
-
-const statusClasses: Record<BookingStatus, string> = {
-  Pending: "bg-amber-100 text-amber-700",
-  Confirmed: "bg-green-100 text-green-700",
 };
 
 export default function RecentBookings({ bookings, copy }: RecentBookingsProps) {
@@ -46,11 +40,9 @@ export default function RecentBookings({ bookings, copy }: RecentBookingsProps) 
                 <td className="px-3 py-3.5 font-medium min-[1280px]:px-1.5"><span className="block truncate">{booking.customer}</span></td>
                 <td className="px-3 py-3.5 min-[1280px]:px-1.5"><span className="block truncate">{booking.project}</span></td>
                 <td className="whitespace-nowrap px-3 py-3.5 min-[1280px]:px-1.5">{booking.plotNumber}</td>
-                <td className="whitespace-nowrap px-3 py-3.5 font-medium min-[1280px]:px-1.5">₹ {amountFormatter.format(booking.amount)}</td>
+                <td className="whitespace-nowrap px-3 py-3.5 font-medium min-[1280px]:px-1.5">{formatCurrency(booking.amount)}</td>
                 <td className="px-3 py-3.5 min-[1280px]:px-1.5">
-                  <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-1 text-[12px] font-semibold ${statusClasses[booking.status]}`}>
-                    {booking.status}
-                  </span>
+                  <StatusPill status={booking.status} />
                 </td>
               </tr>
             )) : (

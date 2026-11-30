@@ -1,16 +1,17 @@
-export const rankLadder = ["PA", "SPA"] as const;
+export const rankLadder = ["PA", "SPA", "TM", "AGM", "BM", "RBM", "ZBM", "EBP / EP", "CBP / CP"] as const;
 
 export type AssociateRank = (typeof rankLadder)[number];
 export type AccountStatus = "Active" | "Inactive";
-export type AccountType = "Property Associate" | "Senior Property Associate";
+export type AccountType = "Property Associate" | "Senior Property Advisor" | "Team Manager" | "Office Associate" | "System Admin" | "System Administrator" | "Customer";
 
 export type UserProfile = {
   initials: string;
   name: string;
   accountType: AccountType;
-  associateRank: AssociateRank;
+  officeRole: string | null;
+  associateRank: AssociateRank | null;
   accountStatus: AccountStatus;
-  associateId: string;
+  associateId: string | null;
   upline: string;
 };
 
@@ -30,15 +31,22 @@ export type IconName =
   | "userPlus"
   | "layers"
   | "list"
-  | "coins";
+  | "coins"
+  | "team"
+  | "reports"
+  | "hierarchy"
+  | "project"
+  | "approval";
 
-export type StatTone = "customer" | "investor" | "booking" | "sales";
+export type StatTone = "customer" | "investor" | "booking" | "sales" | "associate" | "team" | "project" | "commission";
 
 export type DashboardStat = {
   label: string;
-  value: string;
+  value: string | number;
   icon: IconName;
   tone: StatTone;
+  formatAsCurrency?: boolean;
+  requires?: "financial" | "restrictedAdminFinancials";
 };
 
 export type VisibilityCondition = {
@@ -58,25 +66,49 @@ export type QuickActionTone = "blue" | "purple" | "green" | "amber";
 
 export type QuickAction = {
   label: string;
+  secondLine?: string;
   icon: IconName;
   href: string;
   tone: QuickActionTone;
   visibleWhen: VisibilityCondition;
+  requires?: "financial" | "restrictedAdminFinancials";
 };
 
 export type RankCriterion = {
   label: string;
   achieved: number;
   target: number;
+  title?: string;
+  description?: string;
+  icon?: IconName;
 };
 
 export type RankPromotionProgress = {
   fromRank: AssociateRank;
   targetPeriodMonths: number;
   criteria: RankCriterion[];
+  showSummary?: boolean;
 };
 
-export type BookingStatus = "Pending" | "Confirmed";
+export const STATUS_LABELS = {
+  Pending: "Pending",
+  Confirmed: "Confirmed",
+  Payment: "Payment",
+  Upcoming: "Upcoming",
+  Active: "Active",
+  Approved: "Approved",
+  Rejected: "Rejected",
+  Received: "Received",
+} as const;
+
+export type StatusLabel = keyof typeof STATUS_LABELS;
+export type BookingStatus = Extract<StatusLabel, "Pending" | "Confirmed" | "Payment">;
+
+const inrFormatter = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+
+export function formatCurrency(amount: number) {
+  return `₹ ${inrFormatter.format(amount)}`;
+}
 
 export type Booking = {
   id: string;
@@ -151,6 +183,7 @@ export const userProfile: UserProfile = {
   initials: "U",
   name: "UAT PA 01",
   accountType: "Property Associate",
+  officeRole: null,
   associateRank: "PA",
   accountStatus: "Active",
   associateId: "SD000372",
@@ -163,14 +196,16 @@ const paActiveVisibility: VisibilityCondition = {
 };
 
 export function isVisibleWhen(condition: VisibilityCondition, user: UserProfile) {
-  return condition.ranks.includes(user.associateRank) && condition.statuses.includes(user.accountStatus);
+  return (user.associateRank === null || condition.ranks.includes(user.associateRank)) && condition.statuses.includes(user.accountStatus);
 }
 
 export function formatAccountType(user: UserProfile) {
-  return `${user.accountType} (${user.associateRank})`;
+  if (user.officeRole) return user.officeRole;
+  return user.associateRank ? `${user.accountType} (${user.associateRank})` : user.accountType;
 }
 
-export function getNextAssociateRank(rank: AssociateRank): AssociateRank | null {
+export function getNextAssociateRank(rank: AssociateRank | null): AssociateRank | null {
+  if (!rank) return null;
   const rankIndex = rankLadder.indexOf(rank);
   return rankLadder[rankIndex + 1] ?? null;
 }
@@ -179,11 +214,11 @@ export const dashboardStats: DashboardStat[] = [
   { label: "My Customers", value: "0", icon: "customers", tone: "customer" },
   { label: "My Investors", value: "0", icon: "investors", tone: "investor" },
   { label: "My Bookings", value: "0", icon: "bookings", tone: "booking" },
-  { label: "My Sales Value", value: "₹ 0", icon: "sales", tone: "sales" },
+  { label: "My Sales Value", value: 0, icon: "sales", tone: "sales", formatAsCurrency: true, requires: "financial" },
 ];
 
 export const rankPromotionProgress: RankPromotionProgress = {
-  fromRank: userProfile.associateRank,
+  fromRank: "PA",
   targetPeriodMonths: 6,
   criteria: [
     { label: "Eligible Property Sales", achieved: 0, target: 10 },
@@ -203,7 +238,7 @@ export const quickActions: QuickAction[] = [
   { label: "Add Customer", icon: "userPlus", href: "#add-customer", tone: "blue", visibleWhen: paActiveVisibility },
   { label: "Add Investor", icon: "layers", href: "#add-investor", tone: "purple", visibleWhen: paActiveVisibility },
   { label: "Add Booking", icon: "bookings", href: "#add-booking", tone: "green", visibleWhen: paActiveVisibility },
-  { label: "Collect Payment", icon: "sales", href: "#collect-payment", tone: "amber", visibleWhen: paActiveVisibility },
+  { label: "Collect Payment", icon: "sales", href: "#collect-payment", tone: "amber", visibleWhen: paActiveVisibility, requires: "financial" },
 ];
 
 export const navigationItems: NavigationItem[] = [

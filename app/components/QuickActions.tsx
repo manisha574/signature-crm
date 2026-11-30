@@ -34,6 +34,7 @@ export default function QuickActions({ actions, user, copy }: QuickActionsProps)
           >
             <Icon name={action.icon} className={`h-7 w-7 ${toneClasses[action.tone].icon}`} />
             <span>{action.label}</span>
+            {action.secondLine && <span className="text-xs text-slate-700">{action.secondLine}</span>}
           </a>
         ))}
       </div>

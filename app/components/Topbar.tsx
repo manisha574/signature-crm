@@ -1,16 +1,18 @@
 import type { RefObject } from "react";
-import { dashboardCopy, formatAccountType, type UserProfile } from "../lib/mock-data";
+import { formatAccountType, type UserProfile } from "../lib/mock-data";
+import type { TopbarAction } from "../lib/dashboards/types";
 import { Icon } from "./icons";
 
 type TopbarProps = {
   user: UserProfile;
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
-  copy: typeof dashboardCopy.topbar;
+  copy: { title: string; openNavigation: string; closeNavigation: string; notifications: string; userMenu: string };
   toggleRef: RefObject<HTMLButtonElement | null>;
+  actions: TopbarAction[];
 };
 
-export default function Topbar({ user, sidebarOpen, onToggleSidebar, copy, toggleRef }: TopbarProps) {
+export default function Topbar({ user, sidebarOpen, onToggleSidebar, copy, toggleRef, actions }: TopbarProps) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 shadow-[0_1px_4px_rgba(15,23,42,0.06)] sm:px-6">
       <div className="flex min-w-0 items-center gap-4">
@@ -21,6 +23,12 @@ export default function Topbar({ user, sidebarOpen, onToggleSidebar, copy, toggl
       </div>
 
       <div className="ml-4 flex shrink-0 items-center gap-4 sm:gap-5">
+        {actions.map((action) => (
+          <button key={action.label} type="button" aria-label={action.label} title={action.secondLine} className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold text-white shadow-sm focus-visible:outline-offset-2 sm:px-3 ${action.tone === "green" ? "bg-green-600 hover:bg-green-700" : "bg-primary hover:bg-blue-700"}`}>
+            <Icon name={action.icon} className="h-5 w-5 shrink-0" />
+            <span className="hidden xl:inline">{action.label}</span>
+          </button>
+        ))}
         <button type="button" aria-label={copy.notifications} className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-800 transition-colors hover:bg-slate-100 focus-visible:outline-offset-2">
           <Icon name="bell" className="h-6 w-6" />
           <span className="absolute right-2 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />
