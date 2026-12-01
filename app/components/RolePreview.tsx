@@ -13,14 +13,18 @@ const roleOptions: { value: DashboardRole; label: string }[] = [
   { value: "customer", label: "Customer" },
 ];
 
-export default function RolePreview({ role }: { role: DashboardRole }) {
+export default function RolePreview({ role, navigateToDashboard = false }: { role: DashboardRole; navigateToDashboard?: boolean }) {
   const router = useRouter();
   if (process.env.NEXT_PUBLIC_ENABLE_ROLE_PREVIEW !== "true") return null;
 
   function selectRole(value: DashboardRole) {
     // This mock preview grants no real access; permissions are enforced by the backend and production role comes from the signed-in session.
     document.cookie = `dashboard-role-preview=${encodeURIComponent(value)}; Path=/; Max-Age=2592000; SameSite=Lax`;
-    router.refresh();
+    if (navigateToDashboard) {
+      router.push("/");
+    } else {
+      router.refresh();
+    }
   }
 
   return (
