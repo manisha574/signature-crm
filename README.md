@@ -16,7 +16,12 @@
 > not be guessed. Keep the signed SRS, agreement and quotation with this
 > file.
 
-------------------------------------------------------------------------
+---
+
+## Backend developer documentation
+
+- [Project setup](./PROJECT_SETUP.md)
+- [Backend API documentation](./API_DOCS.md)
 
 # 1. Product purpose and scope
 
@@ -27,100 +32,104 @@ notifications and settings.
 
 The original SRS defines **19 modules and 122 functional requirements**:
 
-  -----------------------------------------------------------------------
-  Code                    Module                  Purpose
-  ----------------------- ----------------------- -----------------------
-  PLT                     Plot Inventory, Layout  Projects, plots,
-                          & Status                layouts, availability,
-                                                  status
+---
 
-  BKG                     Plot Booking Workflow   Reservation, booking
-                                                  and confirmation
+Code Module Purpose
 
-  CRM                     Customer CRM            Customer profile,
-                                                  KYC/documents, source
-                                                  and history
+---
 
-  CPT                     Customer Portal         Own bookings, EMI,
-                                                  receipts and online
-                                                  payment
+PLT Plot Inventory, Layout Projects, plots,
+& Status layouts, availability,
+status
 
-  ACC                     Accounts, Money Receipt Payment entry,
-                          & Ledger                receipts, ledger,
-                                                  outstanding, expenses
+BKG Plot Booking Workflow Reservation, booking
+and confirmation
 
-  EMI                     EMI Tracking & Plot     Installments, missed
-                          Recovery                EMI, alerts, Red
-                                                  approval
+CRM Customer CRM Customer profile,
+KYC/documents, source
+and history
 
-  CAN                     Cancellation Management Cancellation, refund
-                                                  and plot release
+CPT Customer Portal Own bookings, EMI,
+receipts and online
+payment
 
-  ASC                     Associate & Hierarchy   Ranks,
-                          Management              sponsor/referral, team
-                                                  tree and onboarding
+ACC Accounts, Money Receipt Payment entry,
+& Ledger receipts, ledger,
+outstanding, expenses
 
-  ROL                     Dynamic Roles &         Role and
-                          Permissions             View/Add/Edit/Delete
-                                                  permissions
+EMI EMI Tracking & Plot Installments, missed
+Recovery EMI, alerts, Red
+approval
 
-  SLS                     Sales Tracking          Sales by person, team,
-                                                  rank, project and date
+CAN Cancellation Management Cancellation, refund
+and plot release
 
-  COM                     Commission System       Direct, leadership,
-                                                  incentive and investor
-                                                  sponsor commission
+ASC Associate & Hierarchy Ranks,
+Management sponsor/referral, team
+tree and onboarding
 
-  PAY                     Payout System &         Commission statement
-                          Statement               and payout lifecycle
+ROL Dynamic Roles & Role and
+Permissions View/Add/Edit/Delete
+permissions
 
-  CAR                     Career, Promotion &     Rank targets,
-                          Target Tracking         eligibility and
-                                                  approvals
+SLS Sales Tracking Sales by person, team,
+rank, project and date
 
-  INV                     Investor Management     Investor profile,
-                                                  investment and sponsor
-                                                  attribution
+COM Commission System Direct, leadership,
+incentive and investor
+sponsor commission
 
-  RPT                     Reports & Dashboard     Sales, collection,
-                                                  outstanding, inventory,
-                                                  payout, team reports
+PAY Payout System & Commission statement
+Statement and payout lifecycle
 
-  NOT                     Notifications           In-app alerts and
-                                                  approvals
+CAR Career, Promotion & Rank targets,
+Target Tracking eligibility and
+approvals
 
-  SET                     Settings & Masters      Ranks, commission,
-                                                  targets, penalties,
-                                                  payment modes
+INV Investor Management Investor profile,
+investment and sponsor
+attribution
 
-  AUT                     Authentication          Login, passwords,
-                                                  sessions, lockout,
-                                                  audit
+RPT Reports & Dashboard Sales, collection,
+outstanding, inventory,
+payout, team reports
 
-  PGW                     Payment Gateway         Razorpay/gateway,
-                                                  webhook, online
-                                                  payment, reconciliation
-  -----------------------------------------------------------------------
+NOT Notifications In-app alerts and
+approvals
+
+SET Settings & Masters Ranks, commission,
+targets, penalties,
+payment modes
+
+AUT Authentication Login, passwords,
+sessions, lockout,
+audit
+
+PGW Payment Gateway Razorpay/gateway,
+webhook, online
+payment, reconciliation
+
+---
 
 Main business lifecycle:
 
-``` text
+```text
 Admin creates Projects + Plots
-          ↓
+          â†“
 Customer / Investor / Associate onboarding
-          ↓
+          â†“
 Associate approval + joining conditions
-          ↓
-Customer enquiry → plot selection → booking
-          ↓
-Payment entry → verification → approval
-          ↓
-Money receipt → ledger → EMI / outstanding / reports
-          ↓
-Verified sale → commission → payout
-          ↓
-Team / sales criteria → promotion eligibility alert
-          ↓
+          â†“
+Customer enquiry â†’ plot selection â†’ booking
+          â†“
+Payment entry â†’ verification â†’ approval
+          â†“
+Money receipt â†’ ledger â†’ EMI / outstanding / reports
+          â†“
+Verified sale â†’ commission â†’ payout
+          â†“
+Team / sales criteria â†’ promotion eligibility alert
+          â†“
 Manual Admin or Super Admin promotion decision
 ```
 
@@ -128,7 +137,7 @@ Manual Admin or Super Admin promotion decision
 
 ## 2.1 Current agreed structure
 
-``` text
+```text
                          SUPER ADMIN
                  Full system control / global view
                               |
@@ -137,36 +146,36 @@ Manual Admin or Super Admin promotion decision
                               |
                     ASSOCIATE NETWORK
                               |
-       PA → SPA → TM → AGM → BM → RBM → ZBM → EBP → CBP
+       PA â†’ SPA â†’ TM â†’ AGM â†’ BM â†’ RBM â†’ ZBM â†’ EBP â†’ CBP
 
        CUSTOMER                         INVESTOR
    Independent account              Independent account
    (not an associate rank)           (not an associate rank)
 ```
 
--   Super Admin and Admin are the two office-level authorities.
--   The later agreed model has **no separate Management, Accounts or
-    Sales Admin/CRM login roles**. Admin handles office operations
-    across these functions, with restricted visibility compared with
-    Super Admin.
--   Multiple users may exist at each associate rank.
--   Customer and Investor are independent account types, not ranks.
--   Every user has an individual login. Do not use shared logins.
+- Super Admin and Admin are the two office-level authorities.
+- The later agreed model has **no separate Management, Accounts or
+  Sales Admin/CRM login roles**. Admin handles office operations
+  across these functions, with restricted visibility compared with
+  Super Admin.
+- Multiple users may exist at each associate rank.
+- Customer and Investor are independent account types, not ranks.
+- Every user has an individual login. Do not use shared logins.
 
 ## 2.2 Super Admin permissions
 
--   View all users, roles, associate hierarchy, customers, investors and
-    office records.
--   View global project/plot performance, bookings, revenue,
-    commissions, payouts and audit history.
--   Create Admin accounts and permitted associate/customer/investor
-    accounts.
--   Approve/reject associate registrations.
--   Approve/reject promotions.
--   Create/edit projects and plots; manage master data and plot status.
--   Manage role permissions, settings, account suspension/reactivation
-    and audit history.
--   Monitor global payments, refunds, adjustments and reports.
+- View all users, roles, associate hierarchy, customers, investors and
+  office records.
+- View global project/plot performance, bookings, revenue,
+  commissions, payouts and audit history.
+- Create Admin accounts and permitted associate/customer/investor
+  accounts.
+- Approve/reject associate registrations.
+- Approve/reject promotions.
+- Create/edit projects and plots; manage master data and plot status.
+- Manage role permissions, settings, account suspension/reactivation
+  and audit history.
+- Monitor global payments, refunds, adjustments and reports.
 
 ## 2.3 Admin permissions and restrictions
 
@@ -190,17 +199,19 @@ just by hiding frontend widgets.
 
 ## 2.4 Associate recruitment permissions
 
-  Current rank   May create associate ranks
-  -------------- ----------------------------
-  PA             None
-  SPA            PA
-  TM             SPA, PA
-  AGM            TM, SPA, PA
-  BM             AGM and all lower ranks
-  RBM            BM and all lower ranks
-  ZBM            RBM and all lower ranks
-  EBP            ZBM and all lower ranks
-  CBP            EBP and all lower ranks
+Current rank May create associate ranks
+
+---
+
+PA None
+SPA PA
+TM SPA, PA
+AGM TM, SPA, PA
+BM AGM and all lower ranks
+RBM BM and all lower ranks
+ZBM RBM and all lower ranks
+EBP ZBM and all lower ranks
+CBP EBP and all lower ranks
 
 Rules: - Associate cannot create equal or higher rank. - Every fully
 activated associate can add Customers and Investors. - PA cannot create
@@ -224,34 +235,38 @@ Investor return formula, payout frequency and investment terms are
 
 # 3. Permanent ID, referral and sponsor logic
 
-Recommended ID format: `SD` + six digits, e.g. `SD000123`. Generate
+Recommended ID format: `SG` + six digits, e.g.Â `SG000123`. Generate
 using a database-safe unique sequence.
 
-  -----------------------------------------------------------------------
-  Field                               Rule
-  ----------------------------------- -----------------------------------
-  Permanent SD ID                     Unique and never changes
+---
 
-  Associate Referral ID               Same value as that associate's SD
-                                      ID; do not create a second referral
-                                      code
+Field Rule
 
-  Sponsor ID                          Separate field storing referring
-                                      associate's SD ID
+---
 
-  Current Rank                        Changes only after approved
-                                      promotion
+Permanent SG ID Unique and never changes
 
-  Account Type                        Admin / Associate / Customer /
-                                      Investor
+Associate Referral ID Same value as that associate's SG
+ID; do not create a second referral
+code
 
-  Promotion History                   Previous rank, new rank, date,
-                                      approver, reason
-  -----------------------------------------------------------------------
+Sponsor ID Separate field storing referring
+associate's SG ID
 
-Promotion must not create a new account or change SD ID, Referral ID,
+Current Rank Changes only after approved
+promotion
+
+Account Type Admin / Associate / Customer /
+Investor
+
+Promotion History Previous rank, new rank, date,
+approver, reason
+
+---
+
+Promotion must not create a new account or change SG ID, Referral ID,
 Sponsor ID, downline, bookings or commission history. Customers and
-Investors also get permanent SD IDs but no associate rank.
+Investors also get permanent SG IDs but no associate rank.
 
 # 4. Associate joining and registration
 
@@ -262,21 +277,21 @@ Two joining routes are supported.
 Applicant has personally booked a plot and paid the required joining
 amount.
 
-Required: - Applicant name and mobile - Proposed rank - Sponsor SD ID
+Required: - Applicant name and mobile - Proposed rank - Sponsor SG ID
 (auto-filled from logged-in sponsor) - Project and plot from inventory -
 Amount paid - UTR/transaction reference - Proof upload if required
 
-``` text
-Sponsor login → Add Associate → choose allowed junior rank
-→ basic details → Personal Plot Booking
-→ project + plot + amount + UTR
-→ validate rank/mobile/required fields
-→ generate permanent SD ID + invitation
-→ Pending Approval → notify Admin AND Super Admin
-→ either Admin OR Super Admin verifies and approves
-→ payment confirmed received
-→ applicant opens invitation and sets password
-→ full permitted access
+```text
+Sponsor login â†’ Add Associate â†’ choose allowed junior rank
+â†’ basic details â†’ Personal Plot Booking
+â†’ project + plot + amount + UTR
+â†’ validate rank/mobile/required fields
+â†’ generate permanent SG ID + invitation
+â†’ Pending Approval â†’ notify Admin AND Super Admin
+â†’ either Admin OR Super Admin verifies and approves
+â†’ payment confirmed received
+â†’ applicant opens invitation and sets password
+â†’ full permitted access
 ```
 
 Entering a UTR is not proof that money has been received. Payment
@@ -292,17 +307,17 @@ joining.
 Applicant does not personally buy a plot to join and will bring a
 customer.
 
-``` text
-Sponsor login → Add Associate → choose allowed junior rank
-→ basic details → Customer Reference
-→ no personal UTR required
-→ generate permanent SD ID + invitation
-→ Pending Approval → notify Admin AND Super Admin
-→ either Admin OR Super Admin approves
-→ applicant opens invitation and sets password
-→ limited dashboard + permitted plot view + Add Customer only
-→ applicant adds at least one customer
-→ full permitted access
+```text
+Sponsor login â†’ Add Associate â†’ choose allowed junior rank
+â†’ basic details â†’ Customer Reference
+â†’ no personal UTR required
+â†’ generate permanent SG ID + invitation
+â†’ Pending Approval â†’ notify Admin AND Super Admin
+â†’ either Admin OR Super Admin approves
+â†’ applicant opens invitation and sets password
+â†’ limited dashboard + permitted plot view + Add Customer only
+â†’ applicant adds at least one customer
+â†’ full permitted access
 ```
 
 Approval alone is not sufficient for full access on this route. Before
@@ -315,91 +330,95 @@ financially qualified sale.
 
 ## 4.3 Simple associate creation form
 
--   Applicant Name
--   Mobile Number
--   Rank to be created
--   Joining Method: Personal Plot Booking / Customer Reference
--   Sponsor SD ID (auto-filled/read-only)
--   For Personal Plot Booking only: Project, Plot, Amount,
-    UTR/reference, optional proof
+- Applicant Name
+- Mobile Number
+- Rank to be created
+- Joining Method: Personal Plot Booking / Customer Reference
+- Sponsor SG ID (auto-filled/read-only)
+- For Personal Plot Booking only: Project, Plot, Amount,
+  UTR/reference, optional proof
 
 Avoid cluttering the first popup with unnecessary accounting fields.
 
 ## 4.4 Validation rules
 
-  -----------------------------------------------------------------------
-  Condition               If true                 If false
-  ----------------------- ----------------------- -----------------------
-  Creator rank may create Continue                Block with permission
-  selected rank                                   message
+---
 
-  Mobile already exists   Show existing record    Continue
-                          and authorised link     
-                          flow                    
+Condition If true If false
 
-  Personal Plot Booking   Require project, plot,  Not applicable
-                          amount and              
-                          UTR/reference           
+---
 
-  Customer Reference      Do not require personal Not applicable
-                          UTR                     
+Creator rank may create Continue Block with permission
+selected rank message
 
-  Required details valid  Create pending request  Show field-level errors
+Mobile already exists Show existing record Continue
+and authorised link  
+ flow
 
-  Already decided request Show final status       Allow authorised
-                                                  decision
+Personal Plot Booking Require project, plot, Not applicable
+amount and  
+ UTR/reference
 
-  Approved + personal     Full access             Restricted/pending
-  payment verified                                
+Customer Reference Do not require personal Not applicable
+UTR
 
-  Approved + first        Full access             Limited access
-  customer added                                  
-  (customer route)                                
-  -----------------------------------------------------------------------
+Required details valid Create pending request Show field-level errors
+
+Already decided request Show final status Allow authorised
+decision
+
+Approved + personal Full access Restricted/pending
+payment verified
+
+Approved + first Full access Limited access
+customer added  
+ (customer route)
+
+---
 
 ## 4.5 Approval --- Admin OR Super Admin
 
--   Same pending request appears in both queues.
--   First valid approval marks it Approved.
--   First valid rejection marks it Rejected and requires reason.
--   **No dual approval.**
--   Other authority sees final decision and audit history.
--   Backend must atomically accept only the first decision if both act
-    concurrently.
--   Notify applicant and creator.
--   Rejected applicant remains restricted.
+- Same pending request appears in both queues.
+- First valid approval marks it Approved.
+- First valid rejection marks it Rejected and requires reason.
+- **No dual approval.**
+- Other authority sees final decision and audit history.
+- Backend must atomically accept only the first decision if both act
+  concurrently.
+- Notify applicant and creator.
+- Rejected applicant remains restricted.
 
 ## 4.6 Invitation and password
 
--   Generate a unique secure token bound to the correct user.
--   Single-use, expiring and revocable.
--   Share actions may open WhatsApp/SMS/email with a pre-filled message;
-    sender confirms sending.
--   Applicant opens link → validate → Congratulations screen → show
-    permanent SD ID → enter/confirm new password → save → mark token
-    used → role/state-specific dashboard.
--   Expired, used, revoked or wrong-user token must be rejected.
--   Password stored as secure hash, never plain text.
--   Link expiry and resend policy are **OPEN**.
--   Automated SMS/WhatsApp sending is outside original contracted scope
-    unless separately approved.
+- Generate a unique secure token bound to the correct user.
+- Single-use, expiring and revocable.
+- Share actions may open WhatsApp/SMS/email with a pre-filled message;
+  sender confirms sending.
+- Applicant opens link â†’ validate â†’ Congratulations screen â†’ show
+  permanent SG ID â†’ enter/confirm new password â†’ save â†’ mark token
+  used â†’ role/state-specific dashboard.
+- Expired, used, revoked or wrong-user token must be rejected.
+- Password stored as secure hash, never plain text.
+- Link expiry and resend policy are **OPEN**.
+- Automated SMS/WhatsApp sending is outside original contracted scope
+  unless separately approved.
 
 # 5. Customer and Investor onboarding
 
 ## 5.1 Who can add?
 
--   Admin and Super Admin can create them.
--   Every fully activated associate rank can add Customers and
-    Investors.
--   Customer-reference associate in limited state can use Add Customer
-    as the onboarding completion action; Investor creation is not part
-    of this limited gate.
--   PA cannot create associate IDs.
+- Admin and Super Admin can create them.
+- Every fully activated associate rank can add Customers and
+  Investors.
+- Customer-reference associate in limited state can use Add Customer
+  as the onboarding completion action; Investor creation is not part
+  of this limited gate.
+- PA cannot create associate IDs.
 
 ## 5.2 Customer data
 
 Capture as applicable: - Name, mobile, email, address - Project of
-interest - Enquiry source - Interested plot/type - Creator/associate SD
+interest - Enquiry source - Interested plot/type - Creator/associate SG
 ID - Visit/appointment/follow-up - KYC/document references only where
 required
 
@@ -412,14 +431,14 @@ after booking, or by Admin invitation? Does customer need approval?
 
 ## 5.3 Investor
 
--   Separate account type and investor form.
--   Optional Sponsor Code/SD ID.
--   Record investment and payment.
--   Verify payment before sponsor commission.
--   Investor login issuance and activation follow approved policy.
--   Never invent return rates, frequency or guarantees.
--   Investor payment, top-ups, self-selling commission and return rules
-    require client decisions.
+- Separate account type and investor form.
+- Optional Sponsor Code/SG ID.
+- Record investment and payment.
+- Verify payment before sponsor commission.
+- Investor login issuance and activation follow approved policy.
+- Never invent return rates, frequency or guarantees.
+- Investor payment, top-ups, self-selling commission and return rules
+  require client decisions.
 
 # 6. Projects and plot inventory
 
@@ -446,26 +465,26 @@ extend/release are **OPEN**.
 
 # 7. Customer booking workflow
 
-``` text
+```text
 Authorised user selects/adds customer
-    ↓
+    â†“
 Select active project
-    ↓
+    â†“
 Load only Available plots
-    ↓
+    â†“
 Select plot
-    ↓
+    â†“
 Enter approved price, discount and charges
-    ↓
+    â†“
 Select Full Payment / EMI plan (if enabled)
-    ↓
+    â†“
 Reservation / booking request
-    ↓
+    â†“
 Record booking payment
-    ↓
+    â†“
 Verify payment and booking
-    ├─ Verified + approved: confirm booking, update plot status, issue receipt
-    └─ Not verified: keep pending/request correction; do not mark sold
+    â”œâ”€ Verified + approved: confirm booking, update plot status, issue receipt
+    â””â”€ Not verified: keep pending/request correction; do not mark sold
 ```
 
 Checks: customer valid; project active; plot available; plot still
@@ -483,26 +502,26 @@ plot/booking and collector.
 
 ## 8.1 Payment fields
 
-Customer name/ID; Associate name/SD ID where applicable; Project; Plot;
+Customer name/ID; Associate name/SG ID where applicable; Project; Plot;
 Payment Type (Booking/EMI/PLC/EDC/Other); Amount; Date/time; Mode
 (Cash/UPI/Bank Transfer/Cheque/Razorpay); UTR/reference; proof if
 applicable; Payment Received By; status; verifier/approver metadata.
 
 ## 8.2 Office payment --- instant Admin approval
 
-``` text
+```text
 Admin searches Customer ID / Associate ID
-→ selects correct profile and booking
-→ enters amount, type, mode and transaction details
-→ verifies:
+â†’ selects correct profile and booking
+â†’ enters amount, type, mode and transaction details
+â†’ verifies:
    Cash: physically receive/count
    UPI/Bank: confirm credit in company account
    Cheque: wait for clearance
    Razorpay: verify gateway status/signature
-→ if verified, Admin approves immediately
-→ generate official receipt
-→ print/PDF/share
-→ update ledger, EMI, outstanding and reports
+â†’ if verified, Admin approves immediately
+â†’ generate official receipt
+â†’ print/PDF/share
+â†’ update ledger, EMI, outstanding and reports
 ```
 
 Verified office payment does **not** need separate Super Admin approval.
@@ -510,54 +529,58 @@ UTR alone is not proof of credit. Cheque is not approved until cleared.
 
 ## 8.3 Remote/manual payment
 
-``` text
+```text
 Customer/Associate submits details and proof
-→ Pending Verification
-→ Admin/authorised verifier checks bank evidence
-→ Verified: Approve
-→ Invalid: Reject with reason
-→ Incomplete: Correction Required
-→ approval triggers receipt + ledger + EMI + reports
+â†’ Pending Verification
+â†’ Admin/authorised verifier checks bank evidence
+â†’ Verified: Approve
+â†’ Invalid: Reject with reason
+â†’ Incomplete: Correction Required
+â†’ approval triggers receipt + ledger + EMI + reports
 ```
 
 ## 8.4 Razorpay / online
 
--   Customer can pay booking amount or EMI through Customer Portal Pay
-    Now if enabled.
--   Verify payment server-side using gateway signature/webhook.
--   Browser success alone must never mark payment paid.
--   Successfully captured and verified transactions may auto-approve if
-    company setting/policy enables it.
--   Failed/Pending transactions excluded from approved collection and
-    commission.
--   Store gateway order/payment IDs and verification/reconciliation
-    outcome.
--   Webhook processing must be idempotent.
--   Investor gateway payments are **OPEN** in original SRS.
+- Customer can pay booking amount or EMI through Customer Portal Pay
+  Now if enabled.
+- Verify payment server-side using gateway signature/webhook.
+- Browser success alone must never mark payment paid.
+- Successfully captured and verified transactions may auto-approve if
+  company setting/policy enables it.
+- Failed/Pending transactions excluded from approved collection and
+  commission.
+- Store gateway order/payment IDs and verification/reconciliation
+  outcome.
+- Webhook processing must be idempotent.
+- Investor gateway payments are **OPEN** in original SRS.
 
 ## 8.5 Payment statuses
 
-  -----------------------------------------------------------------------
-  Status                              Meaning
-  ----------------------------------- -----------------------------------
-  Pending Verification                Entered/submitted; verification
-                                      incomplete
+---
 
-  Approved                            Verified and approved; official
-                                      collection
+Status Meaning
 
-  Rejected                            Verification failed; reason
-                                      required
+---
 
-  Correction Required                 Details/proof need correction
+Pending Verification Entered/submitted; verification
+incomplete
 
-  Failed                              Online transaction failed
+Approved Verified and approved; official
+collection
 
-  Refunded                            Refund completed and recorded
+Rejected Verification failed; reason
+required
 
-  Reversed / Adjusted                 Controlled adjustment record;
-                                      original never silently deleted
-  -----------------------------------------------------------------------
+Correction Required Details/proof need correction
+
+Failed Online transaction failed
+
+Refunded Refund completed and recorded
+
+Reversed / Adjusted Controlled adjustment record;
+original never silently deleted
+
+---
 
 Only Approved payments count as official collection and eligible
 commission basis.
@@ -592,7 +615,7 @@ are possible.
 ## 8.8 Payment dashboard filters and summaries
 
 Filters: Month/Year, custom date range, Project, Customer name/ID,
-Associate name/SD ID, Payment Type, Payment Mode, Status, Payment
+Associate name/SG ID, Payment Type, Payment Mode, Status, Payment
 Received By.
 
 Summaries: Total Approved Collection, Booking Collection, EMI
@@ -622,16 +645,16 @@ records.
 
 ## 8.10 Recommended payment navigation
 
--   Payment Overview
--   Record Payment
--   Pending Verification
--   Approved Payments
--   Receipts
--   Customer Ledger
--   EMI & Outstanding
--   Online Payments / Reconciliation
--   Refunds & Adjustments
--   Reports
+- Payment Overview
+- Record Payment
+- Pending Verification
+- Approved Payments
+- Receipts
+- Customer Ledger
+- EMI & Outstanding
+- Online Payments / Reconciliation
+- Refunds & Adjustments
+- Reports
 
 Keep main screens simple for office users. Show customer/booking
 context, amount/type/mode/reference, proof, verification checklist,
@@ -649,12 +672,12 @@ consecutive EMIs missed
 
 Daily job:
 
-``` text
+```text
 Find past-due installments not fully paid
-→ count consecutive missed EMIs
-→ set Green / Orange / Yellow / Red
-→ notify customer + originating associate on each new miss
-→ if Red, create Super Admin plot-release approval request
+â†’ count consecutive missed EMIs
+â†’ set Green / Orange / Yellow / Red
+â†’ notify customer + originating associate on each new miss
+â†’ if Red, create Super Admin plot-release approval request
 ```
 
 Red does not automatically release plot. Super Admin approves/rejects
@@ -667,41 +690,43 @@ penalty applies only if enabled in Settings.
 
 Original SRS formula:
 
-`Refund = Amount Paid − Commission − GST − Government Fee`
+`Refund = Amount Paid âˆ’ Commission âˆ’ GST âˆ’ Government Fee`
 
--   Cancellation releases plot to Available after authorised
-    cancellation.
--   Commission already paid is **not clawed back** on later cancellation
-    (original client policy).
--   Record refund and preserve original booking/payment history.
--   Gateway refund is optional/open; manual bank transfer is default in
-    original SRS.
--   Refund authority and supporting documents must be confirmed.
--   Never delete original payment; use controlled adjustment/refund
-    records.
+- Cancellation releases plot to Available after authorised
+  cancellation.
+- Commission already paid is **not clawed back** on later cancellation
+  (original client policy).
+- Record refund and preserve original booking/payment history.
+- Gateway refund is optional/open; manual bank transfer is default in
+  original SRS.
+- Refund authority and supporting documents must be confirmed.
+- Never delete original payment; use controlled adjustment/refund
+  records.
 
 # 11. Commission rules
 
 ## 11.1 Commission rates from original client sheet
 
-  Rank     Direct sales commission   Leadership commission
-  ------ ------------------------- -----------------------
-  PA                            4%                     ---
-  SPA                           6%                   2.00%
-  TM                            7%                   1.00%
-  AGM                           8%                   1.00%
-  BM                         8.50%                   0.50%
-  RBM                        8.75%                   0.25%
-  ZBM                           9%                   0.25%
-  EBP        As per company policy                   0.25%
-  CBP        As per company policy                   0.25%
+Rank Direct sales commission Leadership commission
+
+---
+
+PA 4% ---
+SPA 6% 2.00%
+TM 7% 1.00%
+AGM 8% 1.00%
+BM 8.50% 0.50%
+RBM 8.75% 0.25%
+ZBM 9% 0.25%
+EBP As per company policy 0.25%
+CBP As per company policy 0.25%
 
 All rates configurable in Settings, never hard-coded.
 
 ## 11.2 Commission base and eligibility
 
-Developer illustration used a ₹20,00,000 plot price less ₹50,000
-discount = ₹19,50,000 base. This is an example only. Confirm whether
+Developer illustration used a â‚¹20,00,000 plot price less â‚¹50,000
+discount = â‚¹19,50,000 base. This is an example only. Confirm whether
 PLC, EDC, GST, registration and other charges are included/excluded.
 
 Only approved/verified qualifying sales count. Pending, failed and
@@ -717,13 +742,13 @@ Higher ranks receive configured leadership rates where applicable.
 Developer's illustration suggests inactive upline can be skipped, but
 active definition and skip logic require sign-off.
 
-**OPEN:** If a rank is missing (e.g. PA directly under TM), does TM
+**OPEN:** If a rank is missing (e.g.Â PA directly under TM), does TM
 receive normal 1% leadership, the difference between TM and PA direct
 rates, or another rule? Do not invent formula.
 
 ## 11.4 Incentive
 
-Original client sheet: ₹3,000 per eligible plot if associate achieves
+Original client sheet: â‚¹3,000 per eligible plot if associate achieves
 100% of individual six-month sales target. Configurable amount; only
 verified eligible sales count.
 
@@ -743,52 +768,56 @@ overlap.
 
 # 12. Promotion and rank targets --- latest client clarification
 
-> This section reflects later client-provided criteria and 3×
+> This section reflects later client-provided criteria and 3Ã—
 > team-multiplication table. It differs from some earlier SRS sheet
 > values. Use this as the current working baseline only after written
 > client sign-off.
 
-Rank ladder: `PA → SPA → TM → AGM → BM → RBM → ZBM → EBP/EP → CBP/CP`
+Rank ladder: `PA â†’ SPA â†’ TM â†’ AGM â†’ BM â†’ RBM â†’ ZBM â†’ EBP/EP â†’ CBP/CP`
 
-## 12.1 PA → SPA
+## 12.1 PA â†’ SPA
 
--   Minimum 10 eligible property sales within 6 months.
--   Fully paid and verified sales.
--   Eligibility notification only; no automatic promotion.
+- Minimum 10 eligible property sales within 6 months.
+- Fully paid and verified sales.
+- Eligibility notification only; no automatic promotion.
 
-## 12.2 SPA → TM
+## 12.2 SPA â†’ TM
 
--   Minimum 5 Active PAs.
--   Minimum 50 Eligible Property Sales.
--   Both conditions must be met.
--   Qualifying sales must be fully paid and verified.
+- Minimum 5 Active PAs.
+- Minimum 50 Eligible Property Sales.
+- Both conditions must be met.
+- Qualifying sales must be fully paid and verified.
 
-## 12.3 Higher-rank 3× active team structure
+## 12.3 Higher-rank 3Ã— active team structure
 
-  -----------------------------------------------------------------------
-  Promotion                           Required active downline
-  ----------------------------------- -----------------------------------
-  TM → AGM                            3 Active SPAs + 15 Active PAs
+---
 
-  AGM → BM                            3 Active TMs + 9 Active SPAs + 45
-                                      Active PAs
+Promotion Required active downline
 
-  BM → RBM                            3 Active AGMs + 9 Active TMs + 27
-                                      Active SPAs + 135 Active PAs
+---
 
-  RBM → ZBM                           3 Active BMs + 9 Active AGMs + 27
-                                      Active TMs + 81 Active SPAs + 405
-                                      Active PAs
+TM â†’ AGM 3 Active SPAs + 15 Active PAs
 
-  ZBM → EBP/EP                        3 Active RBMs + 9 Active BMs + 27
-                                      Active AGMs + 81 Active TMs + 243
-                                      Active SPAs + 1,215 Active PAs
+AGM â†’ BM 3 Active TMs + 9 Active SPAs + 45
+Active PAs
 
-  EBP/EP → CBP/CP                     3 Active ZBMs + 9 Active RBMs + 27
-                                      Active BMs + 81 Active AGMs + 243
-                                      Active TMs + 729 Active SPAs +
-                                      3,645 Active PAs
-  -----------------------------------------------------------------------
+BM â†’ RBM 3 Active AGMs + 9 Active TMs + 27
+Active SPAs + 135 Active PAs
+
+RBM â†’ ZBM 3 Active BMs + 9 Active AGMs + 27
+Active TMs + 81 Active SPAs + 405
+Active PAs
+
+ZBM â†’ EBP/EP 3 Active RBMs + 9 Active BMs + 27
+Active AGMs + 81 Active TMs + 243
+Active SPAs + 1,215 Active PAs
+
+EBP/EP â†’ CBP/CP 3 Active ZBMs + 9 Active RBMs + 27
+Active BMs + 81 Active AGMs + 243
+Active TMs + 729 Active SPAs +
+3,645 Active PAs
+
+---
 
 Later client instruction: TM upward team-based promotion uses active
 downline structure; separate property-sales targets for these higher
@@ -796,25 +825,25 @@ ranks are not currently defined. Do not invent them.
 
 ## 12.4 Promotion engine
 
--   Track complete downline structure and unique associates; do not
-    duplicate-count one associate.
--   Track active team by rank and qualifying sales where required.
--   Show Completed Target, Pending Target and Achievement Percentage.
--   On eligibility, notify Admin and Super Admin.
--   No automatic rank change.
--   Admin or Super Admin manually promotes/rejects/defers, subject to
-    final authority policy.
--   Record previous rank, new rank, date, approver, reason and history.
--   Recalculate recruitment permissions after promotion.
--   Keep permanent SD ID, Referral ID, Sponsor ID, downline and history
-    unchanged.
+- Track complete downline structure and unique associates; do not
+  duplicate-count one associate.
+- Track active team by rank and qualifying sales where required.
+- Show Completed Target, Pending Target and Achievement Percentage.
+- On eligibility, notify Admin and Super Admin.
+- No automatic rank change.
+- Admin or Super Admin manually promotes/rejects/defers, subject to
+  final authority policy.
+- Record previous rank, new rank, date, approver, reason and history.
+- Recalculate recruitment permissions after promotion.
+- Keep permanent SG ID, Referral ID, Sponsor ID, downline and history
+  unchanged.
 
-``` text
+```text
 Calculate active team + qualifying sales
-→ criteria complete?
+â†’ criteria complete?
    NO: show achieved/pending/% and keep current rank
    YES: notify Admin + Super Admin
-        → authorised manual decision
+        â†’ authorised manual decision
            APPROVE: update rank/permissions/history
            REJECT: retain rank + reason
            DEFER: retain rank + reason/review date
@@ -822,13 +851,13 @@ Calculate active team + qualifying sales
 
 **OPEN definitions:** Active associate; direct reports vs total
 downline; own vs downline sales; rolling vs fixed six months;
-cancelled/refunded booking treatment; whether SPA→TM 50 sales are own +
-downline or downline-only; direct vs total downline interpretation of 3×
+cancelled/refunded booking treatment; whether SPAâ†’TM 50 sales are own +
+downline or downline-only; direct vs total downline interpretation of 3Ã—
 structure; EBP/CBP annual criteria.
 
 # 13. Payout system
 
-Lifecycle: `Generated → Verified → Approved → Payable → Paid`
+Lifecycle: `Generated â†’ Verified â†’ Approved â†’ Payable â†’ Paid`
 
 Statement must separate: - Direct sales commission - Leadership
 commission - Individual target incentive - Investor sponsor commission -
@@ -845,16 +874,16 @@ sign-off. - Super Admin has global payout monitoring.
 
 # 14. Investor management
 
--   Investor form with amount/details.
--   Optional Sponsor Code.
--   Payment entry and verification.
--   Investor login.
--   Dashboard with verified amount and returns only under approved
-    policy.
--   Explore properties.
--   Booking/selling only if Super Admin grants access.
--   Super Admin sees investor list and investments.
--   Sponsor 5% commission only after verified payment.
+- Investor form with amount/details.
+- Optional Sponsor Code.
+- Payment entry and verification.
+- Investor login.
+- Dashboard with verified amount and returns only under approved
+  policy.
+- Explore properties.
+- Booking/selling only if Super Admin grants access.
+- Super Admin sees investor list and investments.
+- Sponsor 5% commission only after verified payment.
 
 **OPEN:** Return formula, payout frequency, investment terms, payment
 mode, investor cancellation/refund, gateway payment and sponsor
@@ -884,7 +913,7 @@ automatically show Super Admin-only analytics.
 
 ## Associate dashboard
 
-Own rank/SD ID/sponsor; direct juniors and permitted team size; own
+Own rank/SG ID/sponsor; direct juniors and permitted team size; own
 customers/bookings/sales; promotion progress; own commission/payout;
 permitted downline; onboarding progress and next action.
 
@@ -908,15 +937,15 @@ only; associates own/permitted team; Customer/Investor own records only.
 
 # 17. Notifications
 
-In-app alerts: - New associate registration → Admin + Super Admin. -
-Registration approved/rejected → applicant + creator. - Invitation →
-applicant/creator. - New customer/investor → creator and Admin as
-configured. - Booking submitted → Admin/authorised verifier. - Payment
-verified/approved → customer, associate and office user. - EMI missed →
-customer + originating associate. - Red EMI → Super Admin approval
-request. - Promotion eligibility → Admin + Super Admin. - Promotion
-decision → associate. - Payout status → associate/approver. - Investor
-payment verification → approver and sponsor as configured.
+In-app alerts: - New associate registration â†’ Admin + Super Admin. -
+Registration approved/rejected â†’ applicant + creator. - Invitation â†’
+applicant/creator. - New customer/investor â†’ creator and Admin as
+configured. - Booking submitted â†’ Admin/authorised verifier. - Payment
+verified/approved â†’ customer, associate and office user. - EMI missed â†’
+customer + originating associate. - Red EMI â†’ Super Admin approval
+request. - Promotion eligibility â†’ Admin + Super Admin. - Promotion
+decision â†’ associate. - Payout status â†’ associate/approver. - Investor
+payment verification â†’ approver and sponsor as configured.
 
 Notification bell: unread count, mark read/all read, click through to
 authorised record. Original scope includes in-app notifications.
@@ -934,29 +963,29 @@ logins unless client approves.
 
 ## Security
 
--   Check every API request server-side for role, permission, account
-    state and data scope.
--   Frontend hiding is not security.
--   Database RLS/policies prevent cross-customer and cross-associate
-    leakage.
--   Customer/Investor only own data.
--   Associate own/permitted downline data.
--   Admin restricted from Super Admin-only analytics.
--   No self-approval of own registration/payment/promotion.
--   Deactivation blocks login but retains historical data.
+- Check every API request server-side for role, permission, account
+  state and data scope.
+- Frontend hiding is not security.
+- Database RLS/policies prevent cross-customer and cross-associate
+  leakage.
+- Customer/Investor only own data.
+- Associate own/permitted downline data.
+- Admin restricted from Super Admin-only analytics.
+- No self-approval of own registration/payment/promotion.
+- Deactivation blocks login but retains historical data.
 
 ## Authentication baseline from SRS
 
--   One login page: User ID + Password; role-based dashboard.
--   Secure password hashes; never plain text.
--   Force password change on first login/reset.
--   Minimum 8 characters with letters and numbers (proposed).
--   Temporary lock after 5 failed attempts (configurable).
--   Configurable inactivity timeout; SRS proposes 30 minutes.
--   Logout available.
--   Super Admin resets password and deactivates/reactivates users.
--   Audit login, logout, failed login and create/edit/delete/approve
-    actions.
+- One login page: User ID + Password; role-based dashboard.
+- Secure password hashes; never plain text.
+- Force password change on first login/reset.
+- Minimum 8 characters with letters and numbers (proposed).
+- Temporary lock after 5 failed attempts (configurable).
+- Configurable inactivity timeout; SRS proposes 30 minutes.
+- Logout available.
+- Super Admin resets password and deactivates/reactivates users.
+- Audit login, logout, failed login and create/edit/delete/approve
+  actions.
 
 ## Audit events
 
@@ -971,7 +1000,7 @@ appropriate, reason and request reference.
 
 ## Data integrity
 
-Unique SD ID; duplicate checks for mobile and UTR/reference; single-use
+Unique SG ID; duplicate checks for mobile and UTR/reference; single-use
 invitation; no double booking; no duplicate payment/receipt; idempotent
 gateway webhook; no silent attribution overwrite; no deletion of
 financial history.
@@ -1025,23 +1054,23 @@ audit.
 
 # 21. Non-functional requirements
 
--   Server-side role security on every module/API.
--   Secure KYC/customer document storage.
--   Complete financial audit trail.
--   Responsive web; customer mobile browser support.
--   SRS proposes normal operations under 3 seconds on normal 4G.
--   Configurable rank/commission/target/payment rules.
--   Daily/offsite backup and tested restore.
--   No secrets in source control.
--   Clear user-facing errors; no leakage of internal secrets.
+- Server-side role security on every module/API.
+- Secure KYC/customer document storage.
+- Complete financial audit trail.
+- Responsive web; customer mobile browser support.
+- SRS proposes normal operations under 3 seconds on normal 4G.
+- Configurable rank/commission/target/payment rules.
+- Daily/offsite backup and tested restore.
+- No secrets in source control.
+- Clear user-facing errors; no leakage of internal secrets.
 
 # 22. Hosting, backup, handover and ownership
 
 Original quotation/agreement estimates (not guaranteed current
-prices): - Supabase Pro approx. ₹2,200/month. - Vercel Pro approx.
-₹1,760/month. - Option B estimate approx. ₹3,960/month. - DigitalOcean
-alternative approx. ₹1,056/month; Option C with Supabase Pro approx.
-₹3,256/month. - Razorpay estimate 2% + GST; some card types may be
+prices): - Supabase Pro approx. â‚¹2,200/month. - Vercel Pro approx.
+â‚¹1,760/month. - Option B estimate approx. â‚¹3,960/month. - DigitalOcean
+alternative approx. â‚¹1,056/month; Option C with Supabase Pro approx.
+â‚¹3,256/month. - Razorpay estimate 2% + GST; some card types may be
 higher. - Hosting/database/gateway costs are paid by client separately.
 
 Original SRS backup proposal: - Daily production DB backup, 7-day
@@ -1060,14 +1089,13 @@ this README/repository.
 
 # 23. Commercial scope reference
 
-Original quotation/agreement: - One-time development charge: ₹85,000. -
+Original quotation/agreement: - One-time development charge: â‚¹85,000. -
 First 3 months after delivery: bug fixes/support/reasonable enhancements
-free under agreement. - From month 4: ₹5,000/month maintenance; 15 days'
+free under agreement. - From month 4: â‚¹5,000/month maintenance; 15 days'
 written notice to stop. - Third-party hosting/database/gateway charges
 are separate. - Automated SMS/WhatsApp sending, native Android/iOS apps
 and data migration excluded unless separately approved. - Agreement says
-45 **working** days from 12 October 2026, delivery date 30 December
-2026. Quotation says 45 days. For contractual interpretation, signed
+45 **working** days from 12 October 2026, delivery date 30 December 2026. Quotation says 45 days. For contractual interpretation, signed
 agreement and written amendments take precedence.
 
 # 24. Open decisions --- must be signed off
@@ -1091,8 +1119,8 @@ Do not silently assume any of these:
 12. Own bookings vs downline bookings in promotion.
 13. Rolling vs fixed six-month period.
 14. Treatment of cancelled/refunded bookings in targets.
-15. Exact SPA→TM 50-sale attribution.
-16. Whether higher ranks require sales targets in addition to 3×
+15. Exact SPAâ†’TM 50-sale attribution.
+16. Whether higher ranks require sales targets in addition to 3Ã—
     structure.
 17. Missing-rank leadership commission formula.
 18. EBP/CBP direct commission rates.
@@ -1118,46 +1146,46 @@ Do not silently assume any of these:
 
 # 25. Developer acceptance checklist
 
--   [ ] Super Admin has global access.
--   [ ] Admin handles office operations but cannot access restricted
-    global analytics.
--   [ ] Admin approval alone activates registration; Super Admin
-    approval alone also activates it.
--   [ ] Concurrent approval accepts only first valid decision.
--   [ ] PA cannot create associates.
--   [ ] SPA creates PA; higher recruitment follows matrix.
--   [ ] Activated associates can add customers and investors.
--   [ ] Personal-plot route requires payment verification and no
-    first-customer requirement.
--   [ ] Customer-reference route remains limited until first customer is
-    added.
--   [ ] SD ID and associate Referral ID are same and permanent.
--   [ ] Magic link is single-use, expiring and user-bound.
--   [ ] Only Admin/Super Admin maintain project/plot master.
--   [ ] Unavailable plots cannot be booked.
--   [ ] Double booking is prevented.
--   [ ] Verified office payment can be approved immediately by Admin.
--   [ ] Remote payment requires verification.
--   [ ] Razorpay uses server-side signature/webhook verification.
--   [ ] Pending/failed payment excluded from approved collection and
-    commission.
--   [ ] Approval generates one receipt and updates ledger/EMI/reports.
--   [ ] Reprint keeps original receipt number.
--   [ ] Partial payment updates outstanding correctly.
--   [ ] EMI colours and Red approval work; no automatic plot release.
--   [ ] Cancellation/refund follows approved formula and preserves
-    history.
--   [ ] Commission breakdown follows signed policy.
--   [ ] Payout lifecycle follows Generated → Verified → Approved →
-    Payable → Paid.
--   [ ] Promotion creates eligibility alert, not automatic promotion.
--   [ ] Manual promotion retains SD
-    ID/referral/sponsor/downline/history.
--   [ ] Customer and Investor data isolation passes.
--   [ ] Associate sees only own/permitted downline data.
--   [ ] Audit trail captures sensitive actions.
--   [ ] Reports/export respect role permissions.
--   [ ] Backup restore is demonstrated.
+- [ ] Super Admin has global access.
+- [ ] Admin handles office operations but cannot access restricted
+      global analytics.
+- [ ] Admin approval alone activates registration; Super Admin
+      approval alone also activates it.
+- [ ] Concurrent approval accepts only first valid decision.
+- [ ] PA cannot create associates.
+- [ ] SPA creates PA; higher recruitment follows matrix.
+- [ ] Activated associates can add customers and investors.
+- [ ] Personal-plot route requires payment verification and no
+      first-customer requirement.
+- [ ] Customer-reference route remains limited until first customer is
+      added.
+- [ ] SG ID and associate Referral ID are same and permanent.
+- [ ] Magic link is single-use, expiring and user-bound.
+- [ ] Only Admin/Super Admin maintain project/plot master.
+- [ ] Unavailable plots cannot be booked.
+- [ ] Double booking is prevented.
+- [ ] Verified office payment can be approved immediately by Admin.
+- [ ] Remote payment requires verification.
+- [ ] Razorpay uses server-side signature/webhook verification.
+- [ ] Pending/failed payment excluded from approved collection and
+      commission.
+- [ ] Approval generates one receipt and updates ledger/EMI/reports.
+- [ ] Reprint keeps original receipt number.
+- [ ] Partial payment updates outstanding correctly.
+- [ ] EMI colours and Red approval work; no automatic plot release.
+- [ ] Cancellation/refund follows approved formula and preserves
+      history.
+- [ ] Commission breakdown follows signed policy.
+- [ ] Payout lifecycle follows Generated â†’ Verified â†’ Approved â†’
+      Payable â†’ Paid.
+- [ ] Promotion creates eligibility alert, not automatic promotion.
+- [ ] Manual promotion retains SG
+      ID/referral/sponsor/downline/history.
+- [ ] Customer and Investor data isolation passes.
+- [ ] Associate sees only own/permitted downline data.
+- [ ] Audit trail captures sensitive actions.
+- [ ] Reports/export respect role permissions.
+- [ ] Backup restore is demonstrated.
 
 ## Definition of done
 
@@ -1168,26 +1196,29 @@ positive/negative tests and evidence are all verified.
 
 # 26. Change management
 
--   Use this README, signed SRS and signed agreement as baseline
-    references.
--   Any change to hierarchy, approval, joining, payment, commission,
-    promotion or visibility must be written and approved by client.
--   If unclear, developer raises a question and marks it blocked; no
-    silent assumptions.
--   Decision log must contain date, decision owner, exact rule, affected
-    modules and test cases.
--   Keep this README version-controlled and update version/change log.
+- Use this README, signed SRS and signed agreement as baseline
+  references.
+- Any change to hierarchy, approval, joining, payment, commission,
+  promotion or visibility must be written and approved by client.
+- If unclear, developer raises a question and marks it blocked; no
+  silent assumptions.
+- Decision log must contain date, decision owner, exact rule, affected
+  modules and test cases.
+- Keep this README version-controlled and update version/change log.
 
-  -----------------------------------------------------------------------
-  Version                 Date                    Change
-  ----------------------- ----------------------- -----------------------
-  1.0                     29 Nov 2026             Consolidated SRS v1.2,
-                                                  later client workflow
-                                                  clarifications, payment
-                                                  policy and latest
-                                                  promotion rules
+---
 
-  -----------------------------------------------------------------------
+Version Date Change
+
+---
+
+1.0 29 Nov 2026 Consolidated SRS v1.2,
+later client workflow
+clarifications, payment
+policy and latest
+promotion rules
+
+---
 
 # 27. Source documents used
 
@@ -1203,12 +1234,12 @@ positive/negative tests and evidence are all verified.
 4.  `Signature_Quotation (2).pdf` --- commercial charges and
     included/excluded scope.
 5.  Client-provided Final Payment Management & Approval Workflow.
-6.  Client-provided Rank Promotion Criteria and 3× Team Multiplication
+6.  Client-provided Rank Promotion Criteria and 3Ã— Team Multiplication
     details/images.
 7.  Client-provided commission calculation illustration. It is
     illustrative until missing-rank policy is signed off.
 
-------------------------------------------------------------------------
+---
 
 ## Final instruction to every developer
 

@@ -5,7 +5,7 @@
 **Purpose:** Shared technical baseline for every coding agent and
 developer working on this repository.
 
-------------------------------------------------------------------------
+---
 
 ## 1. Project objective
 
@@ -14,14 +14,14 @@ using a **Next.js modular monolith** and **Supabase**.
 
 The system must support:
 
--   Office users: Super Admin, Admin, In-Office Associate.
--   Field associates: PA, SPA, TM, AGM, BM, RBM, ZBM, EBP, CBP.
--   Customers and Investors.
--   Configurable permissions and role-aware navigation.
--   Associate sponsorship/referral hierarchy with controlled downline
-    visibility.
--   Secure invitations, password setup, authentication and audit
-    history.
+- Office users: Super Admin, Admin, In-Office Associate.
+- Field associates: PA, SPA, TM, AGM, BM, RBM, ZBM, EBP, CBP.
+- Customers and Investors.
+- Configurable permissions and role-aware navigation.
+- Associate sponsorship/referral hierarchy with controlled downline
+  visibility.
+- Secure invitations, password setup, authentication and audit
+  history.
 
 The master `README.md` and `Phase_1_Plan.md` are the business and
 functional sources of truth. This file defines the technical
@@ -30,83 +30,87 @@ conflict and ask for clarification.
 
 ## 2. Technology stack
 
-  -----------------------------------------------------------------------
-  Layer                   Technology              Usage
-  ----------------------- ----------------------- -----------------------
-  Full-stack framework    Next.js (App Router)    Frontend pages,
-                                                  layouts, server
-                                                  components, route
-                                                  handlers
+---
 
-  Language                TypeScript              Strict typing across
-                                                  frontend and backend
+Layer Technology Usage
 
-  UI                      React                   Component-based
-                                                  interface
+---
 
-  Styling                 Tailwind CSS            Responsive styling and
-                                                  design tokens
+Full-stack framework Next.js (App Router) Frontend pages,
+layouts, server
+components, route
+handlers
 
-  UI primitives           shadcn/ui + Radix UI    Accessible reusable
-                                                  components
+Language TypeScript Strict typing across
+frontend and backend
 
-  Forms                   React Hook Form + Zod   Form state and
-                                                  client/server input
-                                                  schemas
+UI React Component-based
+interface
 
-  Database                Supabase PostgreSQL     Primary relational
-                                                  database
+Styling Tailwind CSS Responsive styling and
+design tokens
 
-  Authentication          Supabase Auth           Identity, password
-                                                  authentication,
-                                                  sessions and JWT
+UI primitives shadcn/ui + Radix UI Accessible reusable
+components
 
-  Authorization           Application RBAC +      Server-side permissions
-                          PostgreSQL RLS          and database-level data
-                                                  isolation
+Forms React Hook Form + Zod Form state and
+client/server input
+schemas
 
-  Database access         Supabase JS client;     Normal data access and
-                          SQL/RPC for             secure database
-                          transactional           functions
-                          operations              
+Database Supabase PostgreSQL Primary relational
+database
 
-  ORM                     Prisma only if a        Optional; do not add by
-                          concrete need is        default
-                          demonstrated            
+Authentication Supabase Auth Identity, password
+authentication,
+sessions and JWT
 
-  Schema migrations       Supabase CLI migrations Single source of truth
-                          (version-controlled     for database changes
-                          SQL)                    
+Authorization Application RBAC + Server-side permissions
+PostgreSQL RLS and database-level data
+isolation
 
-  File storage            Supabase Storage / AWS S3       Private uploads; use
-                                                  signed URLs and access
-                                                  policies
+Database access Supabase JS client; Normal data access and
+SQL/RPC for secure database
+transactional functions
+operations
 
-  Validation              Zod                     Validate all untrusted
-                                                  input at API boundaries
+ORM Prisma only if a Optional; do not add by
+concrete need is default
+demonstrated
 
-  Testing                 Vitest, React Testing   Unit, component and
-                          Library, Playwright     end-to-end tests
+Schema migrations Supabase CLI migrations Single source of truth
+(version-controlled for database changes
+SQL)
 
-  API testing             Postman or Bruno        Manual API verification
-                                                  and shared collections
+File storage Supabase Storage / AWS S3 Private uploads; use
+signed URLs and access
+policies
 
-  Code quality            ESLint + Prettier       Linting and formatting
+Validation Zod Validate all untrusted
+input at API boundaries
 
-  Version control         Git + GitHub            Branching, pull
-                                                  requests and code
-                                                  review
+Testing Vitest, React Testing Unit, component and
+Library, Playwright end-to-end tests
 
-  CI                      GitHub Actions          Lint, typecheck, tests
-                                                  and build checks
+API testing Postman or Bruno Manual API verification
+and shared collections
 
-  Error monitoring        Sentry (when            Runtime error
-                          configured)             visibility
+Code quality ESLint + Prettier Linting and formatting
 
-  Hosting                 Vercel for Next.js;     Initial deployment
-                          Supabase managed        target
-                          services                
-  -----------------------------------------------------------------------
+Version control Git + GitHub Branching, pull
+requests and code
+review
+
+CI GitHub Actions Lint, typecheck, tests
+and build checks
+
+Error monitoring Sentry (when Runtime error
+configured) visibility
+
+Hosting Vercel for Next.js; Initial deployment
+Supabase managed target
+services
+
+---
 
 Use compatible stable versions selected at project setup and commit the
 lockfile. Do not upgrade major versions casually during a feature task.
@@ -122,23 +126,23 @@ documented requirement proves the need.
 
 ### 3.2 Clear responsibility boundaries
 
--   **Pages and layouts:** compose screens and navigation; do not
-    contain business rules.
--   **Components:** reusable presentation and interaction.
--   **Route handlers:** HTTP boundary; authenticate, validate,
-    authorize, call a service and return a safe response.
--   **Services:** business rules and orchestration.
--   **Repositories/data-access functions:** database queries and
-    persistence.
--   **Schemas:** Zod validation shared where appropriate.
--   **Database:** constraints, foreign keys, indexes, transactions, RLS
-    and carefully scoped SQL functions.
+- **Pages and layouts:** compose screens and navigation; do not
+  contain business rules.
+- **Components:** reusable presentation and interaction.
+- **Route handlers:** HTTP boundary; authenticate, validate,
+  authorize, call a service and return a safe response.
+- **Services:** business rules and orchestration.
+- **Repositories/data-access functions:** database queries and
+  persistence.
+- **Schemas:** Zod validation shared where appropriate.
+- **Database:** constraints, foreign keys, indexes, transactions, RLS
+  and carefully scoped SQL functions.
 
 Avoid putting all logic in route handlers or React components.
 
 ### 3.3 Suggested source structure
 
-``` text
+```text
 src/
   app/
     (public)/
@@ -223,11 +227,11 @@ this example.
     for integrity.
 8.  Use database transactions or SQL RPC functions for multi-row
     critical operations such as:
-    -   Creating an associate plus its profile, referral relationship
-        and registration.
-    -   Approving/rejecting a registration.
-    -   Consuming a single-use invitation.
-    -   Generating a unique permanent SD ID.
+    - Creating an associate plus its profile, referral relationship
+      and registration.
+    - Approving/rejecting a registration.
+    - Consuming a single-use invitation.
+    - Generating a unique permanent SG ID.
 9.  Use server-side trusted identity/JWT claims to determine the actor.
     Never trust `created_by`, `sponsor_id`, `owner_id`, rank or account
     status supplied by the browser.
@@ -270,30 +274,30 @@ Prisma initially.**
 
 ### 6.1 Authentication
 
--   Use Supabase Auth for password sign-in, sign-out, session refresh
-    and password recovery.
--   Use server-side session verification for protected routes and APIs.
--   Do not trust client-side session state as the sole security check.
--   Validate account status on every protected server operation.
--   Define how a suspended/disabled account's sessions are revoked or
-    rejected.
--   Invitation/password setup must use a secure, single-use, expiring
-    token flow. Do not store reusable plaintext invitation tokens.
--   Do not invent invitation expiry or resend limits; make them
-    configurable and obtain business approval.
+- Use Supabase Auth for password sign-in, sign-out, session refresh
+  and password recovery.
+- Use server-side session verification for protected routes and APIs.
+- Do not trust client-side session state as the sole security check.
+- Validate account status on every protected server operation.
+- Define how a suspended/disabled account's sessions are revoked or
+  rejected.
+- Invitation/password setup must use a secure, single-use, expiring
+  token flow. Do not store reusable plaintext invitation tokens.
+- Do not invent invitation expiry or resend limits; make them
+  configurable and obtain business approval.
 
 ### 6.2 Separate identity dimensions
 
 Do not collapse these into one `role` field:
 
--   `account_type`: OFFICE, ASSOCIATE, CUSTOMER, INVESTOR.
--   `office_role`: SUPER_ADMIN, ADMIN, IN_OFFICE_ASSOCIATE; nullable
-    where not applicable.
--   `associate_rank`: PA, SPA, TM, AGM, BM, RBM, ZBM, EBP, CBP; nullable
-    where not applicable.
--   `account_status`: PENDING_APPROVAL, INVITED, ACTIVE, RESTRICTED,
-    REJECTED, SUSPENDED, DISABLED (extend only through documented
-    decisions).
+- `account_type`: OFFICE, ASSOCIATE, CUSTOMER, INVESTOR.
+- `office_role`: SUPER_ADMIN, ADMIN, IN_OFFICE_ASSOCIATE; nullable
+  where not applicable.
+- `associate_rank`: PA, SPA, TM, AGM, BM, RBM, ZBM, EBP, CBP; nullable
+  where not applicable.
+- `account_status`: PENDING_APPROVAL, INVITED, ACTIVE, RESTRICTED,
+  REJECTED, SUSPENDED, DISABLED (extend only through documented
+  decisions).
 
 Enforce valid combinations at the database/application boundary.
 
@@ -301,24 +305,24 @@ Enforce valid combinations at the database/application boundary.
 
 Build permissions as data, not scattered hard-coded checks.
 
--   Maintain a permission catalogue with stable permission keys,
-    e.g. `associates.create`, `registrations.approve`,
-    `customers.create`.
--   Maintain role/rank-to-permission assignments.
--   Maintain a page/navigation registry that maps each page or route to
-    the permission required to view it.
--   Render menus and page links from the registry and the current user's
-    effective permissions.
--   Protect the actual page/server component and every API
-    independently.
--   Add an authorised permission-management interface for permitted
-    administrators.
--   Permission changes must be auditable and take effect without a code
-    deployment where practical.
--   Use default-deny: missing permission means denied.
--   Never treat a hidden menu item as access control.
--   Do not permit a role to grant permissions higher than the actor is
-    allowed to manage.
+- Maintain a permission catalogue with stable permission keys,
+  e.g.Â `associates.create`, `registrations.approve`,
+  `customers.create`.
+- Maintain role/rank-to-permission assignments.
+- Maintain a page/navigation registry that maps each page or route to
+  the permission required to view it.
+- Render menus and page links from the registry and the current user's
+  effective permissions.
+- Protect the actual page/server component and every API
+  independently.
+- Add an authorised permission-management interface for permitted
+  administrators.
+- Permission changes must be auditable and take effect without a code
+  deployment where practical.
+- Use default-deny: missing permission means denied.
+- Never treat a hidden menu item as access control.
+- Do not permit a role to grant permissions higher than the actor is
+  allowed to manage.
 
 The UI registry is for navigation and usability; backend authorization
 remains authoritative.
@@ -330,13 +334,13 @@ text referral code.
 
 Keep these concepts distinct:
 
--   **Associate ID / SD ID:** permanent identity of an associate.
--   **Sponsor / referred-by associate:** the immediate associate who
-    referred the new associate.
--   **Created by:** the authenticated user who performed the
-    account-creation action.
--   **Rank:** current business rank; it can change without changing the
-    permanent identity or sponsor relationship.
+- **Associate ID / SG ID:** permanent identity of an associate.
+- **Sponsor / referred-by associate:** the immediate associate who
+  referred the new associate.
+- **Created by:** the authenticated user who performed the
+  account-creation action.
+- **Rank:** current business rank; it can change without changing the
+  permanent identity or sponsor relationship.
 
 For associate-created accounts, derive the sponsor from the
 authenticated associate. For Admin/Super Admin-created accounts, allow
@@ -344,7 +348,7 @@ the authorised office user to select an existing sponsor if business
 policy permits; otherwise allow an explicitly un-sponsored/root account.
 Always store the actual creator separately from the sponsor.
 
-Recommended data model: - `associate_profiles` with unique `sd_id`,
+Recommended data model: - `associate_profiles` with unique `sg_id`,
 `rank`, and profile identity. - `associate_relationships` or equivalent
 with `associate_id`, `sponsor_associate_id`, `created_by_user_id`,
 `created_at`, and relationship status. - Optionally a closure table such
@@ -356,7 +360,7 @@ associate unless the business explicitly approves multiple
 sponsorships. - Prevent self-sponsorship and cycles. - Do not let an
 associate edit their sponsor or referral relationship. - Preserve
 relationship history; do not silently re-parent an associate. - Rank
-promotion must not alter SD ID, sponsor, referral identity or downline.
+promotion must not alter SG ID, sponsor, referral identity or downline.
 
 ### Associate visibility rule
 
@@ -380,57 +384,57 @@ bypasses these rules.
 For Admin and Super Admin, visibility is governed by their office
 permissions, not associate tree scope.
 
-## 8. SD ID and referral integrity
+## 8. SG ID and referral integrity
 
--   Generate permanent SD IDs on the server/database using a sequence or
-    collision-safe mechanism.
--   Enforce uniqueness in PostgreSQL.
--   Never reuse an SD ID, including after rejection, deactivation or
-    deletion.
--   For associates, referral ID equals their permanent SD ID if the
-    business retains that convention.
--   Store sponsor relationship separately; do not confuse the referral
-    ID with the sponsor ID.
--   Do not derive IDs from editable names, phone numbers or email
-    addresses.
--   Keep ID generation inside a transaction where needed.
+- Generate permanent SG IDs on the server/database using a sequence or
+  collision-safe mechanism.
+- Enforce uniqueness in PostgreSQL.
+- Never reuse an SG ID, including after rejection, deactivation or
+  deletion.
+- For associates, referral ID equals their permanent SG ID if the
+  business retains that convention.
+- Store sponsor relationship separately; do not confuse the referral
+  ID with the sponsor ID.
+- Do not derive IDs from editable names, phone numbers or email
+  addresses.
+- Keep ID generation inside a transaction where needed.
 
 ## 9. API conventions
 
--   Use versioned endpoints under `/api/v1`.
--   Use the correct HTTP methods and status codes.
--   Validate request bodies, params and query strings with Zod.
--   Authenticate and authorize before returning protected data.
--   Use consistent JSON error shapes without leaking stack traces,
-    secrets or database internals.
--   Add pagination and bounded result sizes to list endpoints.
--   Avoid N+1 queries.
--   Never accept client-supplied actor identity or authoritative
-    ownership fields.
--   Make sensitive state transitions idempotent where possible.
--   Document endpoints and example requests/responses.
+- Use versioned endpoints under `/api/v1`.
+- Use the correct HTTP methods and status codes.
+- Validate request bodies, params and query strings with Zod.
+- Authenticate and authorize before returning protected data.
+- Use consistent JSON error shapes without leaking stack traces,
+  secrets or database internals.
+- Add pagination and bounded result sizes to list endpoints.
+- Avoid N+1 queries.
+- Never accept client-supplied actor identity or authoritative
+  ownership fields.
+- Make sensitive state transitions idempotent where possible.
+- Document endpoints and example requests/responses.
 
 ## 10. Security baseline
 
--   Keep secrets in environment variables; commit only `.env.example`.
--   Never commit credentials, service-role keys, access tokens or real
-    user data.
--   Validate all inputs on the server.
--   Apply rate limits to login, password recovery, invitation validation
-    and token resend.
--   Protect against IDOR by checking the caller's scope on every record
-    access.
--   Use secure cookie/session settings provided by the chosen Supabase
-    SSR integration.
--   Use CSRF protections where applicable to the chosen cookie-based
-    flow.
--   Avoid logging passwords, tokens, personal documents or sensitive
-    data.
--   Use private storage buckets and short-lived signed URLs for private
-    files.
--   Apply least privilege to database roles and server credentials.
--   Log security-relevant denials without exposing private information.
--   Review RLS policies with positive and negative tests.
+- Keep secrets in environment variables; commit only `.env.example`.
+- Never commit credentials, service-role keys, access tokens or real
+  user data.
+- Validate all inputs on the server.
+- Apply rate limits to login, password recovery, invitation validation
+  and token resend.
+- Protect against IDOR by checking the caller's scope on every record
+  access.
+- Use secure cookie/session settings provided by the chosen Supabase
+  SSR integration.
+- Use CSRF protections where applicable to the chosen cookie-based
+  flow.
+- Avoid logging passwords, tokens, personal documents or sensitive
+  data.
+- Use private storage buckets and short-lived signed URLs for private
+  files.
+- Apply least privilege to database roles and server credentials.
+- Log security-relevant denials without exposing private information.
+- Review RLS policies with positive and negative tests.
 
 ## 11. Code quality and collaboration
 
@@ -481,8 +485,7 @@ scope, workflows, acceptance criteria and open decisions. -
 `TechStack.md` --- technical architecture and engineering rules.
 
 If a requirement is missing, ambiguous or contradictory: 1. Do not
-invent a business rule. 2. Do not silently change the source documents.
-3. Record the exact ambiguity and affected workflow. 4. Choose a safe
+invent a business rule. 2. Do not silently change the source documents. 3. Record the exact ambiguity and affected workflow. 4. Choose a safe
 default only if development can proceed without locking in a business
 decision. 5. Ask for clarification before implementing irreversible or
 financially meaningful behavior.
@@ -490,7 +493,7 @@ financially meaningful behavior.
 Phase 1 must not accidentally expand into full plot inventory, booking,
 payments, EMI, commission, payout or promotion engines.
 
-------------------------------------------------------------------------
+---
 
 **Default architecture decision:** Next.js App Router + TypeScript +
 Supabase Auth + Supabase PostgreSQL + RLS + Supabase CLI SQL migrations.

@@ -1,0 +1,15 @@
+{
+  "info": { "name": "Signature CRM - Stage 1 Onboarding", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:3000" }, { "key": "registrationId", "value": "" }, { "key": "invitationToken", "value": "" }],
+  "item": [
+    { "name": "List accounts", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/accounts" } },
+    { "name": "Create customer", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"customer@example.com\",\n  \"displayName\": \"Test Customer\",\n  \"accountType\": \"CUSTOMER\"\n}" }, "url": "{{baseUrl}}/api/v1/accounts" } },
+    { "name": "List pending registrations", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/associate-registrations?status=PENDING" } },
+    { "name": "Create associate registration", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"associate@example.com\",\n  \"displayName\": \"Test Associate\",\n  \"proposedRank\": \"PA\",\n  \"joiningMethod\": \"CUSTOMER_REFERENCE\"\n}" }, "url": "{{baseUrl}}/api/v1/associate-registrations" } },
+    { "name": "Approve registration", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"decision\": \"APPROVED\"\n}" }, "url": "{{baseUrl}}/api/v1/associate-registrations/{{registrationId}}/decision" } },
+    { "name": "Validate invitation", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/auth/invitation/validate?token={{invitationToken}}" } },
+    { "name": "Consume invitation", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"token\": \"{{invitationToken}}\",\n  \"password\": \"NewSecurePassword123!\"\n}" }, "url": "{{baseUrl}}/api/v1/auth/invitation" } },
+    { "name": "Audit logs", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/audit-logs" } },
+    { "name": "Create Admin", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@example.com\",\n  \"displayName\": \"Test Admin\",\n  \"password\": \"AdminPassword123!\"\n}" }, "url": "{{baseUrl}}/api/v1/accounts/admin" } }
+  ]
+}
