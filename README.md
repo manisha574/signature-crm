@@ -23,6 +23,10 @@
 - [Project setup](./PROJECT_SETUP.md)
 - [Backend API documentation](./API_DOCS.md)
 
+# Current Associate access SOP (December 2026)
+
+An Associate does not need an upfront plot purchase to register. After approval, invitation consumption, and first login, the account is `RESTRICTED`. Before Admin verifies a booking meeting the configured minimum amount, the backend permits only dashboard access, payment/plot booking submission, and Associate creation allowed by the user's rank or In-Office Associate role. A submitted booking or unverified payment never unlocks access. Admin verification changes the account to `ACTIVE`; the minimum is configured with `MINIMUM_ASSOCIATE_BOOKING_AMOUNT` and defaults to `11000`.
+
 # 1. Product purpose and scope
 
 Signature is a role-based real-estate CRM to manage projects, plot

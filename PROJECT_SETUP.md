@@ -48,6 +48,7 @@ Use [.env.example](./.env.example) as the name template. Never copy values from 
 | `BOOTSTRAP_SUPER_ADMIN_PASSWORD` | bootstrap only | Development Super Admin password |
 | `BOOTSTRAP_SUPER_ADMIN_NAME` | optional | Bootstrap display name |
 | `INVITATION_EXPIRY_HOURS` | optional | Resend invitation expiry in hours; defaults to 24 |
+| `MINIMUM_ASSOCIATE_BOOKING_AMOUNT` | optional | Verified booking amount required to unlock an Associate; defaults to 11000 |
 
 Obtain Supabase values from the project settings. Use a development project and keep secret values server-side.
 
@@ -103,6 +104,8 @@ Only unit-level Vitest tests are configured. There are no integration or E2E scr
 - [ ] Run `npm run dev`
 - [ ] Run typecheck, lint, tests, and build
 - [ ] Use [API_DOCS.md](./API_DOCS.md) for integration
+
+For the current Associate SOP, configure `MINIMUM_ASSOCIATE_BOOKING_AMOUNT` in `.env.local`. The frontend must use the filtered permissions from `/api/v1/me` or `/api/v1/permissions` and handle `403 RESTRICTED_ACCESS` by directing the Associate to the payment/booking flow.
 
 ## Missing setup information
 

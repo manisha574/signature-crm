@@ -7,7 +7,7 @@ import {
   ASSOCIATE_CREATION_MATRIX,
 } from "@/src/config/authorization/authorization";
 import { generateUsername } from "@/src/lib/auth/username";
-import { contributionForBooking, isJoiningRequirementMet, restrictedPermissionsAllowed } from "@/src/lib/auth/joining";
+import { contributionForBooking, isJoiningRequirementMet, minimumBookingAmount, restrictedPermissionsAllowed } from "@/src/lib/auth/joining";
 describe("authorization configuration", () => {
   it("is internally valid", () =>
     expect(validateAuthorizationConfig()).toEqual([]));
@@ -72,5 +72,8 @@ describe("joining contribution rules", () => {
   it("restricts incomplete customer-reference associates", () => {
     expect(restrictedPermissionsAllowed("customers.create")).toBe(true);
     expect(restrictedPermissionsAllowed("reports.view")).toBe(false);
+  });
+  it("uses the configured minimum booking amount with a safe default", () => {
+    expect(minimumBookingAmount()).toBe(11000);
   });
 });
