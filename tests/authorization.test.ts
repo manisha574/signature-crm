@@ -7,6 +7,7 @@ import {
   ASSOCIATE_CREATION_MATRIX,
 } from "@/src/config/authorization/authorization";
 import { generateUsername } from "@/src/lib/auth/username";
+import { contributionForBooking, isJoiningRequirementMet, restrictedPermissionsAllowed } from "@/src/lib/auth/joining";
 describe("authorization configuration", () => {
   it("is internally valid", () =>
     expect(validateAuthorizationConfig()).toEqual([]));
@@ -53,11 +54,23 @@ describe("associate creation rules", () => {
   it("allows office authorities", () => {
     expect(canCreateAssociate("ADMIN", "PA")).toBe(true);
     expect(canCreateAssociate("SUPER_ADMIN", "CBP")).toBe(true);
+    expect(canCreateAssociate("IN_OFFICE_ASSOCIATE", "CBP")).toBe(true);
   });
 });
 describe("username generation", () => {
   it("uses the first display-name token and SG suffix", () => {
     expect(generateUsername("Sahil Sinha", "SG00001")).toBe("Sahil.00001");
     expect(generateUsername("Mary-Jane Doe", "SG000123")).toBe("Maryjane.00123");
+  });
+});
+describe("joining contribution rules", () => {
+  it("credits four percent and unlocks at eleven thousand", () => {
+    expect(contributionForBooking(100000)).toBe(4000);
+    expect(isJoiningRequirementMet(10999)).toBe(false);
+    expect(isJoiningRequirementMet(11000)).toBe(true);
+  });
+  it("restricts incomplete customer-reference associates", () => {
+    expect(restrictedPermissionsAllowed("customers.create")).toBe(true);
+    expect(restrictedPermissionsAllowed("reports.view")).toBe(false);
   });
 });

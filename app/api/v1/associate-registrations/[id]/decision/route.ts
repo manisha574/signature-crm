@@ -16,10 +16,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const update = await admin.from("associate_registrations")
     .update({ status: body.data.decision, rejection_reason: body.data.rejectionReason ?? null, decided_by_user_id: auth.identity!.auth_user_id, decided_at: new Date().toISOString() })
     .eq("id", id).eq("status", "PENDING")
-    .select("id,applicant_auth_user_id,status").maybeSingle();
+    .select("id,applicant_auth_user_id,status,joining_method").maybeSingle();
   if (update.error) return jsonError("DECISION_FAILED", "Unable to record the decision.", 500);
   if (!update.data) return jsonError("ALREADY_DECIDED", "This registration has already been decided.", 409);
-  const nextAccountStatus = body.data.decision === "APPROVED" ? "INVITED" : "REJECTED";
+  const nextAccountStatus = body.data.decision === "APPROVED"
+    ? update.data.joining_method === "CUSTOMER_REFERENCE" ? "RESTRICTED" : "INVITED"
+    : "REJECTED";
   const account = await admin.from("accounts").update({ account_status: nextAccountStatus })
     .eq("auth_user_id", update.data.applicant_auth_user_id).select("id").maybeSingle();
   if (account.error) return jsonError("ACCOUNT_UPDATE_FAILED", "Unable to update the applicant account.", 500);

@@ -15,5 +15,8 @@ export type Account = {
   account_status: AccountStatus;
   display_name: string | null;
   mobile: string | null;
+  referral_id?: string | null;
+  created_by_user_id?: string | null;
+  created_by_sg_id?: string | null;
 };
 export type Identity = Account & { permissions: readonly Permission[] };

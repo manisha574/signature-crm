@@ -79,7 +79,14 @@ export const ROLE_PERMISSIONS: Record<string, readonly Permission[]> = {
     PERMISSIONS.REPORTS_VIEW,
     PERMISSIONS.PAYMENTS_VIEW,
   ],
-  IN_OFFICE_ASSOCIATE: [PERMISSIONS.DASHBOARD_VIEW],
+  IN_OFFICE_ASSOCIATE: [
+    PERMISSIONS.DASHBOARD_VIEW,
+    PERMISSIONS.ASSOCIATES_VIEW,
+    PERMISSIONS.ASSOCIATES_CREATE,
+    PERMISSIONS.REGISTRATIONS_VIEW,
+    PERMISSIONS.CUSTOMERS_CREATE,
+    PERMISSIONS.INVESTORS_CREATE,
+  ],
   PA: [
     PERMISSIONS.DASHBOARD_VIEW,
     PERMISSIONS.ASSOCIATES_VIEW_DOWNLINE,
@@ -188,7 +195,7 @@ export const API_PERMISSION_REGISTRY = {
   "GET:/api/v1/audit-logs": PERMISSIONS.AUDIT_VIEW,
 } as const;
 export const ASSOCIATE_CREATION_MATRIX: Record<AssociateRank, readonly AssociateRank[]> = { PA: [], SPA: ["PA"], TM: ["PA", "SPA"], AGM: ["PA", "SPA", "TM"], BM: ["PA", "SPA", "TM", "AGM"], RBM: ["PA", "SPA", "TM", "AGM", "BM"], ZBM: ["PA", "SPA", "TM", "AGM", "BM", "RBM"], EBP: ["PA", "SPA", "TM", "AGM", "BM", "RBM", "ZBM"], CBP: ["PA", "SPA", "TM", "AGM", "BM", "RBM", "ZBM", "EBP"] };
-export function canCreateAssociate(creator: string, target: AssociateRank): boolean { return creator in ASSOCIATE_CREATION_MATRIX ? ASSOCIATE_CREATION_MATRIX[creator as AssociateRank].includes(target) : creator === "ADMIN" || creator === "SUPER_ADMIN"; }
+export function canCreateAssociate(creator: string, target: AssociateRank): boolean { return creator === "IN_OFFICE_ASSOCIATE" || (creator in ASSOCIATE_CREATION_MATRIX ? ASSOCIATE_CREATION_MATRIX[creator as AssociateRank].includes(target) : creator === "ADMIN" || creator === "SUPER_ADMIN"); }
 export function effectiveRole(account: {
   account_type: AccountType;
   office_role: OfficeRole | null;

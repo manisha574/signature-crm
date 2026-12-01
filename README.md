@@ -18,6 +18,11 @@
 
 ---
 
+## Backend developer documentation
+
+- [Project setup](./PROJECT_SETUP.md)
+- [Backend API documentation](./API_DOCS.md)
+
 # 1. Product purpose and scope
 
 Signature is a role-based real-estate CRM to manage projects, plot
