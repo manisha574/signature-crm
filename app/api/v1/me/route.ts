@@ -1,5 +1,6 @@
 import { jsonError, jsonSuccess } from "@/src/lib/http/response";
 import { resolveIdentity } from "@/src/lib/auth/identity";
+import { restrictedPermissionsAllowed } from "@/src/lib/auth/joining";
 export async function GET() {
   const identity = await resolveIdentity();
   if (!identity)
@@ -10,5 +11,5 @@ export async function GET() {
       "This account cannot access the application.",
       403,
     );
-  return jsonSuccess({ ...identity, permissions: [...identity.permissions] });
+  return jsonSuccess({ ...identity, permissions: [...identity.permissions].filter((permission) => identity.account_status !== "RESTRICTED" || restrictedPermissionsAllowed(permission)) });
 }

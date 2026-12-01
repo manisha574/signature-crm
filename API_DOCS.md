@@ -2,6 +2,18 @@
 
 This document describes route handlers that exist in the repository. It does not present planned routes as implemented.
 
+## Current Associate access SOP (authoritative)
+
+After invitation/password setup, every Associate account enters `RESTRICTED` status. The frontend must use the filtered `permissions` returned by `/api/v1/me` or `/api/v1/permissions` to show only the available capabilities:
+
+- Dashboard access.
+- Payment/plot-booking submission through `POST /api/v1/customer-bookings`.
+- Associate creation through `POST /api/v1/associate-registrations` only when the user's rank/role allows the requested child rank.
+
+Customer and Investor creation are not available to a restricted Associate under the current backend gate. A submitted booking, entered UTR, or unverified payment does not unlock access. Admin approval of the booking is required, and the verified booking amount must be at least `MINIMUM_ASSOCIATE_BOOKING_AMOUNT` (default `11000`). Only then does the backend change the Associate status to `ACTIVE` and expose the full permission set. The 4% contribution row is retained for the ledger but is not itself the unlock condition.
+
+For frontend routing, treat `403 RESTRICTED_ACCESS` as a payment-required state and redirect the user to the payment/booking page. Do not infer access from rank or frontend state; use the backend permissions response.
+
 ## Integration conventions
 
 Local base URL: `http://localhost:3000`. API version prefix: `/api/v1`. JSON requests use `Content-Type: application/json`. Same-origin cookie authentication is the verified mechanism; use `credentials: "include"`. Responses use:
@@ -327,7 +339,7 @@ or:
 
 `POST /api/v1/customer-bookings` requires an active or restricted Associate with `customers.create` and accepts `{ customerDetails, bookingDetails, bookingAmount }`. It creates a pending booking and contribution; contribution is `bookingAmount * 0.04` rounded to two decimals.
 
-`GET /api/v1/customer-bookings` returns pending bookings to callers with `registrations.view`. `POST /api/v1/customer-bookings/:id/decision` accepts `{ decision: "APPROVED"|"REJECTED" }`; approval marks payment/booking/contribution verified and activates the Associate when approved contributions total at least `11000`.
+`GET /api/v1/customer-bookings` returns pending bookings to callers with `registrations.view`. `POST /api/v1/customer-bookings/:id/decision` accepts `{ decision: "APPROVED"|"REJECTED" }`; approval marks payment/booking/contribution verified and activates the Associate only when the verified booking amount meets `MINIMUM_ASSOCIATE_BOOKING_AMOUNT` (default `11000`). A submitted booking or unverified payment does not activate access.
 
 Request body for booking submission:
 
@@ -389,5 +401,5 @@ RLS is enabled in migrations for accounts, audit logs, registrations, invitation
 - In-Office Associate recruitment is now enabled explicitly: `OFFICE` + `IN_OFFICE_ASSOCIATE` receives recruitment/customer/investor permissions and can create all field ranks. This is a business-policy decision that should still be confirmed before production.
 - Both `IN_PERSON` and legacy `PERSONAL_PLOT_BOOKING` are accepted at the API boundary; legacy input is normalized to `IN_PERSON`. `ONLINE` and `CUSTOMER_REFERENCE` remain separate.
 - Dedicated Customer/Investor routes, server attribution, basic duplicate checks, and Associate-scoped reads are now implemented. The generic `/accounts` route remains a legacy path without the same attribution behavior.
-- Booking/contribution audit events, invitation resend/revoke, and configurable resend expiry are now implemented. Explicit append-only audit enforcement, integration tests, Playwright tests, and CI remain absent.
+- Booking/contribution audit events, invitation resend/revoke, configurable resend expiry, and configurable minimum booking amount are now implemented. Explicit append-only audit enforcement, integration tests, Playwright tests, and CI remain absent.
 - No separate `referral_id` column exists; sponsor data uses account UUIDs.
