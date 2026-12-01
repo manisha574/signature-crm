@@ -1,6 +1,7 @@
 import type { RankPromotionProgress, UserProfile } from "../lib/mock-data";
 import { getNextAssociateRank } from "../lib/mock-data";
 import { dashboardCopy } from "../lib/mock-data";
+import { Fragment } from "react";
 import { Icon } from "./icons";
 
 type RankProgressProps = {
@@ -9,14 +10,16 @@ type RankProgressProps = {
   copy: typeof dashboardCopy.rankProgress;
 };
 
+function getCriterionState(achieved: number, target: number) {
+  return achieved >= target ? "complete" : "incomplete";
+}
+
 export default function RankProgress({ progress, user, copy }: RankProgressProps) {
-  const totalTarget = progress.criteria.reduce((total, criterion) => total + criterion.target, 0);
-  const totalAchieved = Math.min(
-    totalTarget,
-    progress.criteria.reduce((total, criterion) => total + criterion.achieved, 0),
-  );
-  const remaining = Math.max(0, totalTarget - totalAchieved);
-  const percentage = totalTarget > 0 ? Math.round((totalAchieved / totalTarget) * 100) : 0;
+  const qualifyingCriterion = progress.criteria.at(-1);
+  const target = qualifyingCriterion?.target ?? 0;
+  const achieved = qualifyingCriterion?.achieved ?? 0;
+  const remaining = Math.max(0, target - achieved);
+  const percentage = target > 0 ? Math.min(100, Math.round((achieved / target) * 100)) : 0;
   const nextRank = getNextAssociateRank(user.associateRank);
 
   return (
@@ -37,13 +40,39 @@ export default function RankProgress({ progress, user, copy }: RankProgressProps
         </span>
       </div>
 
-      <div className="mt-5 space-y-2 text-[15px] leading-6 text-slate-900">
-        {progress.criteria.map((criterion) => (
-          <p key={criterion.label}>
-            {copy.target} <strong className="font-bold">{criterion.target} {criterion.label}</strong>
-          </p>
-        ))}
-      </div>
+      {progress.criteria.length > 1 ? (
+        <div className="mt-5 grid items-stretch gap-2 sm:grid-cols-[1fr_auto_1fr]">
+          {progress.criteria.map((criterion, index) => {
+            const criterionState = getCriterionState(criterion.achieved, criterion.target);
+            const resultTone = criterionState === "complete"
+              ? "bg-success-soft text-green-800"
+              : "bg-[var(--color-warning-soft)] text-amber-800";
+
+            return (
+              <Fragment key={criterion.title ?? criterion.label}>
+                {index > 0 && <span aria-hidden="true" className="hidden items-center justify-center text-3xl font-semibold text-slate-900 sm:flex">+</span>}
+                <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:p-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Icon name={criterion.icon ?? "targets"} className="h-7 w-7 shrink-0 text-primary" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-800">{criterion.title ?? copy.target}</p>
+                      <p className="text-sm text-slate-700">{criterion.description ?? `${criterion.target} ${criterion.label}`}</p>
+                    </div>
+                  </div>
+                  <div className={`shrink-0 rounded-lg px-2 py-1 text-right ${resultTone}`}>
+                    <p className="text-xs font-medium leading-4">Achieved</p>
+                    <p className="text-sm font-bold leading-5 tabular-nums">{criterion.achieved} / {criterion.target}</p>
+                  </div>
+                </div>
+              </Fragment>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="mt-5 space-y-2 text-[15px] leading-6 text-slate-900">
+          {progress.criteria.map((criterion) => <p key={criterion.label}>{copy.target} <strong className="font-bold">{criterion.target} {criterion.label}</strong></p>)}
+        </div>
+      )}
 
       <div className="mt-4 flex items-center gap-3">
         <div
@@ -54,15 +83,17 @@ export default function RankProgress({ progress, user, copy }: RankProgressProps
           aria-valuenow={percentage}
           className="h-6 min-w-0 flex-1 overflow-hidden rounded-full bg-card-border"
         >
-          <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${percentage}%` }} />
+          <div className="h-full rounded-full bg-customer-icon transition-[width]" style={{ width: `${percentage}%` }} />
         </div>
         <span className="min-w-8 text-sm font-semibold tabular-nums text-slate-900">{percentage}%</span>
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-4 text-[15px] text-slate-900">
-        <p>{copy.achieved} <strong className="font-bold tabular-nums">{totalAchieved}</strong></p>
-        <p>{copy.remaining} <strong className="font-bold tabular-nums">{remaining}</strong></p>
-      </div>
+      {progress.showSummary !== false && (
+        <div className="mt-5 flex items-center justify-between gap-4 text-[15px] text-slate-900">
+          <p>{copy.achieved} <strong className="font-bold tabular-nums">{achieved}</strong></p>
+          <p>{copy.remaining} <strong className="font-bold tabular-nums">{remaining}</strong></p>
+        </div>
+      )}
     </section>
   );
 }

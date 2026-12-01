@@ -7,6 +7,7 @@
   --color-primary: #2563eb;
   --color-banner: #dbe8fb;
   --color-card-border: #e5e7eb;
+  --color-success-soft: #e6f7ec;
   --color-customer-tint: #e6f7ec;
   --color-customer-icon: #22a55b;
   --color-investor-tint: #efe7fb;
@@ -19,6 +20,10 @@
   --font-mono: var(--font-geist-mono);
   --radius-card: 0.75rem;
   --radius-control: 0.625rem;
+}
+
+:root {
+  --color-warning-soft: #fff6df;
 }
 
 * {

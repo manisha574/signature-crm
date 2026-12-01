@@ -47,6 +47,26 @@ export function Icon({ name, className = "h-5 w-5" }: IconProps) {
       return <svg {...svgProps}><rect x="3.5" y="3" width="17" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5M6 8h.01M6 12h.01M6 16h.01" /></svg>;
     case "coins":
       return <svg {...svgProps}><ellipse cx="9" cy="6" rx="6" ry="2.5" /><path d="M3 6v4c0 1.4 2.7 2.5 6 2.5M3 10v4c0 1.4 2.7 2.5 6 2.5M15 10.5c3.3 0 6-1.1 6-2.5s-2.7-2.5-6-2.5-6 1.1-6 2.5v11c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-11M9 13c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5M9 17c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5" /></svg>;
+    case "team":
+      return <svg {...svgProps}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
+    case "reports":
+      return <svg {...svgProps}><path d="M4 20V11h4v9M10 20V5h4v15M16 20V8h4v12M2 20h20" /></svg>;
+    case "hierarchy":
+      return <svg {...svgProps}><rect x="9" y="3" width="6" height="5" rx="1" /><rect x="2" y="16" width="6" height="5" rx="1" /><rect x="16" y="16" width="6" height="5" rx="1" /><path d="M12 8v4m-7 4v-4h14v4" /></svg>;
+    case "project":
+      return <svg {...svgProps}><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4" /></svg>;
+    case "approval":
+      return <svg {...svgProps}><circle cx="9" cy="8" r="5" /><path d="M2 21v-2a7 7 0 0 1 12-4.9M15 19l2 2 5-5" /></svg>;
+    case "clock":
+      return <svg {...svgProps}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>;
+    case "check":
+      return <svg {...svgProps}><path d="m5 12 4 4L19 6" /></svg>;
+    case "close":
+      return <svg {...svgProps}><circle cx="12" cy="12" r="9" /><path d="m9 9 6 6m0-6-6 6" /></svg>;
+    case "arrowRight":
+      return <svg {...svgProps}><path d="M4 12h16m-7-7 7 7-7 7" /></svg>;
+    case "trend":
+      return <svg {...svgProps}><path d="m3 17 6-6 4 4 8-9M14 6h7v7" /></svg>;
     case "payments":
       return <svg {...svgProps}><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v5c0 1.66 3.58 3 8 3M4 10v5c0 1.66 2.55 2.75 5.5 2.96M20 8v4M16 10.5c1.13-.3 2.52-.5 4-.5M16 16h6M19 13v6" /></svg>;
     case "commission":
