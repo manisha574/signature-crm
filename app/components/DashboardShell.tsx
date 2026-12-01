@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { dashboardCopy, userProfile } from "../lib/mock-data";
+import { dashboardCopy } from "../lib/mock-data";
+import type { DashboardConfig } from "../lib/dashboards/types";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
+import RolePreview from "./RolePreview";
 
-export default function DashboardShell({ children }: { children: React.ReactNode }) {
+export default function DashboardShell({ children, config }: { children: React.ReactNode; config: DashboardConfig }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
@@ -36,11 +38,11 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       <div className="fixed inset-y-0 left-0 z-40 hidden lg:block">
-        <Sidebar copy={dashboardCopy.sidebar} submenuId="desktop-payments-submenu" />
+        <Sidebar config={config.sidebar} permissions={config.permissions} submenuPrefix="desktop" />
       </div>
 
       <div aria-hidden={!sidebarOpen} inert={!sidebarOpen} className={`fixed inset-y-0 left-0 z-50 transition-transform duration-200 ease-out lg:hidden ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
-        <Sidebar copy={dashboardCopy.sidebar} submenuId="mobile-payments-submenu" onNavigate={() => setSidebarOpen(false)} />
+        <Sidebar config={config.sidebar} permissions={config.permissions} submenuPrefix="mobile" onNavigate={() => setSidebarOpen(false)} />
       </div>
 
       {sidebarOpen && (
@@ -48,11 +50,20 @@ export default function DashboardShell({ children }: { children: React.ReactNode
       )}
 
       <div className="min-h-screen min-w-0 lg:ml-64">
-        <Topbar user={userProfile} copy={dashboardCopy.topbar} toggleRef={toggleRef} sidebarOpen={sidebarOpen} onToggleSidebar={() => setSidebarOpen((open) => !open)} />
+        <Topbar
+          user={config.user}
+          copy={{ ...dashboardCopy.topbar, title: config.topbar.title, notifications: config.topbar.notificationsLabel, userMenu: config.topbar.userMenuLabel }}
+          actions={config.topbar.actions}
+          badge={config.topbar.badge}
+          toggleRef={toggleRef}
+          sidebarOpen={sidebarOpen}
+          onToggleSidebar={() => setSidebarOpen((open) => !open)}
+        />
         <main className="min-w-0 p-4 sm:p-5">
           {children}
         </main>
       </div>
+      <RolePreview role={config.role} />
     </div>
   );
 }

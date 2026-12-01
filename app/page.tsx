@@ -1,29 +1,23 @@
+import { Suspense } from "react";
+import { cookies } from "next/headers";
+import DashboardPage from "./components/DashboardPage";
 import DashboardShell from "./components/DashboardShell";
-import CommissionCard from "./components/CommissionCard";
-import QuickActions from "./components/QuickActions";
-import RecentBookings from "./components/RecentBookings";
-import RankProgress from "./components/RankProgress";
-import StatCard from "./components/StatCard";
-import WelcomeBanner from "./components/WelcomeBanner";
-import { commissionSummary, dashboardCopy, dashboardStats, quickActions, rankPromotionProgress, recentBookings, userProfile } from "./lib/mock-data";
+import { dashboards, isDashboardRole } from "./lib/dashboards";
+
+function renderDashboard(role: keyof typeof dashboards) {
+  const config = dashboards[role];
+  return <DashboardShell config={config}><DashboardPage config={config} /></DashboardShell>;
+}
+
+async function DashboardFromCookie() {
+  const previewEnabled = process.env.NEXT_PUBLIC_ENABLE_ROLE_PREVIEW === "true";
+  const cookieStore = await cookies();
+  const cookieRole = cookieStore.get("dashboard-role-preview")?.value;
+  const role = previewEnabled && isDashboardRole(cookieRole) ? cookieRole : "pa";
+  // The preview cookie grants no real access; production role comes from the signed-in session and permissions are enforced by the backend.
+  return renderDashboard(role);
+}
 
 export default function Home() {
-  return (
-    <DashboardShell>
-      <div className="space-y-5">
-        <WelcomeBanner user={userProfile} copy={dashboardCopy.welcome} />
-        <section aria-label={dashboardCopy.dashboard.statistics} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {dashboardStats.map((stat) => <StatCard key={stat.label} stat={stat} />)}
-        </section>
-        <section aria-label={dashboardCopy.dashboard.promotionAndActions} className="grid grid-cols-1 gap-5 lg:grid-cols-[3fr_2fr]">
-          <RankProgress progress={rankPromotionProgress} user={userProfile} copy={dashboardCopy.rankProgress} />
-          <QuickActions actions={quickActions} user={userProfile} copy={dashboardCopy.quickActions} />
-        </section>
-        <section aria-label={dashboardCopy.dashboard.bookingsAndCommission} className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[1.7fr_1fr]">
-          <RecentBookings bookings={recentBookings} copy={dashboardCopy.bookings} />
-          <CommissionCard commission={commissionSummary} copy={dashboardCopy.commission} />
-        </section>
-      </div>
-    </DashboardShell>
-  );
+  return <Suspense fallback={renderDashboard("pa")}><DashboardFromCookie /></Suspense>;
 }
