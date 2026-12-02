@@ -3,8 +3,6 @@
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import Logo from "./Logo";
-import RolePreview from "./RolePreview";
-import type { DashboardRole } from "../lib/dashboards/types";
 
 type LoginIconName = "home" | "layers" | "leaf" | "people" | "user" | "lock" | "eye" | "eyeOff" | "arrow";
 
@@ -374,14 +372,13 @@ function SignInForm() {
   );
 }
 
-export default function LoginExperience({ role }: { role: DashboardRole }) {
+export default function LoginExperience() {
   return (
     <main className="min-h-svh overflow-x-clip bg-[#f8f3ea] text-[#282522] md:bg-[#f8f4ee]">
       <div className="grid min-h-svh grid-cols-1 md:grid-cols-[0.9fr_1.1fr]">
         <PropertyStory />
         <SignInForm />
       </div>
-      <RolePreview role={role} navigateToDashboard />
     </main>
   );
 }

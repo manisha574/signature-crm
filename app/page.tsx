@@ -152,14 +152,6 @@ async function Dashboard() {
 
   const identity = await resolveIdentity();
 
-  console.log("HOME AUTH CHECK:", {
-    found: Boolean(identity),
-    accountType: identity?.account_type ?? null,
-    accountStatus: identity?.account_status ?? null,
-    officeRole: identity?.office_role ?? null,
-    associateRank: identity?.associate_rank ?? null,
-  });
-
   if (!identity) {
     redirect("/login");
   }

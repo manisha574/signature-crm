@@ -16,7 +16,7 @@ const stats: DashboardStat[] = [
   { label: "Total Sales Value", value: 624_000_000, icon: "sales", tone: "sales", formatAsCurrency: true },
 ];
 const actions: QuickAction[] = [
-  { label: "Add Associate", icon: "userPlus", href: "#add-associate", tone: "blue", visibleWhen: allRolesVisible },
+  { label: "Add Associate", icon: "userPlus", href: "/associates/new", tone: "blue", visibleWhen: allRolesVisible },
   { label: "Add Customer", icon: "customers", href: "#add-customer", tone: "green", visibleWhen: allRolesVisible },
   { label: "Add Project", icon: "project", href: "#add-project", tone: "purple", visibleWhen: allRolesVisible },
   { label: "Manage Projects", icon: "list", href: "#manage-projects", tone: "amber", visibleWhen: allRolesVisible },
@@ -49,7 +49,7 @@ export const adminDashboard = createRoleScaffold({
   sidebarItems: [
     { id: "dashboard", label: "Dashboard", href: "/", icon: "home" },
     { id: "associates", label: "Associates", icon: "team", defaultExpanded: true, children: [
-      { id: "associate-list", label: "Associate List", href: "#associate-list" }, { id: "approvals", label: "Approval Requests", href: "#approvals" },
+      { id: "associate-list", label: "Associate List", href: "#associate-list" }, { id: "approvals", label: "Approval Requests", href: "#approvals" }, { id: "add-associate", label: "Add Associate", href: "/associates/new" },
     ] },
     { id: "projects", label: "Projects & Plots", icon: "project", defaultExpanded: true, children: [
       { id: "add-project", label: "Add Project", href: "#add-project" }, { id: "manage-projects", label: "Manage Projects", href: "#manage-projects" }, { id: "plot-inventory", label: "Plot Inventory", href: "#plot-inventory" },
@@ -63,7 +63,7 @@ export const adminDashboard = createRoleScaffold({
     { id: "master-data", label: "Master Data", icon: "layers", children: [{ id: "master-projects", label: "Projects", href: "#master-projects" }] },
     { id: "settings", label: "Settings", href: "#settings", icon: "settings" },
   ],
-  topbarActions: [{ label: "Add Associate", icon: "userPlus" }, { label: "Add Customer", icon: "customers" }],
+  topbarActions: [{ label: "Add Associate", icon: "userPlus", href: "/associates/new" }, { label: "Add Customer", icon: "customers" }],
   financial: true,
   adminFinancialVisibility,
 });
