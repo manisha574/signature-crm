@@ -34,6 +34,7 @@ export type TopbarAction = {
   icon: IconName;
   tone?: "primary" | "green";
   secondLine?: string;
+  href?: string;
 };
 
 export type DashboardPermission = keyof DashboardPermissions;

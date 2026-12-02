@@ -1,0 +1,1 @@
+export function generateUsername(displayName: string, sgId: string): string { const name = displayName.trim().split(/\s+/)[0].replace(/[^a-zA-Z0-9]/g, ""); const safeName = name.length > 0 ? name.charAt(0).toUpperCase() + name.slice(1).toLowerCase() : "User"; return `${safeName}.${sgId.replace(/^SG/i, "").slice(-5)}`; }

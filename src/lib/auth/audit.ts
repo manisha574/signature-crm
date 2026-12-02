@@ -1,0 +1,2 @@
+import { createSupabaseAdminClient } from "./supabase";
+export async function writeAudit(eventType: string, actorUserId: string | null, targetUserId: string | null, metadata: Record<string, unknown> = {}) { const { error } = await createSupabaseAdminClient().from("security_audit_logs").insert({ event_type: eventType, actor_user_id: actorUserId, target_user_id: targetUserId, metadata }); if (error) throw error; }

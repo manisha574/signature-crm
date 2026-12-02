@@ -3,8 +3,6 @@
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import Logo from "./Logo";
-import RolePreview from "./RolePreview";
-import type { DashboardRole } from "../lib/dashboards/types";
 
 type LoginIconName = "home" | "layers" | "leaf" | "people" | "user" | "lock" | "eye" | "eyeOff" | "arrow";
 
@@ -88,25 +86,128 @@ function SignInForm() {
   const [remember, setRemember] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoveryLoading, setRecoveryLoading] = useState(false);
   const [errors, setErrors] = useState<{ identity?: string; password?: string }>({});
   const [message, setMessage] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function openRecovery() {
+    setRecoveryMode(true);
+    setMessage("");
+    setErrors({});
+  }
+
+  function backToLogin() {
+    setRecoveryMode(false);
+    setMessage("");
+    setErrors({});
+  }
+
+  async function handleRecovery(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setMessage("");
+
+    const email = identity.trim();
+
+    if (!email) {
+      setMessage("Enter your email address.");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(email)) {
+      setMessage("Enter a valid email address.");
+      return;
+    }
+
+    setRecoveryLoading(true);
+
+    try {
+      const response = await fetch("/api/v1/auth/password-recovery", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        const errorMessage = result.error;
+        setMessage(
+          typeof errorMessage === "string"
+            ? errorMessage
+            : typeof errorMessage?.message === "string"
+              ? errorMessage.message
+              : "Unable to process your request."
+        );
+        return;
+      }
+
+      setMessage(
+        "If an account exists with this email, a password recovery link has been sent."
+      );
+    } catch {
+      setMessage("Unable to connect to the server. Please try again.");
+    } finally {
+      setRecoveryLoading(false);
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
     const nextErrors = {
-      identity: identity.trim() ? undefined : "Enter your Associate ID, email or mobile number.",
+      identity: identity.trim()
+        ? undefined
+        : "Enter your Associate ID, email or mobile number.",
       password: password ? undefined : "Enter your password.",
     };
+
     setErrors(nextErrors);
     setMessage("");
+
     if (nextErrors.identity || nextErrors.password) return;
 
-    // Authentication is intentionally not connected to a backend yet.
     setLoading(true);
-    window.setTimeout(() => {
+
+    try {
+      const response = await fetch("/api/v1/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          identifier: identity.trim(),
+          password,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        const errorMessage = result.error;
+        setMessage(
+          typeof errorMessage === "string"
+            ? errorMessage
+            : typeof errorMessage?.message === "string"
+              ? errorMessage.message
+              : "Invalid credentials or unable to sign in."
+        );
+        return;
+      }
+
+      // Keep auth completion as a full page navigation so the server reads the new Supabase cookies.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.href = "/";
+    } catch {
+      setMessage("Unable to connect to the server. Please try again.");
+    } finally {
       setLoading(false);
-      setMessage("Sign-in service is not connected yet. Your details were not sent.");
-    }, 650);
+    }
   }
 
   return (
@@ -116,49 +217,150 @@ function SignInForm() {
           <div className="w-[140px] rounded-[2px] bg-white md:hidden"><Logo priority /></div>
           <div className="hidden md:block"><BrandMark /></div>
         </div>
+
         <header className="mb-6 md:mb-7">
-          <h2 className="font-serif text-[34px] leading-tight tracking-[-.025em] text-[#382e25] sm:text-[38px] md:text-[44px]">Welcome Back</h2>
-          <p className="mt-2 text-base text-[#77716b] sm:text-lg">Sign in to your Signature account</p>
+          <h2 className="font-serif text-[34px] leading-tight tracking-[-.025em] text-[#382e25] sm:text-[38px] md:text-[44px]">
+            {recoveryMode ? "Reset Password" : "Welcome Back"}
+          </h2>
+          <p className="mt-2 text-base text-[#77716b] sm:text-lg">
+            {recoveryMode
+              ? "Enter your email to receive a recovery link"
+              : "Sign in to your Signature account"}
+          </p>
           <span aria-hidden="true" className="mt-4 block h-[3px] w-14 bg-[#ad843c] md:mt-5 md:w-16" />
         </header>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4 md:space-y-5">
-          <div>
-            <label htmlFor="associate-id" className="mb-2 block text-sm font-semibold text-[#282522]">Associate ID / Email / Mobile Number</label>
-            <div className={`flex h-[50px] items-center rounded-md border bg-white/65 px-2.5 transition-colors focus-within:border-[#a58249] focus-within:ring-2 focus-within:ring-[#a58249]/15 md:h-[52px] md:px-3.5 ${errors.identity ? "border-red-400" : "border-[#ded8d0]"}`}>
-              <LoginIcon name="user" className="h-5 w-5 shrink-0 text-[#625e59]" />
-              <input id="associate-id" name="identity" value={identity} onChange={(event) => { setIdentity(event.target.value); setErrors((current) => ({ ...current, identity: undefined })); setMessage(""); }} autoComplete="username" placeholder="Associate ID / Email / Mobile Number" aria-invalid={Boolean(errors.identity)} aria-describedby={errors.identity ? "identity-error" : undefined} className="h-full min-w-0 flex-1 bg-transparent px-2 text-[12px] text-[#2d2a27] outline-none placeholder:text-[#96918b] sm:px-3 sm:text-sm md:text-[15px]" />
+        {recoveryMode ? (
+          <form onSubmit={handleRecovery} noValidate className="space-y-4 md:space-y-5">
+            <div>
+              <label htmlFor="recovery-email" className="mb-2 block text-sm font-semibold text-[#282522]">
+                Email Address
+              </label>
+              <div className="flex h-[50px] items-center rounded-md border border-[#ded8d0] bg-white/65 px-2.5 transition-colors focus-within:border-[#a58249] focus-within:ring-2 focus-within:ring-[#a58249]/15 md:h-[52px] md:px-3.5">
+                <LoginIcon name="user" className="h-5 w-5 shrink-0 text-[#625e59]" />
+                <input
+                  id="recovery-email"
+                  name="recovery-email"
+                  type="email"
+                  value={identity}
+                  onChange={(event) => {
+                    setIdentity(event.target.value);
+                    setMessage("");
+                  }}
+                  autoComplete="email"
+                  placeholder="Enter your registered email"
+                  className="h-full min-w-0 flex-1 bg-transparent px-2 text-[12px] text-[#2d2a27] outline-none placeholder:text-[#96918b] sm:px-3 sm:text-sm md:text-[15px]"
+                />
+              </div>
             </div>
-            {errors.identity && <p id="identity-error" className="mt-1.5 text-xs font-medium text-red-700">{errors.identity}</p>}
-          </div>
 
-          <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-semibold text-[#282522]">Password</label>
-            <div className={`flex h-[50px] items-center rounded-md border bg-white/65 px-2.5 transition-colors focus-within:border-[#a58249] focus-within:ring-2 focus-within:ring-[#a58249]/15 md:h-[52px] md:px-3.5 ${errors.password ? "border-red-400" : "border-[#ded8d0]"}`}>
-              <LoginIcon name="lock" className="h-5 w-5 shrink-0 text-[#625e59]" />
-              <input id="password" name="password" type={showPassword ? "text" : "password"} value={password} onChange={(event) => { setPassword(event.target.value); setErrors((current) => ({ ...current, password: undefined })); setMessage(""); }} autoComplete="current-password" placeholder="Password" aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? "password-error" : undefined} className="h-full min-w-0 flex-1 bg-transparent px-2 text-sm text-[#2d2a27] outline-none placeholder:text-[#96918b] sm:px-3 sm:text-[15px]" />
-              <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="rounded p-1.5 text-[#5e5953] transition-colors hover:text-[#29241e] focus-visible:outline-offset-1">
-                <LoginIcon name={showPassword ? "eyeOff" : "eye"} className="h-5 w-5" />
+            <button
+              type="submit"
+              disabled={recoveryLoading}
+              className="group flex h-14 w-full items-center justify-center gap-3 rounded-md border-b-[3px] border-[#a8803e] bg-[#373330] px-5 text-base font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#282522] hover:shadow-md focus-visible:outline-offset-4 disabled:cursor-wait disabled:opacity-75 md:h-[58px] md:text-lg"
+            >
+              {recoveryLoading ? "Sending Recovery Link…" : "Send Recovery Link"}
+            </button>
+
+            {message && (
+              <p role="status" className="rounded-md border border-[#dfd5c6] bg-white/70 px-3 py-2.5 text-center text-sm text-[#5b5145]">
+                {message}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={backToLogin}
+              className="flex w-full items-center justify-center gap-2 pt-2 text-sm font-semibold text-[#69512d] transition-colors hover:text-[#3a2e1d]"
+            >
+              <span aria-hidden="true">←</span>
+              Back to Sign In
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleSubmit} noValidate className="space-y-4 md:space-y-5">
+            <div>
+              <label htmlFor="associate-id" className="mb-2 block text-sm font-semibold text-[#282522]">
+                Associate ID / Email / Mobile Number
+              </label>
+              <div className={`flex h-[50px] items-center rounded-md border bg-white/65 px-2.5 transition-colors focus-within:border-[#a58249] focus-within:ring-2 focus-within:ring-[#a58249]/15 md:h-[52px] md:px-3.5 ${errors.identity ? "border-red-400" : "border-[#ded8d0]"}`}>
+                <LoginIcon name="user" className="h-5 w-5 shrink-0 text-[#625e59]" />
+                <input
+                  id="associate-id"
+                  name="identity"
+                  value={identity}
+                  onChange={(event) => {
+                    setIdentity(event.target.value);
+                    setErrors((current) => ({ ...current, identity: undefined }));
+                    setMessage("");
+                  }}
+                  autoComplete="username"
+                  placeholder="Associate ID / Email / Mobile Number"
+                  aria-invalid={Boolean(errors.identity)}
+                  aria-describedby={errors.identity ? "identity-error" : undefined}
+                  className="h-full min-w-0 flex-1 bg-transparent px-2 text-[12px] text-[#2d2a27] outline-none placeholder:text-[#96918b] sm:px-3 sm:text-sm md:text-[15px]"
+                />
+              </div>
+              {errors.identity && <p id="identity-error" className="mt-1.5 text-xs font-medium text-red-700">{errors.identity}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="password" className="mb-2 block text-sm font-semibold text-[#282522]">
+                Password
+              </label>
+              <div className={`flex h-[50px] items-center rounded-md border bg-white/65 px-2.5 transition-colors focus-within:border-[#a58249] focus-within:ring-2 focus-within:ring-[#a58249]/15 md:h-[52px] md:px-3.5 ${errors.password ? "border-red-400" : "border-[#ded8d0]"}`}>
+                <LoginIcon name="lock" className="h-5 w-5 shrink-0 text-[#625e59]" />
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    setErrors((current) => ({ ...current, password: undefined }));
+                    setMessage("");
+                  }}
+                  autoComplete="current-password"
+                  placeholder="Password"
+                  aria-invalid={Boolean(errors.password)}
+                  aria-describedby={errors.password ? "password-error" : undefined}
+                  className="h-full min-w-0 flex-1 bg-transparent px-2 text-sm text-[#2d2a27] outline-none placeholder:text-[#96918b] sm:px-3 sm:text-[15px]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="rounded p-1.5 text-[#5e5953] transition-colors hover:text-[#29241e] focus-visible:outline-offset-1"
+                >
+                  <LoginIcon name={showPassword ? "eyeOff" : "eye"} className="h-5 w-5" />
+                </button>
+              </div>
+              {errors.password && <p id="password-error" className="mt-1.5 text-xs font-medium text-red-700">{errors.password}</p>}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-0.5 text-[13px] sm:gap-3 sm:text-sm">
+              <label className="flex cursor-pointer items-center gap-2 whitespace-nowrap text-[#38342f]">
+                <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} className="h-[18px] w-[18px] accent-[#3e3934]" />
+                <span>Remember me</span>
+              </label>
+              <button
+                type="button"
+                onClick={openRecovery}
+                className="whitespace-nowrap font-semibold text-[#69512d] underline decoration-[#9f7e49] underline-offset-4 transition-colors hover:text-[#3a2e1d]"
+              >
+                Forgot Password?
               </button>
             </div>
-            {errors.password && <p id="password-error" className="mt-1.5 text-xs font-medium text-red-700">{errors.password}</p>}
-          </div>
 
-          <div className="flex items-center justify-between gap-2 pt-0.5 text-[13px] sm:gap-3 sm:text-sm">
-            <label className="flex cursor-pointer items-center gap-2 whitespace-nowrap text-[#38342f]">
-              <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} className="h-[18px] w-[18px] accent-[#3e3934]" />
-              <span>Remember me</span>
-            </label>
-            <button type="button" onClick={() => setMessage("Password recovery will be available when authentication is connected.")} className="whitespace-nowrap font-semibold text-[#69512d] underline decoration-[#9f7e49] underline-offset-4 transition-colors hover:text-[#3a2e1d]">Forgot Password?</button>
-          </div>
+            <button type="submit" disabled={loading} className="group flex h-14 w-full items-center justify-center gap-3 rounded-md border-b-[3px] border-[#a8803e] bg-[#373330] px-5 text-base font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#282522] hover:shadow-md focus-visible:outline-offset-4 disabled:cursor-wait disabled:opacity-75 md:h-[58px] md:text-lg">
+              <span>{loading ? "Signing In…" : "Sign In"}</span>
+              {!loading && <LoginIcon name="arrow" className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />}
+            </button>
 
-          <button type="submit" disabled={loading} className="group flex h-14 w-full items-center justify-center gap-3 rounded-md border-b-[3px] border-[#a8803e] bg-[#373330] px-5 text-base font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#282522] hover:shadow-md focus-visible:outline-offset-4 disabled:cursor-wait disabled:opacity-75 md:h-[58px] md:text-lg">
-            <span>{loading ? "Signing In…" : "Sign In"}</span>
-            {!loading && <LoginIcon name="arrow" className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />}
-          </button>
-
-          {message && <p role="status" className="rounded-md border border-[#dfd5c6] bg-white/70 px-3 py-2.5 text-center text-sm text-[#5b5145]">{message}</p>}
-        </form>
+            {message && <p role="status" className="rounded-md border border-[#dfd5c6] bg-white/70 px-3 py-2.5 text-center text-sm text-[#5b5145]">{message}</p>}
+          </form>
+        )}
 
         <p className="mt-6 flex items-center justify-center gap-2 text-center text-[11px] font-medium tracking-[.015em] text-[#77716b] sm:text-xs md:mt-8 md:text-sm">
           <LoginIcon name="lock" className="h-4 w-4 shrink-0" />
@@ -170,14 +372,13 @@ function SignInForm() {
   );
 }
 
-export default function LoginExperience({ role }: { role: DashboardRole }) {
+export default function LoginExperience() {
   return (
     <main className="min-h-svh overflow-x-clip bg-[#f8f3ea] text-[#282522] md:bg-[#f8f4ee]">
       <div className="grid min-h-svh grid-cols-1 md:grid-cols-[0.9fr_1.1fr]">
         <PropertyStory />
         <SignInForm />
       </div>
-      <RolePreview role={role} navigateToDashboard />
     </main>
   );
 }
