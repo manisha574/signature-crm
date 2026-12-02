@@ -278,13 +278,13 @@ Errors: `401 UNAUTHORIZED`, `403 FORBIDDEN`, or `500 REGISTRATION_LOOKUP_FAILED`
 
 ### `POST /api/v1/associate-registrations`
 
-`POST /api/v1/associate-registrations` requires an authenticated `ASSOCIATE` with `associates.create`. Body fields are `email`, `displayName`, `mobile`, `proposedRank`, `joiningMethod`, `applicantDetails`, `declarationAccepted: true`, and optional `plotBookingDetails`, `customerReferenceDetails`, and `joiningAmount` (minimum 11000). `joiningMethod` is `IN_PERSON`, `ONLINE`, or `CUSTOMER_REFERENCE`.
+`POST /api/v1/associate-registrations` requires an authenticated account with `associates.create`. Admin and Super Admin may create any Associate rank; existing field-Associate rank permissions and In-Office Associate behavior remain governed by `canCreateAssociate`. Body fields are `email`, `displayName`, `mobile`, `proposedRank`, `joiningMethod`, `applicantDetails`, `declarationAccepted: true`, and optional `plotBookingDetails` or `customerReferenceDetails`. No joining payment is required or accepted by this endpoint. `joiningMethod` is `IN_PERSON`, `ONLINE`, or `CUSTOMER_REFERENCE`.
 
-- `IN_PERSON` requires `plotBookingDetails`.
+- `IN_PERSON` may include `plotBookingDetails`; it is not required for registration and no upfront payment is required.
 - `ONLINE` rejects `plotBookingDetails`.
 - `CUSTOMER_REFERENCE` requires `customerReferenceDetails`.
 
-The route creates the Auth user, SG ID, username, account, invitation, pending registration, and pending sponsor relationship. Success is `201` with `registration`, `sgId`, `username`, and one-time `invitationToken`. `GET /api/v1/associate-registrations?status=PENDING|APPROVED|REJECTED` returns up to 100 records.
+The route creates the Auth user, SG ID, username, account, invitation, and pending registration. For Admin/Super Admin-created registrations, `created_by_user_id` is the authenticated creator, `sponsor_account_id` is null, and no sponsor relationship is created. Other permitted creators retain the existing sponsor and hierarchy behavior. Success is `201` with `registration`, `sgId`, `username`, and one-time `invitationToken`. `GET /api/v1/associate-registrations?status=PENDING|APPROVED|REJECTED` returns up to 100 records.
 
 `POST /api/v1/associate-registrations/:id/decision` accepts `{ decision: "APPROVED" }` or `{ decision: "REJECTED", rejectionReason }`. It updates only `PENDING` rows, so a second decision returns `409`. Approval changes normal registrations to `INVITED`, Customer Reference registrations to `RESTRICTED`, and activates the relationship. Rejection marks the account and relationship rejected. Registration decisions are audited.
 
@@ -298,12 +298,11 @@ Detailed request fields:
 | `proposedRank` | enum | yes | One of the nine associate ranks |
 | `joiningMethod` | enum | yes | `IN_PERSON`, `ONLINE`, `CUSTOMER_REFERENCE` |
 | `applicantDetails` | object | no | Defaults to `{}`; arbitrary JSON object |
-| `plotBookingDetails` | object | conditional | Required for `IN_PERSON`; rejected for `ONLINE` |
+| `plotBookingDetails` | object | no | Optional for `IN_PERSON`; rejected for `ONLINE` |
 | `customerReferenceDetails` | object | conditional | Required for `CUSTOMER_REFERENCE` |
 | `declarationAccepted` | literal | yes | Must be `true` |
-| `joiningAmount` | number | no | Minimum 11000 when supplied |
 
-The route derives the sponsor from the authenticated Associate; it does not accept a client sponsor field in the current implementation. Success is `201` and includes the one-time plaintext `invitationToken`. The invitation is created with a 24-hour expiry. Errors include `400 INVALID_REQUEST`, `400 ACCOUNT_CREATION_FAILED`, `500 IDENTITY_CREATION_FAILED`, `500 REGISTRATION_FAILED`, `500 SPONSORSHIP_FAILED`, and `403 FORBIDDEN` for unauthorized rank/account type.
+The route derives the sponsor from the authenticated creator only for existing field-Associate and In-Office flows; it does not accept a client sponsor field. Admin and Super Admin registrations have no sponsor. Success is `201` and includes the one-time plaintext `invitationToken`. The invitation is created with a 24-hour expiry. Errors include `400 INVALID_REQUEST`, `400 ACCOUNT_CREATION_FAILED`, `500 IDENTITY_CREATION_FAILED`, `500 REGISTRATION_FAILED`, `500 SPONSORSHIP_FAILED`, and `403 FORBIDDEN` for unauthorized rank/account type.
 
 ### `POST /api/v1/associate-registrations/:id/decision`
 

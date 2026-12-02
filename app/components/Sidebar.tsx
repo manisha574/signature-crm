@@ -6,6 +6,7 @@ import type { DashboardConfig, SidebarItem } from "../lib/dashboards/types";
 import { Icon } from "./icons";
 import Logo from "./Logo";
 import SidebarGroup from "./SidebarGroup";
+import SignOutButton from "./SignOutButton";
 
 type SidebarProps = {
   onNavigate?: () => void;
@@ -66,12 +67,15 @@ export default function Sidebar({ onNavigate, config, permissions, submenuPrefix
         </ul>
       </nav>
 
-      <div className="shrink-0 border-t border-white/10 p-3">
-        <a href="#logout" onClick={onNavigate} className="flex min-h-12 items-center gap-4 rounded-control px-3 text-[15px] text-slate-100 transition-colors hover:bg-white/10 focus-visible:outline-offset-2">
-          <Icon name="logout" className="h-6 w-6 shrink-0" />
-          <span>{config.logoutLabel}</span>
-        </a>
-      </div>
+      {/* <div className="shrink-0 border-t border-white/10 p-3">
+  <a href="#logout" onClick={onNavigate} className="flex min-h-12 items-center gap-4 rounded-control px-3 text-[15px] text-slate-100 transition-colors hover:bg-white/10 focus-visible:outline-offset-2">
+    <Icon name="logout" className="h-6 w-6 shrink-0" />
+    <span>{config.logoutLabel}</span>
+  </a>
+</div> */}
+<div className="shrink-0 border-t border-white/10 p-3">
+  <SignOutButton />
+</div>
     </aside>
   );
 }

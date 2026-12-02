@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+import Link from "next/link";
 import { formatAccountType, type UserProfile } from "../lib/mock-data";
 import type { TopbarAction } from "../lib/dashboards/types";
 import { Icon } from "./icons";
@@ -26,10 +27,17 @@ export default function Topbar({ user, sidebarOpen, onToggleSidebar, copy, toggl
 
       <div className="ml-2 flex shrink-0 items-center gap-1 sm:ml-4 sm:gap-3 xl:gap-4">
         {actions.map((action) => (
-          <button key={action.label} type="button" aria-label={action.label} title={action.secondLine} className={`inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg px-1 text-sm font-semibold text-white shadow-sm focus-visible:outline-offset-2 sm:h-10 sm:w-10 sm:px-2 xl:w-auto xl:px-3 ${action.tone === "green" ? "bg-green-600 hover:bg-green-700" : "bg-primary hover:bg-blue-700"}`}>
-            <Icon name={action.icon} className="h-5 w-5 shrink-0" />
-            <span className="hidden xl:inline">{action.label}</span>
-          </button>
+          action.href ? (
+            <Link key={action.label} href={action.href} aria-label={action.label} title={action.secondLine} className={`inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg px-1 text-sm font-semibold text-white shadow-sm focus-visible:outline-offset-2 sm:h-10 sm:w-10 sm:px-2 xl:w-auto xl:px-3 ${action.tone === "green" ? "bg-green-600 hover:bg-green-700" : "bg-primary hover:bg-blue-700"}`}>
+              <Icon name={action.icon} className="h-5 w-5 shrink-0" />
+              <span className="hidden xl:inline">{action.label}</span>
+            </Link>
+          ) : (
+            <button key={action.label} type="button" aria-label={action.label} title={action.secondLine} className={`inline-flex h-9 w-9 items-center justify-center gap-2 rounded-lg px-1 text-sm font-semibold text-white shadow-sm focus-visible:outline-offset-2 sm:h-10 sm:w-10 sm:px-2 xl:w-auto xl:px-3 ${action.tone === "green" ? "bg-green-600 hover:bg-green-700" : "bg-primary hover:bg-blue-700"}`}>
+              <Icon name={action.icon} className="h-5 w-5 shrink-0" />
+              <span className="hidden xl:inline">{action.label}</span>
+            </button>
+          )
         ))}
         <button type="button" aria-label={copy.notifications} className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-800 transition-colors hover:bg-slate-100 focus-visible:outline-offset-2">
           <Icon name="bell" className="h-6 w-6" />

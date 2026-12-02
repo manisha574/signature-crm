@@ -12,7 +12,7 @@ const stats: DashboardStat[] = [
   { label: "Total Sales Value", value: 864_000_000, icon: "sales", tone: "sales", formatAsCurrency: true },
 ];
 const actions: QuickAction[] = [
-  { label: "Add Associate", icon: "userPlus", href: "#add-associate", tone: "blue", visibleWhen: allRolesVisible },
+  { label: "Add Associate", icon: "userPlus", href: "/associates/new", tone: "blue", visibleWhen: allRolesVisible },
   { label: "Add Customer", icon: "customers", href: "#add-customer", tone: "green", visibleWhen: allRolesVisible },
   { label: "Add Project", icon: "project", href: "#add-project", tone: "purple", visibleWhen: allRolesVisible },
   { label: "Manage Projects", icon: "list", href: "#manage-projects", tone: "amber", visibleWhen: allRolesVisible },
@@ -41,7 +41,7 @@ export const superAdminDashboard = createRoleScaffold({
   associateId: null, welcomeSubtitle: "", welcomeDetails: [{ label: "", value: "Full System Access" }, { label: "", value: "Manage Users, Projects, Plots, Approvals, Payments, Reports" }],
   sidebarItems: [
     { id: "dashboard", label: "Dashboard", href: "/", icon: "home" },
-    { id: "users", label: "User Management", icon: "team", defaultExpanded: true, children: [{ id: "associate-users", label: "Associates", href: "#associates" }, { id: "customer-users", label: "Customers", href: "#customers" }] },
+    { id: "users", label: "User Management", icon: "team", defaultExpanded: true, children: [{ id: "associate-users", label: "Associates", href: "#associates" }, { id: "customer-users", label: "Customers", href: "#customers" }, { id: "admin-users", label: "Admins", href: "/admins" }, { id: "add-admin", label: "Add Admin", href: "/admins/new" }, { id: "add-associate", label: "Add Associate", href: "/associates/new" }] },
     { id: "projects", label: "Projects & Plots", icon: "project", defaultExpanded: true, children: [{ id: "add-project", label: "Add Project", href: "#add-project" }, { id: "manage-projects", label: "Manage Projects", href: "#manage-projects" }, { id: "plot-inventory", label: "Plot Inventory", href: "#plot-inventory" }] },
     { id: "customers", label: "Customers", href: "#customers", icon: "customers" },
     { id: "investors", label: "Investors", href: "#investors", icon: "investors" },
@@ -52,7 +52,7 @@ export const superAdminDashboard = createRoleScaffold({
     { id: "master-data", label: "Master Data", icon: "layers", children: [{ id: "master-projects", label: "Projects", href: "#master-projects" }] },
     { id: "settings", label: "Settings", href: "#settings", icon: "settings" },
   ],
-  topbarActions: [{ label: "Add Associate", icon: "userPlus" }, { label: "Add Customer", icon: "customers" }],
+  topbarActions: [{ label: "Add Associate", icon: "userPlus", href: "/associates/new" }, { label: "Add Customer", icon: "customers" }],
   financial: true,
 });
 

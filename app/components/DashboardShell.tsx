@@ -5,7 +5,6 @@ import { dashboardCopy } from "../lib/mock-data";
 import type { DashboardConfig } from "../lib/dashboards/types";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
-import RolePreview from "./RolePreview";
 
 export default function DashboardShell({ children, config }: { children: React.ReactNode; config: DashboardConfig }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -63,7 +62,6 @@ export default function DashboardShell({ children, config }: { children: React.R
           {children}
         </main>
       </div>
-      <RolePreview role={config.role} />
     </div>
   );
 }
