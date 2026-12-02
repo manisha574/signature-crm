@@ -22,7 +22,7 @@ export async function resolveIdentity(): Promise<Identity | null> {
   const { data, error } = await supabase
     .from("accounts")
     .select(
-      "id,auth_user_id,account_type,office_role,associate_rank,account_status,display_name,mobile",
+      "id,auth_user_id,sg_id,account_type,office_role,associate_rank,account_status,display_name,mobile",
     )
     .eq("auth_user_id", user.id)
     .maybeSingle();

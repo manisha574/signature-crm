@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   description: "Complete the Associate Joining Form.",
 };
 
+export const instant = false;
+
 export default async function NewAssociatePage() {
   const config = await getAssociateCreationDashboardConfig();
   if (!config) return <NoAccess />;

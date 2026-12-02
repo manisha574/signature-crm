@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   description: "Administrator account management.",
 };
 
+export const instant = false;
+
 export default async function AdminsPage() {
   const config = await getSuperAdminDashboardConfig();
   if (!config) return <NoAccess />;

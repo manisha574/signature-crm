@@ -10,6 +10,7 @@ import type {
 export type Account = {
   id: string;
   auth_user_id: string;
+  sg_id: string | null;
   account_type: AccountType;
   office_role: OfficeRole | null;
   associate_rank: AssociateRank | null;

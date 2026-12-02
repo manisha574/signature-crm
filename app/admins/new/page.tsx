@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   description: "Create an administrator account for your organization.",
 };
 
+export const instant = false;
+
 export default async function NewAdminPage() {
   const config = await getSuperAdminDashboardConfig();
   if (!config) return <NoAccess />;
