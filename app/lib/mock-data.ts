@@ -41,7 +41,11 @@ export type IconName =
   | "check"
   | "close"
   | "arrowRight"
-  | "trend";
+  | "trend"
+  | "activity"
+  | "hourglass"
+  | "checkCircle"
+  | "building";
 
 export type StatTone = "customer" | "investor" | "booking" | "sales" | "associate" | "team" | "project" | "commission";
 
@@ -67,7 +71,7 @@ export type NavigationItem = {
   children?: NavigationItem[];
 };
 
-export type QuickActionTone = "blue" | "purple" | "green" | "amber";
+export type QuickActionTone = "blue" | "purple" | "green" | "amber" | "neutral";
 
 export type QuickAction = {
   label: string;

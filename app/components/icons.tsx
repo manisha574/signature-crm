@@ -25,6 +25,12 @@ export function Icon({ name, className = "h-5 w-5" }: IconProps) {
   switch (name) {
     case "building":
       return <svg {...svgProps}><path d="M3 21h18M5 21V9l7-6 7 6v12M9 21v-5h6v5M8 10h.01M12 8h.01M16 10h.01M12 12h.01" /></svg>;
+    case "activity":
+      return <svg {...svgProps}><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>;
+    case "hourglass":
+      return <svg {...svgProps}><path d="M6 3h12M6 21h12M7 3c0 5 5 5 5 9s-5 4-5 9m10-18c0 5-5 5-5 9s5 4 5 9M9 7h6M9 17h6" /></svg>;
+    case "checkCircle":
+      return <svg {...svgProps}><circle cx="12" cy="12" r="9" /><path d="m8 12 2.5 2.5L16.5 9" /></svg>;
     case "home":
       return <svg {...svgProps}><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg>;
     case "customers":

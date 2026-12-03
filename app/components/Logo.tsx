@@ -4,9 +4,10 @@ const LOGO_PATH = "/logo.jpeg";
 
 type LogoProps = {
   priority?: boolean;
+  className?: string;
 };
 
-export default function Logo({ priority = false }: LogoProps) {
+export default function Logo({ priority = false, className = "" }: LogoProps) {
   return (
     <Image
       src={LOGO_PATH}
@@ -14,7 +15,7 @@ export default function Logo({ priority = false }: LogoProps) {
       height={370}
       alt="Signature Group"
       priority={priority}
-      className="h-auto w-full"
+      className={`h-auto w-full ${className}`}
     />
   );
 }

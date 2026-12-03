@@ -54,6 +54,51 @@ export type CreateAssociateRegistrationResult = {
   invitationToken?: string;
 };
 
+export type AssociateRegistration = {
+  id: string;
+  applicant_auth_user_id: string;
+  created_by_user_id: string;
+  sponsor_account_id: string | null;
+  proposed_rank: string;
+  joining_method: AssociateJoiningMethod;
+  status: "PENDING" | "APPROVED" | "REJECTED" | string;
+  rejection_reason: string | null;
+  decided_by_user_id: string | null;
+  decided_at: string | null;
+  created_at: string;
+};
+
+export type AccountSummary = {
+  id: string;
+  sg_id: string | null;
+  username: string | null;
+  account_type: string;
+  office_role: string | null;
+  associate_rank: string | null;
+  account_status: string;
+  display_name: string;
+  mobile: string | null;
+  created_at: string;
+};
+
+export type AccountDetails = AccountSummary & {
+  auth_user_id: string;
+  updated_at: string;
+};
+
+export type InvitationAccount = {
+  sg_id: string;
+  username: string | null;
+  display_name: string;
+  account_status: string;
+};
+
+export type ValidatedInvitation = {
+  invitationId: string;
+  expiresAt: string;
+  account: InvitationAccount;
+};
+
 function isApiEnvelope<T>(value: unknown): value is ApiEnvelope<T> {
   return typeof value === "object" && value !== null &&
     "success" in value && typeof value.success === "boolean" &&
@@ -84,6 +129,52 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
   }
   if (envelope.data === null) throw new ApiError(500, "INVALID_RESPONSE", "The server returned an invalid response.");
   return envelope.data;
+}
+
+async function getJson<T>(path: string): Promise<T> {
+  const response = await fetch(path, { method: "GET", credentials: "include", cache: "no-store" });
+  const payload: unknown = await response.json().catch(() => null);
+  const envelope = isApiEnvelope<T>(payload) ? payload : null;
+  if (!response.ok || !envelope?.success) {
+    const error = envelope?.error;
+    const code = typeof error === "object" && error !== null && typeof error.code === "string" ? error.code : "REQUEST_FAILED";
+    const message = typeof error === "object" && error !== null && typeof error.message === "string" ? error.message : typeof error === "string" ? error : "The request could not be completed.";
+    throw new ApiError(response.status || 500, code, message);
+  }
+  if (envelope.data === null) throw new ApiError(500, "INVALID_RESPONSE", "The server returned an invalid response.");
+  return envelope.data;
+}
+
+export function getAssociateRegistrations(status?: "PENDING" | "APPROVED" | "REJECTED") {
+  const query = status ? `?status=${status}` : "";
+  return getJson<AssociateRegistration[]>(`/api/v1/associate-registrations${query}`);
+}
+
+export function getAccounts() {
+  return getJson<AccountSummary[]>("/api/v1/accounts");
+}
+
+export function getAccountDetails(accountId: string) {
+  return getJson<AccountDetails>(`/api/v1/accounts/${encodeURIComponent(accountId)}`);
+}
+
+export function decideAssociateRegistration(id: string, decision: "APPROVED" | "REJECTED", rejectionReason?: string) {
+  return postJson<AssociateRegistration>(`/api/v1/associate-registrations/${encodeURIComponent(id)}/decision`, {
+    decision,
+    ...(decision === "REJECTED" ? { rejectionReason } : {}),
+  });
+}
+
+export function validateInvitation(token: string) {
+  return getJson<ValidatedInvitation>(`/api/v1/auth/invitation/validate?token=${encodeURIComponent(token)}`);
+}
+
+export function acceptInvitation(token: string, password: string) {
+  return postJson<{ accountId: string; accountStatus: string }>("/api/v1/auth/invitation", { token, password });
+}
+
+export function resendInvitation(accountId: string) {
+  return postJson<{ invitationToken: string; expiresAt: string }>("/api/v1/auth/invitation/resend", { accountId });
 }
 
 export async function createAdminAccount(

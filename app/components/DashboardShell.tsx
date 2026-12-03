@@ -54,6 +54,7 @@ export default function DashboardShell({ children, config }: { children: React.R
           copy={{ ...dashboardCopy.topbar, title: config.topbar.title, notifications: config.topbar.notificationsLabel, userMenu: config.topbar.userMenuLabel }}
           actions={config.topbar.actions}
           badge={config.topbar.badge}
+          notificationsEnabled={config.role === "admin" || config.role === "super-admin"}
           toggleRef={toggleRef}
           sidebarOpen={sidebarOpen}
           onToggleSidebar={() => setSidebarOpen((open) => !open)}
