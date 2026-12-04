@@ -103,7 +103,7 @@ Only unit-level Vitest tests are configured. There are no integration or E2E scr
 - [ ] Run `npm run bootstrap:super-admin`
 - [ ] Run `npm run dev`
 - [ ] Run typecheck, lint, tests, and build
-- [ ] Use [API_DOCS.md](./API_DOCS.md) for integration
+- [ ] Use [API_DOCS_1.md](./API_DOCS_1.md) for integration
 
 For the current Associate SOP, configure `MINIMUM_ASSOCIATE_BOOKING_AMOUNT` in `.env.local`. The frontend must use the filtered permissions from `/api/v1/me` or `/api/v1/permissions` and handle `403 RESTRICTED_ACCESS` by directing the Associate to the payment/booking flow.
 
