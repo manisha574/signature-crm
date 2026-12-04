@@ -38,7 +38,7 @@ const schema = z.object({
   }
 });
 
-const invitationExpiry = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+const invitationExpiry = () => new Date(Date.now() + Number(process.env.INVITATION_EXPIRY_HOURS ?? 24) * 60 * 60 * 1000).toISOString();
 
 export async function GET(request: Request) {
   const auth = await authorizeRequest(PERMISSIONS.REGISTRATIONS_VIEW);

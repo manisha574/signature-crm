@@ -37,6 +37,12 @@ describe("authorization configuration", () => {
         associate_rank: "PA",
       }),
     ).toContain(PERMISSIONS.PAYMENTS_VIEW);
+    expect(
+      permissionsFor({ account_type: "ASSOCIATE", office_role: null, associate_rank: "PA" }),
+    ).toContain(PERMISSIONS.CUSTOMERS_VIEW);
+    expect(
+      permissionsFor({ account_type: "ASSOCIATE", office_role: null, associate_rank: "PA" }),
+    ).toContain(PERMISSIONS.INVESTORS_VIEW);
   });
 });
 describe("associate creation rules", () => {

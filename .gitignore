@@ -41,3 +41,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local planning and gap tracking
+/PHASE_1_REMAINING_WORK.md
