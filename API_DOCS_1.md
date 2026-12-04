@@ -310,6 +310,8 @@ Success is `201`:
 
 The request also requires `mobile`, `proposedRank`, `applicantDetails`, `joiningMethod`, and `declarationAccepted: true`. `joiningMethod` accepts `IN_PERSON`, `ONLINE`, `CUSTOMER_REFERENCE`, or legacy `PERSONAL_PLOT_BOOKING`; online registrations cannot include plot details and Customer Reference requires `customerReferenceDetails`. The submitted profile is stored in the Associate registration fields, matching `POST /api/v1/associate-registrations`.
 
+**Canonical contract correction:** The endpoint accepts no password. Both `ADMIN` and `SUPER_ADMIN` may call it. It creates a normal `ASSOCIATE` with `office_role: null` and `PENDING_APPROVAL`, returns `registration`, `sgId`, `username`, and `invitationToken`, and writes `ASSOCIATE_REGISTRATION_CREATED`.
+
 ```json
 {
   "success": true,
