@@ -12,16 +12,17 @@ export async function GET() {
   const accountId = auth.identity!.id;
   const [parentResult, childrenResult] = await Promise.all([
     admin.from("associate_relationships").select("parent_account_id").eq("child_account_id", accountId).eq("relationship_status", "ACTIVE").maybeSingle(),
-    admin.from("associate_relationships").select("child_account_id").eq("parent_account_id", accountId).eq("relationship_status", "ACTIVE").order("created_at", { ascending: true }),
+    admin.rpc("get_active_descendant_account_ids", { root_account_id: accountId }),
   ]);
   if (parentResult.error || childrenResult.error) return jsonError("RELATIONSHIP_LOOKUP_FAILED", "Unable to load sponsorship relationships.", 500);
-  const ids = [parentResult.data?.parent_account_id, ...(childrenResult.data ?? []).map((row) => row.child_account_id)].filter(Boolean) as string[];
+  const descendantIds = (childrenResult.data ?? []) as Array<{ account_id: string }>;
+  const ids = [parentResult.data?.parent_account_id, ...descendantIds.map((row) => row.account_id)].filter(Boolean) as string[];
   if (!ids.length) return jsonSuccess({ parent: null, children: [] });
   const accounts = await admin.from("accounts").select(accountFields).in("id", ids);
   if (accounts.error) return jsonError("ACCOUNT_LOOKUP_FAILED", "Unable to load relationship accounts.", 500);
   const byId = new Map((accounts.data ?? []).map((account) => [account.id, account]));
   return jsonSuccess({
     parent: parentResult.data ? byId.get(parentResult.data.parent_account_id) ?? null : null,
-    children: (childrenResult.data ?? []).map((row) => byId.get(row.child_account_id)).filter(Boolean),
+    children: descendantIds.map((row) => byId.get(row.account_id)).filter(Boolean),
   });
 }

@@ -90,7 +90,7 @@ Errors: `400 INVALID_REQUEST`, `400 INVALID_INVITATION`, `400 INVITATION_EXPIRED
 
 `GET /api/v1/auth/session` returns `{ expiresAt, userId }` or `401`. `POST /api/v1/auth/logout` signs out the cookie session. `PATCH /api/v1/auth/password` accepts `{ password }` with minimum length 8. `POST /api/v1/auth/password-recovery` accepts `{ email }`, is rate limited, and returns an empty success response without revealing account existence.
 
-`GET /api/v1/auth/invitation/validate?token=<plaintext>` validates a single-use invitation. `POST /api/v1/auth/invitation` accepts `{ token, password }` with password length 8–128, atomically claims an unused invitation, sets the Auth password, and activates an `INVITED` account. `POST /api/v1/auth/invitation/resend` accepts `{ accountId }` and requires `users.create`; it revokes active invitations and creates a new token. `POST /api/v1/auth/invitation/revoke` accepts `{ invitationId }` and requires `users.create`. Resend expiry is configurable through `INVITATION_EXPIRY_HOURS`, defaulting to 24. Invalid/expired/revoked/used/not-ready tokens return `400` or `409` as implemented.
+`GET /api/v1/auth/invitation/validate?token=<plaintext>` validates a single-use invitation. `POST /api/v1/auth/invitation` accepts `{ token, password }` with password length 8–128, atomically claims an unused invitation before setting the Auth password, and changes an invited Associate to `RESTRICTED` or another invited account to `ACTIVE`. If password setup fails, the conditional rollback releases the token claim. `POST /api/v1/auth/invitation/resend` accepts `{ accountId }` and requires `users.create`; it revokes active invitations and creates a new token. `POST /api/v1/auth/invitation/revoke` accepts `{ invitationId }` and requires `users.create`. Resend and Associate-registration expiry are configurable through `INVITATION_EXPIRY_HOURS`, defaulting to 24. Invalid/expired/revoked/used/not-ready tokens return `400` or `409` as implemented.
 
 Supabase Auth handles password hashing/session tokens. The server uses SSR cookies; never expose `SUPABASE_SECRET_KEY` or any server-only variable to browser code.
 
@@ -401,7 +401,7 @@ or:
 
 ### `GET /api/v1/relationships`
 
-`GET /api/v1/relationships` returns the caller's active direct parent and children. The database enforces one parent per child and prevents self-links. Recursive tree queries, reparenting, and cycle prevention beyond self-links are not implemented.
+`GET /api/v1/relationships` returns the caller's active immediate parent and all active descendants at every depth. The database enforces one parent per child and rejects relationship cycles. Reparenting is not implemented.
 
 ## Customer bookings/contributions
 
@@ -459,7 +459,7 @@ Purpose: return the authenticated account identity and resolved permissions. No 
 
 Purpose: return the caller's enabled pages, API permission registry, and resolved permissions. Requires `dashboard.view` and an active/restricted account. Success `200` returns `{ pages, api, permissions }`. Errors are the common `401`/`403` responses from authorization.
 
-`GET /api/v1/audit-logs?eventType=LOGIN_SUCCESS` requires `audit.view` and returns up to 100 newest records. Current audit events include login/logout, recovery request, invitation consumption, account creation, Admin creation, status changes, and registration decisions. Booking/contribution actions do not currently write audit events.
+`GET /api/v1/audit-logs?eventType=LOGIN_SUCCESS` requires `audit.view` and returns up to 100 newest records. Current audit events include login/logout, recovery request, invitation consumption, account creation, Admin creation, status changes, registration decisions, and booking/contribution decisions.
 
 RLS is enabled in migrations for accounts, audit logs, registrations, invitations, relationships, bookings, and contributions. Route handlers use the Supabase secret admin client and therefore bypass RLS; server authorization remains required. Audit policies do not currently provide an explicit append-only trigger. Customer/Investor ownership and duplicate handling are incomplete.
 
@@ -470,7 +470,7 @@ RLS is enabled in migrations for accounts, audit logs, registrations, invitation
 3. Super Admin logs in and creates an Admin.
 4. An authorized Associate submits a method-specific registration.
 5. Admin or Super Admin decides the pending registration; the conditional status update makes the first decision win.
-6. Normal approved users consume the invitation and set a password. Customer Reference users remain restricted.
+6. All approved Associate registrations consume the invitation and set a password; every Associate then starts in `RESTRICTED` status.
 7. Restricted Associates submit customer bookings; Admin approves them; approved 4% contributions accumulate toward 11000.
 8. Associates use `/relationships` to read direct active parent/children.
 
@@ -479,5 +479,5 @@ RLS is enabled in migrations for accounts, audit logs, registrations, invitation
 - In-Office Associate recruitment is now enabled explicitly: `OFFICE` + `IN_OFFICE_ASSOCIATE` receives recruitment/customer/investor permissions and can create all field ranks. This is a business-policy decision that should still be confirmed before production.
 - Both `IN_PERSON` and legacy `PERSONAL_PLOT_BOOKING` are accepted at the API boundary; legacy input is normalized to `IN_PERSON`. `ONLINE` and `CUSTOMER_REFERENCE` remain separate.
 - Dedicated Customer/Investor routes, server attribution, basic duplicate checks, and Associate-scoped reads are now implemented. The generic `/accounts` route remains a legacy path without the same attribution behavior.
-- Booking/contribution audit events, invitation resend/revoke, configurable resend expiry, and configurable minimum booking amount are now implemented. Explicit append-only audit enforcement, integration tests, Playwright tests, and CI remain absent.
+- Booking/contribution audit events, invitation resend/revoke, configurable invitation expiry, configurable minimum booking amount, recursive downline reads, and relationship cycle protection are implemented. Supabase integration/RLS tests, Playwright tests, CI, and explicit database append-only triggers remain absent.
 - No separate `referral_id` column exists; sponsor data uses account UUIDs.
