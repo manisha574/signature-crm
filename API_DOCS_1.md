@@ -127,7 +127,7 @@ Super Admin receives all configured permissions. Admin receives operational acco
 | GET/POST | `/api/v1/customers`                            | `customers.view`/`customers.create` | implemented/partial |
 | GET/POST | `/api/v1/investors`                            | `investors.view`/`investors.create` | implemented/partial |
 | POST     | `/api/v1/accounts/admin`                       | route restricts to Super Admin      | implemented         |
-| POST     | `/api/v1/accounts/in-office-associate`        | route restricts to Super Admin      | implemented         |
+| POST     | `/api/v1/accounts/in-office-associate`        | `users.create`, Admin/Super Admin   | implemented         |
 | GET      | `/api/v1/accounts/:id`                         | `users.view`                        | implemented         |
 | PATCH    | `/api/v1/accounts/:id/status`                  | `users.suspend`                     | implemented         |
 | GET/POST | `/api/v1/associate-registrations`              | registrations/associate permissions | implemented/partial |
@@ -287,7 +287,7 @@ Allowed values: `PENDING_APPROVAL`, `INVITED`, `ACTIVE`, `RESTRICTED`, `REJECTED
 
 ### `POST /api/v1/accounts/in-office-associate`
 
-Creates an In-Office Associate registration using the same data model and lifecycle as any other Associate. Authentication is required and only a caller with `office_role === SUPER_ADMIN` may use this endpoint. “In-Office” is an onboarding label only; the created account is `ASSOCIATE` with `office_role: null`, the selected rank, and `PENDING_APPROVAL` status. The registration requires Admin or Super Admin approval, then invitation password setup.
+Creates an In-Office Associate as an office account with `account_type=OFFICE`, `office_role=IN_OFFICE_ASSOCIATE`, `associate_rank=null`, and `PENDING_APPROVAL`. The In-Office Associate is a standalone registration option and does not require a field Associate rank. Admin and Super Admin callers with `users.create` may use this endpoint. The registration requires approval, then follows the existing invitation password setup flow.
 
 Request body:
 
@@ -296,40 +296,16 @@ Request body:
   "email": "office.associate@example.test",
   "displayName": "Office Associate",
   "mobile": "+919876543210",
-  "proposedRank": "SPA",
+  "officeRole": "IN_OFFICE_ASSOCIATE",
   "applicantDetails": { "dateOfBirth": "1990-01-01", "panNumber": "ABCDE1234F" },
   "joiningMethod": "IN_PERSON",
-  "plotBookingDetails": { "projectName": "Eco Vista", "bookingAmount": 11000 },
   "declarationAccepted": true
 }
 ```
 
-`email` must be valid, `displayName` must contain 1–120 characters, and `password` must contain 8–128 characters. The server generates the permanent SG ID and username, records the Super Admin creator attribution, and writes `IN_OFFICE_ASSOCIATE_CREATED` to the audit log.
+`officeRole` must be `IN_OFFICE_ASSOCIATE`; `email` must be valid; `displayName` must contain 1–120 characters; and `mobile` must contain 7–30 characters. `joiningMethod` accepts `IN_PERSON`, `ONLINE`, `CUSTOMER_REFERENCE`, or legacy `PERSONAL_PLOT_BOOKING` (normalized to `IN_PERSON`). `applicantDetails` is an object and `declarationAccepted` must be `true`. Optional `plotBookingDetails` are rejected for `ONLINE`; `CUSTOMER_REFERENCE` requires `customerReferenceDetails`. The route does not accept `proposedRank` or a password. The database migration `202612040011_in_office_associate_registrations.sql` permits `proposed_rank` to be null only when `proposed_office_role` is `IN_OFFICE_ASSOCIATE`.
 
-Success is `201`:
-
-The request also requires `mobile`, `proposedRank`, `applicantDetails`, `joiningMethod`, and `declarationAccepted: true`. `joiningMethod` accepts `IN_PERSON`, `ONLINE`, `CUSTOMER_REFERENCE`, or legacy `PERSONAL_PLOT_BOOKING`; online registrations cannot include plot details and Customer Reference requires `customerReferenceDetails`. The submitted profile is stored in the Associate registration fields, matching `POST /api/v1/associate-registrations`.
-
-**Canonical contract correction:** The endpoint accepts no password. Both `ADMIN` and `SUPER_ADMIN` may call it. It creates a normal `ASSOCIATE` with `office_role: null` and `PENDING_APPROVAL`, returns `registration`, `sgId`, `username`, and `invitationToken`, and writes `ASSOCIATE_REGISTRATION_CREATED`.
-
-```json
-{
-  "success": true,
-  "data": {
-    "id": "account-uuid",
-    "sg_id": "SG000125",
-    "username": "Office.00125",
-    "account_type": "ASSOCIATE",
-    "office_role": null,
-    "associate_rank": "SPA",
-    "account_status": "PENDING_APPROVAL",
-    "display_name": "Office Associate",
-    "mobile": "+919876543210"
-  }
-}
-```
-
-Canonical success response from the current route is:
+The server creates an Auth user, generates the permanent SG ID and username, inserts an OFFICE account with `PENDING_APPROVAL`, writes a registration with `proposed_rank=null` and `proposed_office_role=IN_OFFICE_ASSOCIATE`, creates an invitation, records the creator and audit event, then returns `201`:
 
 ```json
 {
@@ -340,7 +316,8 @@ Canonical success response from the current route is:
       "status": "PENDING",
       "sponsor_account_id": null,
       "joining_method": "IN_PERSON",
-      "proposed_rank": "SPA"
+      "proposed_rank": null,
+      "proposed_office_role": "IN_OFFICE_ASSOCIATE"
     },
     "sgId": "SG000125",
     "username": "Office.00125",
@@ -349,7 +326,7 @@ Canonical success response from the current route is:
 }
 ```
 
-Errors are `401`/`403` for authentication or authorization failures, `400 INVALID_REQUEST` for invalid input, `409 EMAIL_ALREADY_EXISTS` for an existing Auth email, `400 ACCOUNT_CREATION_FAILED` for Auth/profile creation failures, `500 IDENTITY_CREATION_FAILED` when SG ID generation fails, `500 REGISTRATION_FAILED` when the registration cannot be created, or `500 INVITATION_CREATE_FAILED` when the invitation cannot be created. If a later creation step fails, the route attempts to clean up the created Auth/profile records.
+The `accounts` row has `account_type=OFFICE`, `office_role=IN_OFFICE_ASSOCIATE`, `associate_rank=null`, and `account_status=PENDING_APPROVAL`. On approval, the existing decision route changes the account status to `INVITED`; accepting the invitation activates this non-Associate account as `ACTIVE`. Errors are `401`/`403` for authentication or authorization failures, `400 INVALID_REQUEST` for invalid input, `409 EMAIL_ALREADY_EXISTS` for an existing Auth email, `500 IDENTITY_CREATION_FAILED` when SG ID generation fails, `500 REGISTRATION_FAILED` when the registration cannot be created, or `500 INVITATION_CREATE_FAILED` when the invitation cannot be created. If a later creation step fails, the route attempts to clean up the created Auth/profile records.
 
 `GET /api/v1/accounts/:id` returns account details. `PATCH /api/v1/accounts/:id/status` accepts `{ status }` using the status enum and refuses to update a Super Admin row. Account status changes write an audit event.
 
@@ -375,7 +352,7 @@ Authentication: authenticated caller with `registrations.view`.
 
 Query parameter: optional `status`; only `PENDING`, `APPROVED`, and `REJECTED` are applied as filters. Other values are ignored and the unfiltered list is returned. Results are newest first and capped at 100.
 
-Success `200` returns registration objects containing `id`, `applicant_auth_user_id`, `created_by_user_id`, `sponsor_account_id`, `proposed_rank`, `joining_method`, `status`, `rejection_reason`, `decided_by_user_id`, `decided_at`, and `created_at`.
+Success `200` returns registration objects containing `id`, `applicant_auth_user_id`, `created_by_user_id`, `sponsor_account_id`, nullable `proposed_rank`, nullable `proposed_office_role`, `joining_method`, `status`, `rejection_reason`, `decided_by_user_id`, `decided_at`, and `created_at`.
 
 Errors: `401 UNAUTHORIZED`, `403 FORBIDDEN`, or `500 REGISTRATION_LOOKUP_FAILED`.
 

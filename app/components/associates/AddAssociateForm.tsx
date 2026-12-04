@@ -4,24 +4,16 @@ import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } fr
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AssociateRankOption, AssociateSponsor } from "../../lib/associate-form-data";
-import { ApiError, createAssociateRegistration, type AssociateJoiningMethod } from "../../lib/api";
+import { ApiError, createAssociateRegistration, createInOfficeAssociateRegistration } from "../../lib/api";
 import { Icon } from "../icons";
 import { clearInvitationMemory, retainInvitationToken } from "../../lib/invitation-memory";
+import { buildAssociateRegistrationDetails, validateAndSubmitAssociateForm, type AssociateFormErrors, type AssociateFormKey, type AssociateFormValues } from "../../lib/associate-form-validation";
 import FormField from "./FormField";
 import FormSection from "./FormSection";
 
-type FormValues = {
-  fullName: string; mobile: string; email: string; rank: string;
-  dateOfBirth: string; gender: string; maritalStatus: string; profession: string; parentName: string;
-  address: string; city: string; district: string; state: string; pinCode: string;
-  pan: string; aadhaar: string;
-  project: string; plotNumber: string; edc: string; plc: string; plotValue: string; bookingAmount: string; paymentMode: string; transactionId: string;
-};
-type FormKey = keyof FormValues;
-type FieldErrors = Partial<Record<FormKey | "declaration", string>>;
 type RegistrationSuccess = { registrationId: string; sgId: string; username: string | null; invitationTokenRetained: boolean };
 
-const emptyValues: FormValues = {
+const emptyValues: AssociateFormValues = {
   fullName: "", mobile: "", email: "", rank: "", dateOfBirth: "", gender: "", maritalStatus: "", profession: "", parentName: "",
   address: "", city: "", district: "", state: "", pinCode: "", pan: "", aadhaar: "", project: "", plotNumber: "", edc: "", plc: "",
   plotValue: "", bookingAmount: "", paymentMode: "", transactionId: "",
@@ -29,37 +21,37 @@ const emptyValues: FormValues = {
 const states = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"];
 const professions = ["Business", "Salaried", "Self-employed", "Professional", "Homemaker", "Retired", "Other"];
 const controlClass = "min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 aria-[invalid=true]:border-red-500";
-// Keep the form's existing default while satisfying the API's required joiningMethod field.
-const joiningMethod: AssociateJoiningMethod = "IN_PERSON";
 
 export default function AddAssociateForm({
   sponsor,
   rankOptions,
+  canCreateInOfficeAssociate,
   projects,
   applicationDate,
 }: {
   sponsor: AssociateSponsor | null;
   rankOptions: AssociateRankOption[];
+  canCreateInOfficeAssociate: boolean;
   projects: string[];
   applicationDate: string;
 }) {
   const router = useRouter();
-  const [values, setValues] = useState<FormValues>(emptyValues);
+  const [values, setValues] = useState<AssociateFormValues>(emptyValues);
   const [declaration, setDeclaration] = useState(false);
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [errors, setErrors] = useState<AssociateFormErrors>({});
   const [processing, setProcessing] = useState(false);
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState<RegistrationSuccess | null>(null);
   const processingRef = useRef(false);
 
-  function update<K extends FormKey>(key: K, value: FormValues[K]) {
+  function update<K extends AssociateFormKey>(key: K, value: AssociateFormValues[K]) {
     setValues((previous) => ({ ...previous, [key]: value }));
     setErrors((previous) => ({ ...previous, [key]: undefined }));
     setSuccess(null);
     setFormError("");
   }
 
-  function fieldProps(key: FormKey) {
+  function fieldProps(key: AssociateFormKey) {
     const descriptionIds = [errors[key] ? `${key}-error` : "", key === "bookingAmount" ? "bookingAmount-helper" : ""].filter(Boolean).join(" ") || undefined;
     return {
       id: key,
@@ -72,36 +64,12 @@ export default function AddAssociateForm({
     };
   }
 
-  function inputProps(key: FormKey, type = "text") {
+  function inputProps(key: AssociateFormKey, type = "text") {
     return { ...fieldProps(key), type, autoComplete: "off" as const };
   }
 
-  function selectField(key: FormKey, options: string[], placeholder = "Select") {
+  function selectField(key: AssociateFormKey, options: string[], placeholder = "Select") {
     return <select {...fieldProps(key)}><option value="">{placeholder}</option>{options.map((option) => <option key={option} value={option}>{option}</option>)}</select>;
-  }
-
-  function validate() {
-    const next: FieldErrors = {};
-    const required: [FormKey, string][] = [
-      ["fullName", "Full Name"], ["mobile", "Mobile Number"], ["email", "Email ID"], ["rank", "Proposed Rank"], ["dateOfBirth", "Date of Birth"],
-      ["gender", "Gender"], ["maritalStatus", "Marital Status"], ["profession", "Profession"], ["parentName", "Father's / Spouse's Name"],
-      ["address", "Current Address"], ["city", "City / Town"], ["district", "District"], ["state", "State"], ["pinCode", "PIN Code"],
-      ["pan", "PAN Number"], ["aadhaar", "Aadhaar Number"],
-    ];
-    for (const [key, label] of required) if (!values[key].trim()) next[key] = `${label} is required.`;
-    if (values.fullName.trim() && values.fullName.trim().length < 2) next.fullName = "Enter at least 2 characters.";
-    if (values.mobile && !/^\d{10}$/.test(values.mobile.replace(/\D/g, ""))) next.mobile = "Enter a valid 10-digit Indian mobile number.";
-    if (values.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) next.email = "Enter a valid email address.";
-    if (values.dateOfBirth && (Number.isNaN(Date.parse(values.dateOfBirth)) || new Date(values.dateOfBirth) > new Date())) next.dateOfBirth = "Enter a valid date of birth.";
-    if (values.pinCode && !/^\d{6}$/.test(values.pinCode)) next.pinCode = "PIN Code must contain 6 digits.";
-    if (values.pan && !/^[A-Z]{5}\d{4}[A-Z]$/.test(values.pan.trim().toUpperCase())) next.pan = "Enter a valid 10-character PAN.";
-    if (values.aadhaar && !/^\d{12}$/.test(values.aadhaar.replace(/\D/g, ""))) next.aadhaar = "Aadhaar Number must contain 12 digits.";
-    for (const key of ["edc", "plc", "plotValue", "bookingAmount"] as const) {
-      const amount = values[key].trim();
-      if (amount && (!Number.isFinite(Number(amount)) || Number(amount) <= 0)) next[key] = "Enter a positive amount.";
-    }
-    if (!declaration) next.declaration = "Please accept the declaration before continuing.";
-    return next;
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -112,45 +80,19 @@ export default function AddAssociateForm({
     setSuccess(null);
     setFormError("");
     try {
-      const nextErrors = validate();
+      const { errors: nextErrors, result } = await validateAndSubmitAssociateForm(values, declaration, async () => {
+        if (values.rank === "IN_OFFICE_ASSOCIATE" && !canCreateInOfficeAssociate) {
+          throw new ApiError(403, "FORBIDDEN", "Your account cannot create an In-Office Associate registration.");
+        }
+
+        const registrationDetails = buildAssociateRegistrationDetails(values);
+        return values.rank === "IN_OFFICE_ASSOCIATE"
+          ? createInOfficeAssociateRegistration({ ...registrationDetails, officeRole: "IN_OFFICE_ASSOCIATE" })
+          : createAssociateRegistration({ ...registrationDetails, proposedRank: values.rank });
+      });
       setErrors(nextErrors);
       if (Object.keys(nextErrors).length) return;
-
-      const applicantDetails = {
-        dateOfBirth: values.dateOfBirth,
-        gender: values.gender,
-        maritalStatus: values.maritalStatus,
-        profession: values.profession,
-        parentName: values.parentName.trim(),
-        address: values.address.trim(),
-        city: values.city.trim(),
-        district: values.district.trim(),
-        state: values.state,
-        pinCode: values.pinCode,
-        pan: values.pan.trim().toUpperCase(),
-        aadhaar: values.aadhaar.replace(/\D/g, ""),
-      };
-      const bookingFields = {
-        projectName: values.project,
-        plotNumber: values.plotNumber.trim(),
-        edc: values.edc,
-        plc: values.plc,
-        plotValue: values.plotValue,
-        bookingAmount: values.bookingAmount,
-        paymentMode: values.paymentMode,
-        transactionId: values.transactionId.trim(),
-      };
-      const hasPlotDetails = Object.values(bookingFields).some((value) => value.trim().length > 0);
-      const result = await createAssociateRegistration({
-        email: values.email.trim(),
-        displayName: values.fullName.trim(),
-        mobile: `+91${values.mobile.replace(/\D/g, "")}`,
-        proposedRank: values.rank,
-        joiningMethod,
-        applicantDetails,
-        declarationAccepted: true,
-        ...(hasPlotDetails ? { plotBookingDetails: bookingFields } : {}),
-      });
+      if (!result) return;
       retainInvitationToken(result.registration.id, result.invitationToken);
       setSuccess({
         registrationId: result.registration.id,
@@ -171,6 +113,7 @@ export default function AddAssociateForm({
         if (error.status === 403) setFormError(error.message || "Your account cannot create this Associate registration.");
         else if (error.status === 400) setFormError(error.message || "Please correct the registration details.");
         else if (error.status === 409) setFormError(error.message || "An account with this email already exists.");
+        else if (error.code === "SCHEMA_MIGRATION_REQUIRED") setFormError(error.message);
         else setFormError("The registration could not be completed due to a server error. Please try again.");
       } else {
         setFormError("Unable to connect to the server. Please check your connection and try again.");
@@ -181,7 +124,7 @@ export default function AddAssociateForm({
     }
   }
 
-  function renderField(id: FormKey, label: string, child: ReactNode, options: { required?: boolean; helper?: string; className?: string } = {}) {
+  function renderField(id: AssociateFormKey, label: string, child: ReactNode, options: { required?: boolean; helper?: string; className?: string } = {}) {
     return <FormField id={id} label={label} required={options.required} error={errors[id]} helper={options.helper} className={options.className}>{child}</FormField>;
   }
 

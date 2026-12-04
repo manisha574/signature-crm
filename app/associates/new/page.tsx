@@ -16,6 +16,10 @@ export const instant = false;
 export default async function NewAssociatePage() {
   const config = await getAssociateCreationDashboardConfig();
   if (!config) return <NoAccess />;
+  const canCreateInOfficeAssociate = config.role === "admin" || config.role === "super-admin";
+  const rankOptions = canCreateInOfficeAssociate
+    ? mockAssociateRanks
+    : mockAssociateRanks.filter((rank) => rank.value !== "IN_OFFICE_ASSOCIATE");
 
   return (
     <DashboardShell config={config}>
@@ -35,7 +39,8 @@ export default async function NewAssociatePage() {
         </header>
         <AddAssociateForm
           sponsor={null}
-          rankOptions={mockAssociateRanks}
+          rankOptions={rankOptions}
+          canCreateInOfficeAssociate={canCreateInOfficeAssociate}
           projects={mockAssociateProjects}
           applicationDate={new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date())}
         />
