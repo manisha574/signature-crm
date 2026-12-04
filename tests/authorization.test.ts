@@ -5,6 +5,7 @@ import {
   validateAuthorizationConfig,
   canCreateAssociate,
   ASSOCIATE_CREATION_MATRIX,
+  effectiveRole,
 } from "@/src/config/authorization/authorization";
 import { generateUsername } from "@/src/lib/auth/username";
 import { contributionForBooking, isJoiningRequirementMet, minimumBookingAmount, restrictedPermissionsAllowed } from "@/src/lib/auth/joining";
@@ -61,6 +62,10 @@ describe("associate creation rules", () => {
     expect(canCreateAssociate("ADMIN", "PA")).toBe(true);
     expect(canCreateAssociate("SUPER_ADMIN", "CBP")).toBe(true);
     expect(canCreateAssociate("IN_OFFICE_ASSOCIATE", "CBP")).toBe(true);
+  });
+  it("applies the assigned rank to an In-Office Associate", () => {
+    expect(canCreateAssociate(effectiveRole({ account_type: "OFFICE", office_role: "IN_OFFICE_ASSOCIATE", associate_rank: "SPA" })!, "PA")).toBe(true);
+    expect(canCreateAssociate(effectiveRole({ account_type: "OFFICE", office_role: "IN_OFFICE_ASSOCIATE", associate_rank: "SPA" })!, "TM")).toBe(false);
   });
 });
 describe("username generation", () => {
