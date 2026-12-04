@@ -220,7 +220,9 @@ export function effectiveRole(account: {
   associate_rank: AssociateRank | null;
 }): string | null {
   return account.account_type === "OFFICE"
-    ? account.office_role
+    ? account.office_role === "IN_OFFICE_ASSOCIATE" && account.associate_rank
+      ? account.associate_rank
+      : account.office_role
     : account.account_type === "ASSOCIATE"
       ? account.associate_rank
       : account.account_type;
@@ -230,6 +232,9 @@ export function permissionsFor(account: {
   office_role: OfficeRole | null;
   associate_rank: AssociateRank | null;
 }): readonly Permission[] {
+  if (account.account_type === "OFFICE" && account.office_role === "IN_OFFICE_ASSOCIATE" && account.associate_rank) {
+    return [...new Set([...ROLE_PERMISSIONS.IN_OFFICE_ASSOCIATE, ...ROLE_PERMISSIONS[account.associate_rank]])];
+  }
   const role = effectiveRole(account);
   return role ? (ROLE_PERMISSIONS[role] ?? []) : [];
 }

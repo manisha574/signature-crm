@@ -195,6 +195,10 @@ Authentication: authenticated caller with `users.create`.
 
 Request body:
 
+Authorization: authenticated `ADMIN` or `SUPER_ADMIN`. Associate callers receive `403 FORBIDDEN`.
+
+Authorization note: both `ADMIN` and `SUPER_ADMIN` may create this pending registration; Associate accounts may not.
+
 | Field         | Type   | Required | Rules                              |
 | ------------- | ------ | -------: | ---------------------------------- |
 | `email`       | string |      yes | Valid email                        |
@@ -283,7 +287,7 @@ Allowed values: `PENDING_APPROVAL`, `INVITED`, `ACTIVE`, `RESTRICTED`, `REJECTED
 
 ### `POST /api/v1/accounts/in-office-associate`
 
-Creates the initial In-Office Associate account. Authentication is required and only a caller with `office_role === SUPER_ADMIN` may use this endpoint. The account is created immediately as an active `OFFICE` account with `office_role: "IN_OFFICE_ASSOCIATE"`; no invitation or approval step is used.
+Creates an In-Office Associate registration using the same data model and lifecycle as any other Associate. Authentication is required and only a caller with `office_role === SUPER_ADMIN` may use this endpoint. “In-Office” is an onboarding label only; the created account is `ASSOCIATE` with `office_role: null`, the selected rank, and `PENDING_APPROVAL` status. The registration requires Admin or Super Admin approval, then invitation password setup.
 
 Request body:
 
@@ -291,13 +295,22 @@ Request body:
 {
   "email": "office.associate@example.test",
   "displayName": "Office Associate",
-  "password": "SecurePassword123!"
+  "mobile": "+919876543210",
+  "proposedRank": "SPA",
+  "applicantDetails": { "dateOfBirth": "1990-01-01", "panNumber": "ABCDE1234F" },
+  "joiningMethod": "IN_PERSON",
+  "plotBookingDetails": { "projectName": "Eco Vista", "bookingAmount": 11000 },
+  "declarationAccepted": true
 }
 ```
 
 `email` must be valid, `displayName` must contain 1–120 characters, and `password` must contain 8–128 characters. The server generates the permanent SG ID and username, records the Super Admin creator attribution, and writes `IN_OFFICE_ASSOCIATE_CREATED` to the audit log.
 
 Success is `201`:
+
+The request also requires `mobile`, `proposedRank`, `applicantDetails`, `joiningMethod`, and `declarationAccepted: true`. `joiningMethod` accepts `IN_PERSON`, `ONLINE`, `CUSTOMER_REFERENCE`, or legacy `PERSONAL_PLOT_BOOKING`; online registrations cannot include plot details and Customer Reference requires `customerReferenceDetails`. The submitted profile is stored in the Associate registration fields, matching `POST /api/v1/associate-registrations`.
+
+**Canonical contract correction:** The endpoint accepts no password. Both `ADMIN` and `SUPER_ADMIN` may call it. It creates a normal `ASSOCIATE` with `office_role: null` and `PENDING_APPROVAL`, returns `registration`, `sgId`, `username`, and `invitationToken`, and writes `ASSOCIATE_REGISTRATION_CREATED`.
 
 ```json
 {
@@ -306,15 +319,37 @@ Success is `201`:
     "id": "account-uuid",
     "sg_id": "SG000125",
     "username": "Office.00125",
-    "account_type": "OFFICE",
-    "office_role": "IN_OFFICE_ASSOCIATE",
-    "account_status": "ACTIVE",
-    "display_name": "Office Associate"
+    "account_type": "ASSOCIATE",
+    "office_role": null,
+    "associate_rank": "SPA",
+    "account_status": "PENDING_APPROVAL",
+    "display_name": "Office Associate",
+    "mobile": "+919876543210"
   }
 }
 ```
 
-Errors are `401`/`403` for authentication or authorization failures, `400 INVALID_REQUEST` for invalid input, `400 ACCOUNT_CREATION_FAILED` for Auth creation failures, `500 CREATOR_LOOKUP_FAILED` when the creator cannot be verified, `500 IDENTITY_CREATION_FAILED` when SG ID generation fails, or `500 ACCOUNT_CREATION_FAILED` when profile creation fails. If profile creation fails after the Auth user is created, the route attempts to delete the Auth user.
+Canonical success response from the current route is:
+
+```json
+{
+  "success": true,
+  "data": {
+    "registration": {
+      "id": "registration-uuid",
+      "status": "PENDING",
+      "sponsor_account_id": null,
+      "joining_method": "IN_PERSON",
+      "proposed_rank": "SPA"
+    },
+    "sgId": "SG000125",
+    "username": "Office.00125",
+    "invitationToken": "one-time-token"
+  }
+}
+```
+
+Errors are `401`/`403` for authentication or authorization failures, `400 INVALID_REQUEST` for invalid input, `409 EMAIL_ALREADY_EXISTS` for an existing Auth email, `400 ACCOUNT_CREATION_FAILED` for Auth/profile creation failures, `500 IDENTITY_CREATION_FAILED` when SG ID generation fails, `500 REGISTRATION_FAILED` when the registration cannot be created, or `500 INVITATION_CREATE_FAILED` when the invitation cannot be created. If a later creation step fails, the route attempts to clean up the created Auth/profile records.
 
 `GET /api/v1/accounts/:id` returns account details. `PATCH /api/v1/accounts/:id/status` accepts `{ status }` using the status enum and refuses to update a Super Admin row. Account status changes write an audit event.
 
