@@ -16,7 +16,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const update = await admin.from("associate_registrations")
     .update({ status: body.data.decision, rejection_reason: body.data.rejectionReason ?? null, decided_by_user_id: auth.identity!.auth_user_id, decided_at: new Date().toISOString() })
     .eq("id", id).eq("status", "PENDING")
-    .select("id,applicant_auth_user_id,status,joining_method").maybeSingle();
+    .select("id,applicant_auth_user_id,status,joining_method,proposed_rank,proposed_office_role").maybeSingle();
   if (update.error) return jsonError("DECISION_FAILED", "Unable to record the decision.", 500);
   if (!update.data) return jsonError("ALREADY_DECIDED", "This registration has already been decided.", 409);
   const nextAccountStatus = body.data.decision === "APPROVED" ? "INVITED" : "REJECTED";

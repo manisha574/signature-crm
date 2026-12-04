@@ -16,7 +16,7 @@ export const instant = false;
 export default async function NewAssociatePage() {
   const config = await getAssociateCreationDashboardConfig();
   if (!config) return <NoAccess />;
-  const canCreateInOfficeAssociate = config.role === "super-admin";
+  const canCreateInOfficeAssociate = config.role === "admin" || config.role === "super-admin";
   const rankOptions = canCreateInOfficeAssociate
     ? mockAssociateRanks
     : mockAssociateRanks.filter((rank) => rank.value !== "IN_OFFICE_ASSOCIATE");

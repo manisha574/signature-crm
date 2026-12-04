@@ -41,7 +41,9 @@ export default function RegistrationNotifications({ enabled, label }: { enabled:
       const detailsByAuthId = new Map<string, { displayName: string; sgId: string | null; username: string | null }>();
 
       if (requestedAuthIds.size > 0) {
-        const accounts = (await getAccounts()).filter((item) => item.account_type === "ASSOCIATE");
+        const accounts = (await getAccounts()).filter((item) =>
+          item.account_type === "ASSOCIATE" || (item.account_type === "OFFICE" && item.office_role === "IN_OFFICE_ASSOCIATE"),
+        );
         let detailLookupFailed = false;
         for (let start = 0; start < accounts.length; start += 8) {
           const batch = accounts.slice(start, start + 8);

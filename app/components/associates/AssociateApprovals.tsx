@@ -9,13 +9,15 @@ import SectionCard from "../SectionCard";
 
 async function findAccountForAuthUser(authUserId: string): Promise<{ account: AccountDetails | null; ambiguous: boolean }> {
   const summaries = await getAccounts();
-  const associates = summaries.filter((account) => account.account_type === "ASSOCIATE");
+  const registrationAccounts = summaries.filter((account) =>
+    account.account_type === "ASSOCIATE" || (account.account_type === "OFFICE" && account.office_role === "IN_OFFICE_ASSOCIATE"),
+  );
   const matches: AccountDetails[] = [];
 
   // Account list results don't include auth_user_id. Read detail records and compare that exact ID.
   // The backend caps the summary list at 100, so an absent match must be treated as unavailable.
-  for (let start = 0; start < associates.length; start += 8) {
-    const batch = associates.slice(start, start + 8);
+  for (let start = 0; start < registrationAccounts.length; start += 8) {
+    const batch = registrationAccounts.slice(start, start + 8);
     const details = await Promise.all(batch.map(async (summary) => {
       try {
         return await getAccountDetails(summary.id);
@@ -167,11 +169,11 @@ export default function AssociateApprovals() {
         return;
       }
       if (!match.account) {
-        setError("No matching Associate account was found in the API's 100-account list. It may be outside that window. No invitation was resent.");
+        setError("No matching registration account was found in the API's 100-account list. It may be outside that window. No invitation was resent.");
         return;
       }
       if (match.account.account_status !== "INVITED") {
-        setError(`This Associate account is ${match.account.account_status}. Invitations can only be resent for accounts with INVITED status.`);
+        setError(`This registration account is ${match.account.account_status}. Invitations can only be resent for accounts with INVITED status.`);
         return;
       }
 
@@ -213,7 +215,7 @@ export default function AssociateApprovals() {
               <li key={item.id} className="space-y-3 py-4 first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-slate-900">{item.proposed_rank} · {item.joining_method.replaceAll("_", " ")}</p>
+                    <p className="font-semibold text-slate-900">{(item.proposed_office_role ?? item.proposed_rank ?? "Unspecified role").replaceAll("_", " ")} · {item.joining_method.replaceAll("_", " ")}</p>
                     <p className="mt-1 break-all text-xs text-slate-500">Request {item.id}</p>
                     <p className="mt-1 text-xs text-slate-500">Submitted {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.created_at))}</p>
                   </div>

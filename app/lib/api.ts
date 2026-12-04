@@ -41,13 +41,18 @@ export type CreateAssociateRegistrationInput = {
   customerReferenceDetails?: Record<string, unknown>;
 };
 
+export type CreateInOfficeAssociateRegistrationInput = Omit<CreateAssociateRegistrationInput, "proposedRank"> & {
+  officeRole: "IN_OFFICE_ASSOCIATE";
+};
+
 export type CreateAssociateRegistrationResult = {
   registration: {
     id: string;
     status: string;
     sponsor_account_id: string | null;
     joining_method: string;
-    proposed_rank?: string;
+    proposed_rank?: string | null;
+    proposed_office_role?: string | null;
   };
   sgId: string;
   username: string | null;
@@ -59,7 +64,8 @@ export type AssociateRegistration = {
   applicant_auth_user_id: string;
   created_by_user_id: string;
   sponsor_account_id: string | null;
-  proposed_rank: string;
+  proposed_rank: string | null;
+  proposed_office_role?: string | null;
   joining_method: AssociateJoiningMethod;
   status: "PENDING" | "APPROVED" | "REJECTED" | string;
   rejection_reason: string | null;
@@ -67,6 +73,10 @@ export type AssociateRegistration = {
   decided_at: string | null;
   created_at: string;
 };
+
+export type AssociateRegistrationDecisionResult = Pick<AssociateRegistration,
+  "id" | "applicant_auth_user_id" | "status" | "joining_method" | "proposed_rank" | "proposed_office_role"
+>;
 
 export type AccountSummary = {
   id: string;
@@ -159,7 +169,7 @@ export function getAccountDetails(accountId: string) {
 }
 
 export function decideAssociateRegistration(id: string, decision: "APPROVED" | "REJECTED", rejectionReason?: string) {
-  return postJson<AssociateRegistration>(`/api/v1/associate-registrations/${encodeURIComponent(id)}/decision`, {
+  return postJson<AssociateRegistrationDecisionResult>(`/api/v1/associate-registrations/${encodeURIComponent(id)}/decision`, {
     decision,
     ...(decision === "REJECTED" ? { rejectionReason } : {}),
   });
@@ -191,4 +201,10 @@ export async function createAssociateRegistration(
   input: CreateAssociateRegistrationInput,
 ): Promise<CreateAssociateRegistrationResult> {
   return postJson<CreateAssociateRegistrationResult>("/api/v1/associate-registrations", input);
+}
+
+export async function createInOfficeAssociateRegistration(
+  input: CreateInOfficeAssociateRegistrationInput,
+): Promise<CreateAssociateRegistrationResult> {
+  return postJson<CreateAssociateRegistrationResult>("/api/v1/accounts/in-office-associate", input);
 }
