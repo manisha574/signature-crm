@@ -28,23 +28,6 @@ const brandValues: { icon: LoginIconName; label: string }[] = [
   { icon: "people", label: "People-First\nApproach" },
 ];
 
-function BrandMark() {
-  return (
-    <div aria-label="Signature Group" className="flex items-center justify-center gap-3 text-[#332a22]">
-      <svg aria-hidden="true" viewBox="0 0 34 58" className="h-12 w-7 shrink-0 text-[#92703a]">
-        <path d="M25 5c-13 0-18 8-18 17 0 8 5 12 12 15 7 3 10 6 10 11 0 6-5 9-13 9-5 0-9-1-13-4" fill="none" stroke="currentColor" strokeWidth="2" />
-        <path d="M17 2c-7 7-9 12-9 20 0 10 5 15 12 19 5 3 8 6 8 11" fill="none" stroke="currentColor" strokeWidth="1" opacity=".6" />
-      </svg>
-      <div className="text-center">
-        <div className="font-serif text-[29px] leading-none tracking-[.06em] sm:text-[33px]">SIGNATURE</div>
-        <div className="mt-1 flex items-center justify-center gap-2 text-[11px] font-medium tracking-[.48em] sm:text-[12px]">
-          <span className="h-px w-8 bg-[#ad843c]" />GROUP<span className="h-px w-8 bg-[#ad843c]" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function ArchitectureLineArt() {
   return (
     <svg aria-hidden="true" viewBox="0 0 430 150" fill="none" className="pointer-events-none absolute bottom-0 right-0 block h-[88px] w-full max-w-[360px] text-[#ad956c]/20 sm:h-36 sm:w-[min(55%,430px)] md:h-36 md:max-w-none md:text-[#ad956c]/25">
@@ -212,10 +195,12 @@ function SignInForm() {
 
   return (
     <div className="relative flex min-h-svh items-start justify-center overflow-hidden bg-[#f8f3ea] px-5 pb-28 pt-6 sm:px-8 sm:pt-8 md:min-h-svh md:items-center md:bg-[#f8f4ee] md:px-8 md:py-10 md:pb-10 lg:px-12 xl:px-16">
-      <div className="relative z-10 w-full max-w-[360px] md:max-w-[438px]">
+      <ArchitectureLineArt />
+      <div className="relative w-full max-w-[360px] md:max-w-[438px]">
         <div className="mb-6 flex justify-center md:mb-8 lg:mb-10">
-          <div className="w-[140px] rounded-[2px] bg-white md:hidden"><Logo priority /></div>
-          <div className="hidden md:block"><BrandMark /></div>
+          <div className="w-[220px] bg-[#f8f3ea] md:w-[380px] md:bg-[#f8f4ee]">
+            <Logo priority className="object-contain mix-blend-multiply" />
+          </div>
         </div>
 
         <header className="mb-6 md:mb-7">
@@ -283,7 +268,7 @@ function SignInForm() {
               <label htmlFor="associate-id" className="mb-2 block text-sm font-semibold text-[#282522]">
                 Associate ID / Email / Mobile Number
               </label>
-              <div className={`flex h-[50px] items-center rounded-md border bg-white/65 px-2.5 transition-colors focus-within:border-[#a58249] focus-within:ring-2 focus-within:ring-[#a58249]/15 md:h-[52px] md:px-3.5 ${errors.identity ? "border-red-400" : "border-[#ded8d0]"}`}>
+              <div className={`flex h-[50px] items-center rounded-md border bg-white/65 px-2.5 transition-colors focus-within:border-[#a58249] focus-within:shadow-[inset_0_0_0_1px_#a58249] md:h-[52px] md:px-3.5 ${errors.identity ? "border-red-400" : "border-[#ded8d0]"}`}>
                 <LoginIcon name="user" className="h-5 w-5 shrink-0 text-[#625e59]" />
                 <input
                   id="associate-id"
@@ -298,7 +283,8 @@ function SignInForm() {
                   placeholder="Associate ID / Email / Mobile Number"
                   aria-invalid={Boolean(errors.identity)}
                   aria-describedby={errors.identity ? "identity-error" : undefined}
-                  className="h-full min-w-0 flex-1 bg-transparent px-2 text-[12px] text-[#2d2a27] outline-none placeholder:text-[#96918b] sm:px-3 sm:text-sm md:text-[15px]"
+                  style={{ outline: "none" }}
+                  className="h-full min-w-0 flex-1 bg-transparent px-2 text-[12px] text-[#2d2a27] outline-none placeholder:text-[#96918b] focus-visible:outline-none focus-visible:ring-0 sm:px-3 sm:text-sm md:text-[15px]"
                 />
               </div>
               {errors.identity && <p id="identity-error" className="mt-1.5 text-xs font-medium text-red-700">{errors.identity}</p>}
@@ -308,7 +294,7 @@ function SignInForm() {
               <label htmlFor="password" className="mb-2 block text-sm font-semibold text-[#282522]">
                 Password
               </label>
-              <div className={`flex h-[50px] items-center rounded-md border bg-white/65 px-2.5 transition-colors focus-within:border-[#a58249] focus-within:ring-2 focus-within:ring-[#a58249]/15 md:h-[52px] md:px-3.5 ${errors.password ? "border-red-400" : "border-[#ded8d0]"}`}>
+              <div className={`flex h-[50px] items-center rounded-md border bg-white/65 px-2.5 transition-colors focus-within:border-[#a58249] focus-within:shadow-[inset_0_0_0_1px_#a58249] md:h-[52px] md:px-3.5 ${errors.password ? "border-red-400" : "border-[#ded8d0]"}`}>
                 <LoginIcon name="lock" className="h-5 w-5 shrink-0 text-[#625e59]" />
                 <input
                   id="password"
@@ -324,7 +310,8 @@ function SignInForm() {
                   placeholder="Password"
                   aria-invalid={Boolean(errors.password)}
                   aria-describedby={errors.password ? "password-error" : undefined}
-                  className="h-full min-w-0 flex-1 bg-transparent px-2 text-sm text-[#2d2a27] outline-none placeholder:text-[#96918b] sm:px-3 sm:text-[15px]"
+                  style={{ outline: "none" }}
+                  className="h-full min-w-0 flex-1 bg-transparent px-2 text-sm text-[#2d2a27] outline-none placeholder:text-[#96918b] focus-visible:outline-none focus-visible:ring-0 sm:px-3 sm:text-[15px]"
                 />
                 <button
                   type="button"
@@ -367,7 +354,6 @@ function SignInForm() {
           Secure access to Signature Developers CRM
         </p>
       </div>
-      <ArchitectureLineArt />
     </div>
   );
 }

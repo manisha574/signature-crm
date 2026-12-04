@@ -29,8 +29,8 @@ export default function Sidebar({ onNavigate, config, permissions, submenuPrefix
         <p className="text-sm leading-4 text-slate-300">Real Estate CRM</p>
       </div>
 
-      <nav aria-label={config.navigationLabel} className="flex-1 overflow-y-auto px-3 py-4">
-        <ul className="space-y-1">
+      <nav aria-label={config.navigationLabel} style={{ scrollbarWidth: "thin", scrollbarColor: "rgba(148,163,184,.55) transparent" }} className={`min-h-0 flex-1 overflow-y-auto px-3 ${config.showChildBullets ? "py-2" : "py-4"}`}>
+        <ul className={config.showChildBullets ? "space-y-0.5" : "space-y-1"}>
           {visibleItems.map((item) => {
             const children = visibleChildren(item);
             const hasChildren = children.length > 0;
@@ -44,6 +44,8 @@ export default function Sidebar({ onNavigate, config, permissions, submenuPrefix
                   items={children}
                   expanded={expanded}
                   submenuId={`${submenuPrefix}-${item.id}`}
+                  showChildBullets={config.showChildBullets ?? false}
+                  compact={config.showChildBullets ?? false}
                   onToggle={() => setExpansionOverride((previous) => ({ ...previous, [item.id]: !expanded }))}
                   onNavigate={onNavigate}
                 />
@@ -56,9 +58,9 @@ export default function Sidebar({ onNavigate, config, permissions, submenuPrefix
                   href={item.href ?? "#"}
                   onClick={onNavigate}
                   aria-current={item.href === pathname ? "page" : undefined}
-                  className={`flex min-h-12 items-center gap-4 rounded-control px-3 text-[15px] transition-colors focus-visible:outline-offset-2 ${item.href === pathname ? "bg-primary font-semibold text-white shadow-sm" : "text-slate-100 hover:bg-white/10"}`}
+                  className={`flex ${config.showChildBullets ? "min-h-10 gap-3 px-3 text-sm" : "min-h-12 gap-4 px-3 text-[15px]"} items-center rounded-control transition-colors focus-visible:outline-offset-2 ${item.href === pathname ? "bg-primary font-semibold text-white shadow-sm" : "text-slate-100 hover:bg-white/10"}`}
                 >
-                  <Icon name={item.icon} className="h-6 w-6 shrink-0" />
+                  <Icon name={item.icon} className={config.showChildBullets ? "h-5 w-5 shrink-0" : "h-6 w-6 shrink-0"} />
                   <span>{item.label}</span>
                 </a>
               </li>
@@ -74,7 +76,7 @@ export default function Sidebar({ onNavigate, config, permissions, submenuPrefix
   </a>
 </div> */}
 <div className="shrink-0 border-t border-white/10 p-3">
-  <SignOutButton />
+  <SignOutButton compact={config.showChildBullets ?? false} />
 </div>
     </aside>
   );

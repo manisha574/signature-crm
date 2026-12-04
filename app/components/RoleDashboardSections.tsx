@@ -5,10 +5,15 @@ import DonutProgress from "./DonutProgress";
 import LineChart from "./LineChart";
 import QuickActions from "./QuickActions";
 import SectionCard from "./SectionCard";
-import StatusPill from "./StatusPill";
 import { Icon } from "./icons";
+import StatusPill from "./StatusPill";
 
 const inlineLinkClass = "shrink-0 text-sm font-semibold text-primary hover:text-blue-700 focus-visible:outline-offset-2";
+
+export function calculatePercentChange(current: number, previous: number) {
+  if (previous <= 0) return 0;
+  return Math.round(((current / previous - 1) * 100) * 10) / 10;
+}
 
 function ViewAllLink({ href }: { href?: string }) {
   return href ? <a href={href} className={`inline-flex items-center gap-1 ${inlineLinkClass}`}>View All <Icon name="arrowRight" className="h-4 w-4" /></a> : null;
@@ -16,7 +21,7 @@ function ViewAllLink({ href }: { href?: string }) {
 
 export function ApprovalsSection({ section }: { section: Extract<DashboardSection, { type: "approvals" }> }) {
   const tiles = [
-    { label: "Pending", value: section.counts.pending, className: "bg-[#fff6df] text-amber-700", icon: "clock" as const },
+    { label: "Pending", value: section.counts.pending, className: "bg-[#fff6df] text-amber-700", icon: "hourglass" as const },
     { label: "Approved", value: section.counts.approved, className: "bg-[#e7f8ee] text-green-700", icon: "check" as const },
     { label: "Rejected", value: section.counts.rejected, className: "bg-rose-50 text-rose-600", icon: "close" as const },
   ];
@@ -32,14 +37,14 @@ export function QuickActionPanel({ section, user }: { section: Extract<Dashboard
 }
 
 export function SalesChartSection({ section }: { section: Extract<DashboardSection, { type: "salesChart" }> }) {
-  const change = section.lastMonth > 0 ? Math.floor(((section.thisMonth - section.lastMonth) / section.lastMonth) * 100) : 0;
+  const change = calculatePercentChange(section.thisMonth, section.lastMonth);
   return <SectionCard title={section.title} icon={section.icon}>
     <div className="mb-2 flex justify-end"><label className="sr-only" htmlFor="sales-period">Sales period</label><select id="sales-period" defaultValue={section.periodLabel} className="rounded-control border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-primary focus-visible:outline-offset-2"><option>{section.periodLabel}</option></select></div>
     <div className="grid min-w-0 grid-cols-1 items-center gap-3 xl:grid-cols-[minmax(0,1fr)_190px]">
       <LineChart points={section.points} ariaLabel={section.summary} />
       <div className="space-y-2">
         <div className="rounded-control bg-booking-tint px-4 py-3"><p className="text-sm text-slate-800">This Month Sales</p><p className="text-xl font-extrabold text-slate-950">{formatCurrency(section.thisMonth)}</p></div>
-        <div className="rounded-control bg-slate-100 px-4 py-3"><p className="text-sm text-slate-800">Last Month Sales</p><p className="text-lg font-bold text-slate-950">{formatCurrency(section.lastMonth)}</p><p className="text-sm font-bold text-green-700">↑ +{change}%</p></div>
+        <div className="rounded-control bg-slate-100 px-4 py-3"><p className="text-sm text-slate-800">Last Month Sales</p><p className="text-lg font-bold text-slate-950">{formatCurrency(section.lastMonth)}</p><p className={`text-sm font-bold ${change < 0 ? "text-rose-700" : "text-green-700"}`}>↑ {change >= 0 ? "+" : ""}{change.toFixed(1)}%</p></div>
       </div>
     </div>
   </SectionCard>;
@@ -58,7 +63,7 @@ export function ProjectOverviewSection({ section }: { section: Extract<Dashboard
 export function ActivitiesSection({ section }: { section: Extract<DashboardSection, { type: "activities" }> }) {
   return <SectionCard title={section.title} icon={section.icon} action={<ViewAllLink href={section.href} />}>
     <ul className="divide-y divide-slate-100">
-      {section.items.map((item: ActivityItem) => <li key={`${item.text}-${item.timestamp}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0"><Icon name={item.icon} className="h-5 w-5 shrink-0 text-primary" /><span className="min-w-0 flex-1 text-sm font-medium text-slate-900">{item.text}{item.amount !== undefined && ` ${formatCurrency(item.amount)}`}{item.suffix}</span><StatusPill status={item.status} /><time className="w-full text-right text-xs text-slate-600 sm:w-auto">{item.timestamp}</time></li>)}
+      {section.items.map((item: ActivityItem) => <li key={`${item.text}-${item.timestamp}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0"><Icon name={item.icon} className={`h-5 w-5 shrink-0 ${item.icon === "checkCircle" ? "text-green-600" : "text-primary"}`} /><span className="min-w-0 flex-1 text-sm font-medium text-slate-900">{item.text}{item.amount !== undefined && ` ${formatCurrency(item.amount)}`}{item.suffix}</span>{section.showStatusPills !== false && <StatusPill status={item.status} />}<time className="ml-auto w-full text-right text-xs text-slate-600 sm:w-auto">{item.timestamp}</time></li>)}
     </ul>
   </SectionCard>;
 }

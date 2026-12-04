@@ -76,8 +76,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "./icons";
+import { clearInvitationMemory } from "../lib/invitation-memory";
 
-export default function SignOutButton() {
+export default function SignOutButton({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -96,6 +97,7 @@ export default function SignOutButton() {
         throw new Error("Logout failed");
       }
 
+      clearInvitationMemory();
       router.replace("/login");
       router.refresh();
     } catch (error) {
@@ -109,9 +111,9 @@ export default function SignOutButton() {
       type="button"
       onClick={signOut}
       disabled={loading}
-      className="flex min-h-12 w-full items-center gap-4 rounded-control px-3 text-left text-[15px] text-slate-100 transition-colors hover:bg-white/10 disabled:opacity-60 focus-visible:outline-offset-2"
+      className={`flex ${compact ? "min-h-10 gap-3 px-3 text-sm" : "min-h-12 gap-4 px-3 text-[15px]"} w-full items-center rounded-control text-left text-slate-100 transition-colors hover:bg-white/10 disabled:opacity-60 focus-visible:outline-offset-2`}
     >
-      <Icon name="logout" className="h-6 w-6 shrink-0" />
+      <Icon name="logout" className={compact ? "h-5 w-5 shrink-0" : "h-6 w-6 shrink-0"} />
       <span>{loading ? "Logging out..." : "Log out"}</span>
     </button>
   );

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { formatAccountType, type UserProfile } from "../lib/mock-data";
 import type { TopbarAction } from "../lib/dashboards/types";
 import { Icon } from "./icons";
+import RegistrationNotifications from "./RegistrationNotifications";
 
 type TopbarProps = {
   user: UserProfile;
@@ -12,9 +13,10 @@ type TopbarProps = {
   toggleRef: RefObject<HTMLButtonElement | null>;
   actions: TopbarAction[];
   badge?: string;
+  notificationsEnabled: boolean;
 };
 
-export default function Topbar({ user, sidebarOpen, onToggleSidebar, copy, toggleRef, actions, badge }: TopbarProps) {
+export default function Topbar({ user, sidebarOpen, onToggleSidebar, copy, toggleRef, actions, badge, notificationsEnabled }: TopbarProps) {
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 shadow-[0_1px_4px_rgba(15,23,42,0.06)] sm:px-6">
       <div className="flex min-w-0 items-center gap-2 sm:gap-4">
@@ -39,10 +41,7 @@ export default function Topbar({ user, sidebarOpen, onToggleSidebar, copy, toggl
             </button>
           )
         ))}
-        <button type="button" aria-label={copy.notifications} className="relative inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-800 transition-colors hover:bg-slate-100 focus-visible:outline-offset-2">
-          <Icon name="bell" className="h-6 w-6" />
-          <span className="absolute right-2 top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />
-        </button>
+        <RegistrationNotifications enabled={notificationsEnabled} label={copy.notifications} />
         <button type="button" aria-label={copy.userMenu} className="flex items-center gap-3 rounded-lg py-1 pl-1 pr-0.5 text-left transition-colors hover:bg-slate-50 focus-visible:outline-offset-2">
           <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full border border-amber-300 bg-sidebar text-base font-semibold text-white shadow-sm">{user.initials}</span>
           <span className="hidden min-w-0 sm:block">

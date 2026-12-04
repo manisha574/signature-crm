@@ -15,7 +15,7 @@ const actions: QuickAction[] = [
   { label: "Add Associate", icon: "userPlus", href: "/associates/new", tone: "blue", visibleWhen: allRolesVisible },
   { label: "Add Customer", icon: "customers", href: "#add-customer", tone: "green", visibleWhen: allRolesVisible },
   { label: "Add Project", icon: "project", href: "#add-project", tone: "purple", visibleWhen: allRolesVisible },
-  { label: "Manage Projects", icon: "list", href: "#manage-projects", tone: "amber", visibleWhen: allRolesVisible },
+  { label: "Manage Projects", icon: "list", href: "#manage-projects", tone: "neutral", visibleWhen: allRolesVisible },
   { label: "System Settings", icon: "settings", href: "#settings", tone: "blue", visibleWhen: allRolesVisible },
 ];
 const projects: ProjectTile[] = [
@@ -41,7 +41,7 @@ export const superAdminDashboard = createRoleScaffold({
   associateId: null, welcomeSubtitle: "", welcomeDetails: [{ label: "", value: "Full System Access" }, { label: "", value: "Manage Users, Projects, Plots, Approvals, Payments, Reports" }],
   sidebarItems: [
     { id: "dashboard", label: "Dashboard", href: "/", icon: "home" },
-    { id: "users", label: "User Management", icon: "team", defaultExpanded: true, children: [{ id: "associate-users", label: "Associates", href: "#associates" }, { id: "customer-users", label: "Customers", href: "#customers" }, { id: "admin-users", label: "Admins", href: "/admins" }, { id: "add-admin", label: "Add Admin", href: "/admins/new" }, { id: "add-associate", label: "Add Associate", href: "/associates/new" }] },
+    { id: "users", label: "User Management", icon: "team", defaultExpanded: true, children: [{ id: "associate-users", label: "Associates", href: "#associates" }, { id: "approval-requests", label: "Approval Requests", href: "/associates/approvals" }, { id: "customer-users", label: "Customers", href: "#customers" }, { id: "admin-users", label: "Admins", href: "/admins" }, { id: "add-admin", label: "Add Admin", href: "/admins/new" }, { id: "add-associate", label: "Add Associate", href: "/associates/new" }] },
     { id: "projects", label: "Projects & Plots", icon: "project", defaultExpanded: true, children: [{ id: "add-project", label: "Add Project", href: "#add-project" }, { id: "manage-projects", label: "Manage Projects", href: "#manage-projects" }, { id: "plot-inventory", label: "Plot Inventory", href: "#plot-inventory" }] },
     { id: "customers", label: "Customers", href: "#customers", icon: "customers" },
     { id: "investors", label: "Investors", href: "#investors", icon: "investors" },
@@ -54,11 +54,14 @@ export const superAdminDashboard = createRoleScaffold({
   ],
   topbarActions: [{ label: "Add Associate", icon: "userPlus", href: "/associates/new" }, { label: "Add Customer", icon: "customers" }],
   financial: true,
+  showChildBullets: true,
+  rowOrder: { salesProjects: ["salesChart", "projectOverview"] },
+  rowColumns: { approvals: "lg:grid-cols-[1.1fr_0.9fr]" },
 });
 
 superAdminDashboard.stats = stats;
 superAdminDashboard.sections = [
-  { type: "approvals", title: "Registration Approvals", icon: "approval", row: "approvals", href: "#approvals", counts: { pending: 24, approved: 6482, rejected: 138 } },
+  { type: "approvals", title: "Registration Approvals", icon: "approval", row: "approvals", href: "/associates/approvals", counts: { pending: 24, approved: 6482, rejected: 138 } },
   { type: "quickActionPanel", title: "Quick Actions", icon: "lightning", row: "approvals", columns: 5, actions },
   { type: "salesChart", title: "Sales Overview", icon: "reports", row: "salesProjects", points: [{ label: "Week 1", value: 24_000_000 }, { label: "Week 2", value: 57_000_000 }, { label: "Week 3", value: 64_000_000 }, { label: "Week 4", value: 86_000_000 }], thisMonth: 86_000_000, lastMonth: 62_000_000, periodLabel: "This Month", summary: "Weekly sales rise from ₹ 2,40,00,000 in week one to ₹ 8,60,00,000 in week four. This month is compared with last month." },
   { type: "projectOverview", title: "Project Overview", icon: "project", row: "salesProjects", href: "#projects", tiles: projects },

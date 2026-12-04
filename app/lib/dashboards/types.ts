@@ -79,7 +79,7 @@ export type DashboardSection =
   | { type: "quickActionPanel"; title: string; icon: IconName; row: string; actions: QuickAction[]; columns?: 2 | 4 | 5; requires?: keyof DashboardPermissions }
   | { type: "salesChart"; title: string; icon: IconName; row: string; points: SalesPoint[]; thisMonth: number; lastMonth: number; periodLabel: string; summary: string; requires?: keyof DashboardPermissions }
   | { type: "projectOverview"; title: string; icon: IconName; row: string; tiles: ProjectTile[]; href?: string; requires?: keyof DashboardPermissions }
-  | { type: "activities"; title: string; icon: IconName; row: string; items: ActivityItem[]; href?: string; requires?: keyof DashboardPermissions }
+  | { type: "activities"; title: string; icon: IconName; row: string; items: ActivityItem[]; href?: string; showStatusPills?: boolean; requires?: keyof DashboardPermissions }
   | { type: "hierarchyCounts"; title: string; icon: IconName; row: string; left: TableEntry[]; right: TableEntry[]; href?: string; requires?: keyof DashboardPermissions }
   | { type: "officeOverview"; title: string; icon: IconName; row: string; tiles: StatTile[]; requires?: keyof DashboardPermissions }
   | { type: "associateCreation"; title: string; icon: IconName; row: string; description: string; ranks: readonly string[]; requires?: keyof DashboardPermissions }
@@ -91,9 +91,11 @@ export type DashboardConfig = {
   role: DashboardRole;
   user: UserProfile;
   welcome: { subtitle: string; details: { label: string; value: string }[] };
-  sidebar: { navigationLabel: string; logoutLabel: string; items: SidebarItem[] };
+  sidebar: { navigationLabel: string; logoutLabel: string; items: SidebarItem[]; showChildBullets?: boolean };
   topbar: { title: string; badge?: string; actions: TopbarAction[]; notificationsLabel: string; userMenuLabel: string };
   stats: DashboardStat[];
   sections: DashboardSection[];
+  rowOrder?: Record<string, DashboardSection["type"][]>;
+  rowColumns?: Record<string, string>;
   permissions: DashboardPermissions;
 };

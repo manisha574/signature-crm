@@ -19,6 +19,9 @@ export function createRoleScaffold(options: {
   inOfficeCommission?: boolean;
   inOfficeAssociateCreation?: boolean;
   badge?: string;
+  showChildBullets?: boolean;
+  rowOrder?: DashboardConfig["rowOrder"];
+  rowColumns?: DashboardConfig["rowColumns"];
 }): DashboardConfig {
   const user: UserProfile = {
     name: options.name,
@@ -35,10 +38,12 @@ export function createRoleScaffold(options: {
     role: options.role,
     user,
     welcome: { subtitle: options.welcomeSubtitle, details: options.welcomeDetails },
-    sidebar: { navigationLabel: "Primary navigation", logoutLabel: "Logout", items: options.sidebarItems },
+    sidebar: { navigationLabel: "Primary navigation", logoutLabel: "Logout", items: options.sidebarItems, showChildBullets: options.showChildBullets ?? false },
     topbar: { title: options.role === "in-office" ? "In-Office Associate Dashboard" : options.role === "customer" ? "Customer Dashboard" : "Dashboard", badge: options.badge, actions: options.topbarActions ?? [], notificationsLabel: "Notifications", userMenuLabel: "Open user menu" },
     stats: [],
     sections: [],
+    rowOrder: options.rowOrder,
+    rowColumns: options.rowColumns,
     permissions: {
       financial: options.financial ?? false,
       restrictedAdminFinancials: options.restrictedAdminFinancials ?? false,

@@ -13,10 +13,10 @@ export default function RecentBookings({ bookings, copy, showRowNumber = false }
     <section aria-labelledby="recent-bookings-title" className="min-w-0 rounded-card border border-card-border bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.09)] sm:p-6">
       <div className="flex items-center justify-between gap-4">
         <h2 id="recent-bookings-title" className="flex items-center gap-3 text-xl font-bold tracking-tight text-slate-950">
-          <Icon name="list" className="h-6 w-6 shrink-0 text-slate-800" />
+          <Icon name="bookings" className="h-6 w-6 shrink-0 text-slate-800" />
           {copy.title}
         </h2>
-        <a href={copy.viewAllHref} className="shrink-0 text-sm font-semibold text-primary hover:text-blue-700 focus-visible:outline-offset-2">{copy.viewAll}</a>
+        <a href={copy.viewAllHref} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:text-blue-700 focus-visible:outline-offset-2">{copy.viewAll}<Icon name="arrowRight" className="h-4 w-4" /></a>
       </div>
 
       <div className="mt-4 w-full min-w-0 overflow-x-auto min-[1280px]:overflow-x-hidden">

@@ -1,10 +1,12 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AssociateRankOption, AssociateSponsor } from "../../lib/associate-form-data";
 import { ApiError, createAssociateRegistration, type AssociateJoiningMethod } from "../../lib/api";
 import { Icon } from "../icons";
+import { clearInvitationMemory, retainInvitationToken } from "../../lib/invitation-memory";
 import FormField from "./FormField";
 import FormSection from "./FormSection";
 
@@ -14,20 +16,21 @@ type FormValues = {
   address: string; city: string; district: string; state: string; pinCode: string;
   pan: string; aadhaar: string;
   project: string; plotNumber: string; edc: string; plc: string; plotValue: string; bookingAmount: string; paymentMode: string; transactionId: string;
-  customerName: string; customerMobile: string; bookingId: string;
 };
 type FormKey = keyof FormValues;
 type FieldErrors = Partial<Record<FormKey | "declaration", string>>;
-type RegistrationSuccess = { registrationId: string; sgId: string; username: string | null; invitationToken?: string };
+type RegistrationSuccess = { registrationId: string; sgId: string; username: string | null; invitationTokenRetained: boolean };
 
 const emptyValues: FormValues = {
   fullName: "", mobile: "", email: "", rank: "", dateOfBirth: "", gender: "", maritalStatus: "", profession: "", parentName: "",
   address: "", city: "", district: "", state: "", pinCode: "", pan: "", aadhaar: "", project: "", plotNumber: "", edc: "", plc: "",
-  plotValue: "", bookingAmount: "", paymentMode: "", transactionId: "", customerName: "", customerMobile: "", bookingId: "",
+  plotValue: "", bookingAmount: "", paymentMode: "", transactionId: "",
 };
 const states = ["Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"];
 const professions = ["Business", "Salaried", "Self-employed", "Professional", "Homemaker", "Retired", "Other"];
 const controlClass = "min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 aria-[invalid=true]:border-red-500";
+// Keep the form's existing default while satisfying the API's required joiningMethod field.
+const joiningMethod: AssociateJoiningMethod = "IN_PERSON";
 
 export default function AddAssociateForm({
   sponsor,
@@ -42,7 +45,6 @@ export default function AddAssociateForm({
 }) {
   const router = useRouter();
   const [values, setValues] = useState<FormValues>(emptyValues);
-  const [joiningMethod, setJoiningMethod] = useState<AssociateJoiningMethod>("IN_PERSON");
   const [declaration, setDeclaration] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [processing, setProcessing] = useState(false);
@@ -98,11 +100,6 @@ export default function AddAssociateForm({
       const amount = values[key].trim();
       if (amount && (!Number.isFinite(Number(amount)) || Number(amount) <= 0)) next[key] = "Enter a positive amount.";
     }
-    if (joiningMethod === "CUSTOMER_REFERENCE") {
-      if (!values.customerName.trim()) next.customerName = "Customer Name is required for a customer booking.";
-      if (!values.customerMobile.trim()) next.customerMobile = "Customer Mobile is required for a customer booking.";
-      else if (!/^\d{10}$/.test(values.customerMobile.replace(/\D/g, ""))) next.customerMobile = "Enter a valid 10-digit Indian mobile number.";
-    }
     if (!declaration) next.declaration = "Please accept the declaration before continuing.";
     return next;
   }
@@ -144,10 +141,6 @@ export default function AddAssociateForm({
         transactionId: values.transactionId.trim(),
       };
       const hasPlotDetails = Object.values(bookingFields).some((value) => value.trim().length > 0);
-      const customerReferenceDetails = joiningMethod === "CUSTOMER_REFERENCE"
-        ? { customerName: values.customerName.trim(), customerMobile: `+91${values.customerMobile.replace(/\D/g, "")}`, bookingId: values.bookingId.trim() || undefined }
-        : undefined;
-
       const result = await createAssociateRegistration({
         email: values.email.trim(),
         displayName: values.fullName.trim(),
@@ -156,14 +149,14 @@ export default function AddAssociateForm({
         joiningMethod,
         applicantDetails,
         declarationAccepted: true,
-        ...(joiningMethod === "IN_PERSON" && hasPlotDetails ? { plotBookingDetails: bookingFields } : {}),
-        ...(customerReferenceDetails ? { customerReferenceDetails } : {}),
+        ...(hasPlotDetails ? { plotBookingDetails: bookingFields } : {}),
       });
+      retainInvitationToken(result.registration.id, result.invitationToken);
       setSuccess({
         registrationId: result.registration.id,
         sgId: result.sgId,
         username: result.username,
-        invitationToken: result.invitationToken,
+        invitationTokenRetained: Boolean(result.invitationToken),
       });
       setValues(emptyValues);
       setDeclaration(false);
@@ -171,6 +164,7 @@ export default function AddAssociateForm({
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.status === 401) {
+          clearInvitationMemory();
           router.replace("/login");
           return;
         }
@@ -201,14 +195,11 @@ export default function AddAssociateForm({
           <div><dt className="font-semibold text-slate-700">Legacy SG ID (current API)</dt><dd className="mt-1 text-slate-950">{success.sgId}</dd></div>
           {success.username && <div><dt className="font-semibold text-slate-700">Username</dt><dd className="mt-1 text-slate-950">{success.username}</dd></div>}
         </dl>
-        {success.invitationToken && (
-          <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4">
-            <p className="text-sm font-semibold text-slate-900">One-time invitation token</p>
-            <p className="mt-1 text-xs text-slate-600">Share securely with the applicant after approval. This token is only shown in this response.</p>
-            <code className="mt-3 block break-all rounded-md border border-amber-200 bg-white p-3 text-xs text-slate-900">{success.invitationToken}</code>
-          </div>
-        )}
-        <button type="button" onClick={() => setSuccess(null)} className="mt-5 min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-offset-2">Add Another Associate</button>
+        <p className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-950">{success.invitationTokenRetained ? "This registration is awaiting approval. Its invitation token is kept in browser memory and checked after approval. Reloading or opening Approval Requests in a new tab clears it." : "This registration is awaiting approval, but the API did not return an invitation token. A shareable link cannot be created from this response."}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <Link href="/associates/approvals" className="inline-flex min-h-11 items-center rounded-lg border border-primary px-5 text-sm font-semibold text-primary hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Go to Approval Requests</Link>
+          <button type="button" onClick={() => setSuccess(null)} className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-offset-2">Add Another Associate</button>
+        </div>
       </section>
     );
   }
@@ -243,13 +234,6 @@ export default function AddAssociateForm({
         {renderField("rank", "Proposed Rank", <select {...fieldProps("rank")}><option value="">Select</option>{rankOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>, { required: true, className: "lg:col-span-2" })}
       </FormSection>
 
-      <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-slate-900">
-        <legend className="px-1 text-sm font-bold text-slate-800">Registration Method <span aria-hidden="true" className="text-red-600">*</span></legend>
-        <label className="inline-flex min-h-9 items-center gap-2 font-semibold"><input type="radio" name="joiningMethod" value="IN_PERSON" checked={joiningMethod === "IN_PERSON"} onChange={() => { setJoiningMethod("IN_PERSON"); setErrors((previous) => ({ ...previous, customerName: undefined, customerMobile: undefined })); setFormError(""); }} className="h-4 w-4 accent-primary" />In-Person</label>
-        <label className="inline-flex min-h-9 items-center gap-2 font-semibold"><input type="radio" name="joiningMethod" value="ONLINE" checked={joiningMethod === "ONLINE"} onChange={() => { setJoiningMethod("ONLINE"); setErrors((previous) => ({ ...previous, customerName: undefined, customerMobile: undefined })); setFormError(""); }} className="h-4 w-4 accent-primary" />Online / Link-Based</label>
-        <label className="inline-flex min-h-9 items-center gap-2 font-semibold"><input type="radio" name="joiningMethod" value="CUSTOMER_REFERENCE" checked={joiningMethod === "CUSTOMER_REFERENCE"} onChange={() => { setJoiningMethod("CUSTOMER_REFERENCE"); setFormError(""); }} className="h-4 w-4 accent-primary" />Customer Reference</label>
-      </fieldset>
-
       <FormSection title="2. Personal Details" icon="team">
         {renderField("dateOfBirth", "Date of Birth", <input {...inputProps("dateOfBirth", "date")} />, { required: true })}
         {renderField("gender", "Gender", selectField("gender", ["Female", "Male", "Non-binary", "Prefer not to say"]), { required: true })}
@@ -271,7 +255,7 @@ export default function AddAssociateForm({
         {renderField("aadhaar", "Aadhaar Number", <input {...inputProps("aadhaar")} inputMode="numeric" maxLength={12} />, { required: true, className: "sm:col-span-1 lg:col-span-2" })}
       </FormSection>
 
-      {joiningMethod === "IN_PERSON" && <div className="overflow-hidden rounded-xl border border-sidebar/25 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.07)]">
+      <div className="overflow-hidden rounded-xl border border-sidebar/25 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.07)]">
         <h2 className="flex items-center gap-2 border-b border-slate-200 bg-sidebar px-4 py-3 text-base font-bold text-white sm:text-lg"><Icon name="layers" className="h-5 w-5" />5. Plot Booking Details <span className="text-xs font-medium text-slate-200 sm:text-sm">(Optional)</span></h2>
         <div className="grid grid-cols-1 gap-x-5 gap-y-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
           {renderField("project", "Project Name", selectField("project", projects, "Select Project"))}
@@ -283,15 +267,7 @@ export default function AddAssociateForm({
           {renderField("paymentMode", "Payment Mode", selectField("paymentMode", ["Cash", "UPI", "NEFT", "RTGS", "IMPS", "Cheque", "Other"], "Select Mode"))}
           {renderField("transactionId", "Transaction ID / UTR No.", <input {...inputProps("transactionId")} />)}
         </div>
-      </div>}
-
-      {joiningMethod === "CUSTOMER_REFERENCE" && (
-        <FormSection title="6. Customer Details (If booking for Customer)" icon="customers" accent>
-          {renderField("customerName", "Customer Name", <input {...inputProps("customerName")} />, { required: true, className: "lg:col-span-1" })}
-          {renderField("customerMobile", "Customer Mobile", <div className="flex min-w-0"><span className="inline-flex min-h-11 items-center rounded-l-lg border border-r-0 border-slate-300 bg-slate-100 px-3 text-sm font-semibold text-slate-700">+91</span><input {...inputProps("customerMobile", "tel")} inputMode="numeric" maxLength={10} className={`${controlClass} rounded-l-none`} /></div>, { required: true, className: "lg:col-span-1" })}
-          {renderField("bookingId", "Booking ID (if any)", <input {...inputProps("bookingId")} />, { className: "lg:col-span-2" })}
-        </FormSection>
-      )}
+      </div>
 
       <section className="overflow-hidden rounded-xl border border-sidebar/25 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.07)]">
         <h2 className="flex items-center gap-2 border-l-4 border-amber-400 bg-sidebar px-4 py-2.5 text-base font-bold text-white sm:text-lg"><Icon name="check" className="h-5 w-5" />7. Declaration</h2>

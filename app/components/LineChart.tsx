@@ -10,7 +10,7 @@ export default function LineChart({ points, ariaLabel }: { points: SalesPoint[];
   const area = `${line} L ${coordinates.at(-1)?.x ?? 352} 152 L ${coordinates[0]?.x ?? 24} 152 Z`;
 
   return (
-    <svg viewBox="0 0 380 190" preserveAspectRatio="none" role="img" aria-label={ariaLabel} className="h-44 w-full overflow-visible">
+    <svg viewBox="0 0 380 190" preserveAspectRatio="xMidYMid meet" role="img" aria-label={ariaLabel} className="block h-44 w-full overflow-visible">
       {[24, 48, 72, 96, 120, 144].map((y, index) => <g key={y}><line x1="24" x2="352" y1={y} y2={y} stroke="#e5e7eb" strokeWidth="1" /><text x="18" y={y + 4} textAnchor="end" className="fill-slate-600 text-[10px]">{10 - index * 2} Cr</text></g>)}
       <path d={area} fill="#dbeafe" opacity="0.9" />
       <path d={line} fill="none" stroke="#2563eb" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
