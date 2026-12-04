@@ -31,15 +31,18 @@ const professions = ["Business", "Salaried", "Self-employed", "Professional", "H
 const controlClass = "min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 aria-[invalid=true]:border-red-500";
 // Keep the form's existing default while satisfying the API's required joiningMethod field.
 const joiningMethod: AssociateJoiningMethod = "IN_PERSON";
+const inOfficeRegistrationContractPending = "The complete In-Office Associate registration API contract is still being updated. No account was created; please try again after the backend update is available.";
 
 export default function AddAssociateForm({
   sponsor,
   rankOptions,
+  canCreateInOfficeAssociate,
   projects,
   applicationDate,
 }: {
   sponsor: AssociateSponsor | null;
   rankOptions: AssociateRankOption[];
+  canCreateInOfficeAssociate: boolean;
   projects: string[];
   applicationDate: string;
 }) {
@@ -116,6 +119,16 @@ export default function AddAssociateForm({
       setErrors(nextErrors);
       if (Object.keys(nextErrors).length) return;
 
+      if (values.rank === "IN_OFFICE_ASSOCIATE") {
+        if (!canCreateInOfficeAssociate) {
+          setFormError("Only a Super Admin can create an In-Office Associate.");
+          return;
+        }
+
+        await submitInOfficeAssociateRegistration();
+        return;
+      }
+
       const applicantDetails = {
         dateOfBirth: values.dateOfBirth,
         gender: values.gender,
@@ -163,6 +176,10 @@ export default function AddAssociateForm({
       setErrors({});
     } catch (error) {
       if (error instanceof ApiError) {
+        if (error.code === "IN_OFFICE_REGISTRATION_CONTRACT_PENDING") {
+          setFormError(error.message);
+          return;
+        }
         if (error.status === 401) {
           clearInvitationMemory();
           router.replace("/login");
@@ -179,6 +196,12 @@ export default function AddAssociateForm({
       processingRef.current = false;
       setProcessing(false);
     }
+  }
+
+  async function submitInOfficeAssociateRegistration(): Promise<never> {
+    // The current direct-account endpoint omits the full joining-form details and approval flow.
+    // Keep this branch isolated until the backend registration request contract is finalized.
+    throw new ApiError(501, "IN_OFFICE_REGISTRATION_CONTRACT_PENDING", inOfficeRegistrationContractPending);
   }
 
   function renderField(id: FormKey, label: string, child: ReactNode, options: { required?: boolean; helper?: string; className?: string } = {}) {

@@ -11,5 +11,6 @@ export const mockAssociateRanks: AssociateRankOption[] = [
   { value: "ZBM", label: "ZBM – Zonal Branch Manager" },
   { value: "EBP", label: "EBP – Executive Business Partner" },
   { value: "CBP", label: "CBP – Chief Business Partner" },
+  { value: "IN_OFFICE_ASSOCIATE", label: "In-Office Associate" },
 ];
 export const mockAssociateProjects = ["Eco Vista", "Signature Greens", "Lake View"];
