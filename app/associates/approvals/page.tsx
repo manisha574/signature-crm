@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   description: "Review pending Associate registrations.",
 };
 
+export const instant = false;
+
 export default async function AssociateApprovalsPage() {
   const config = await getAssociateCreationDashboardConfig();
   if (!config) return <NoAccess />;
