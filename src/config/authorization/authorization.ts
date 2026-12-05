@@ -58,6 +58,10 @@ export const PERMISSIONS = {
   REPORTS_VIEW: "reports.view",
   PAYMENTS_VIEW: "payments.view",
   COMMISSIONS_VIEW: "commissions.view",
+  FINANCIAL_CONFIG_VIEW: "financial_config.view",
+  FINANCIAL_CONFIG_MANAGE: "financial_config.manage",
+  FINANCIAL_TRANSACTIONS_VIEW: "financial_transactions.view",
+  FINANCIAL_TRANSACTIONS_CREATE: "financial_transactions.create",
 } as const;
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 const all = Object.values(PERMISSIONS);
@@ -78,6 +82,8 @@ export const ROLE_PERMISSIONS: Record<string, readonly Permission[]> = {
     PERMISSIONS.INVESTORS_CREATE,
     PERMISSIONS.REPORTS_VIEW,
     PERMISSIONS.PAYMENTS_VIEW,
+    PERMISSIONS.FINANCIAL_CONFIG_VIEW,
+    PERMISSIONS.FINANCIAL_TRANSACTIONS_VIEW,
   ],
   IN_OFFICE_ASSOCIATE: [
     PERMISSIONS.DASHBOARD_VIEW,

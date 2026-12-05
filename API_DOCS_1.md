@@ -493,3 +493,20 @@ RLS is enabled in migrations for accounts, audit logs, registrations, invitation
 - Dedicated Customer/Investor routes, server attribution, basic duplicate checks, and Associate-scoped reads are now implemented. The generic `/accounts` route remains a legacy path without the same attribution behavior.
 - Booking/contribution audit events, invitation resend/revoke, configurable invitation expiry, configurable minimum booking amount, recursive downline reads, and relationship cycle protection are implemented. Supabase integration/RLS tests, Playwright tests, CI, and explicit database append-only triggers remain absent.
 - No separate `referral_id` column exists; sponsor data uses account UUIDs.
+## Phase 2A financial foundation endpoints
+
+### `GET /api/v1/financial/configurations`
+
+Requires `financial_config.view`. Returns versioned financial configurations. Admin visibility is read-only; database writes remain restricted to trusted server operations.
+
+### `POST /api/v1/financial/configurations`
+
+Requires `financial_config.manage` and a Super Admin account. Body: `{ "version": "v1", "effectiveFrom": "2026-12-05T00:00:00.000Z", "effectiveTo": "2027-01-01T00:00:00.000Z", "configuration": {} }`. Configuration is stored as a draft and never overwrites an existing version. Duplicate versions return `409 FINANCIAL_CONFIG_VERSION_EXISTS`.
+
+### `GET /api/v1/financial/transactions`
+
+Requires `financial_transactions.view`. Returns up to 100 newest foundation transaction references. This endpoint does not calculate commissions, verify payments, approve payouts, or process refunds.
+
+### `POST /api/v1/financial/transactions`
+
+Requires `financial_transactions.create` and a Super Admin account. Requires an `Idempotency-Key` header of 16–128 safe characters. Body uses `transactionType`, integer-string `amountPaise`, `sourceReference`, and optional related UUID fields. Duplicate source references return `409 FINANCIAL_TRANSACTION_EXISTS`; reuse of a key with different data returns `409 IDEMPOTENCY_KEY_REUSED`.
