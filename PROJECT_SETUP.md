@@ -67,6 +67,7 @@ Apply the files in [supabase/migrations](./supabase/migrations) in filename orde
 202611300008_associate_joining_workflows.sql
 202611300009_attribution_and_invitation_controls.sql
 202612040010_phase1_security_hardening.sql
+202612040011_in_office_associate_registrations.sql
 ```
 
 The repository has no Supabase CLI dependency, `config.toml`, migration npm script, seed file, or verified local/remote migration command. Therefore commands such as `supabase start`, `supabase db reset`, `supabase migration list`, `supabase link`, and `supabase db push` are not documented as repository-supported commands. Use the team's approved Supabase migration process and review the committed SQL before applying it. Do not replace committed migrations with undocumented production dashboard edits.
