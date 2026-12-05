@@ -10,10 +10,12 @@ import {
   markRegistrationNotificationRead,
   subscribeToRegistrationNotifications,
   updateRegistrationNotifications,
+  type RegistrationNotification,
 } from "../lib/registration-notification-memory";
 import { Icon } from "./icons";
 
 const dateTime = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" });
+const emptyNotifications: RegistrationNotification[] = [];
 
 export default function RegistrationNotifications({ enabled, label }: { enabled: boolean; label: string }) {
   const router = useRouter();
@@ -26,7 +28,7 @@ export default function RegistrationNotifications({ enabled, label }: { enabled:
   const notifications = useSyncExternalStore(
     subscribeToRegistrationNotifications,
     getRegistrationNotifications,
-    () => [],
+    () => emptyNotifications,
   );
   const unreadCount = notifications.filter((item) => !item.read).length;
 
