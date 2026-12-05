@@ -1,266 +1,1101 @@
-# Signature Developers CRM --- Phase 2
+# Signature Developers CRM --- Phase 2 Plan
 
-## Commission, Accounts, Payouts & Financial Management
+## Commission, Accounts, Payouts and Financial Management
 
-**Document type:** Developer handover / Phase 2 scope\
-**Version:** 1.0\
-**Date:** 2 December 2026\
-**Project:** Signature Developers Real Estate CRM
-
----
-
-## 1. Phase 2 Objective
-
-Phase 2 completes the financial calculation and management capabilities
-of Signature Developers CRM. Its scope includes commission calculation,
-commission statements, payout management, accounts and financial ledger,
-cancellations and refunds, investor sponsor commission, financial
-reporting, permissions and auditability.
-
-Financial accuracy and transaction traceability are the highest
-priorities. Build one central financial calculation engine; do not
-duplicate or hard-code formulas separately across dashboards,
-statements, reports and payout screens.
-
-## 2. Phase 2 Modules
-
-1.  Commission Calculation Engine
-2.  Commission Management
-3.  Leadership Commission
-4.  Individual Sales Incentive
-5.  Payout Management
-6.  Accounts and Financial Ledger
-7.  Cancellation and Refund Management
-8.  Investor Sponsor Commission
-9.  Financial Dashboards and Reports
-10. Financial Permissions, Audit Trail and Reconciliation
-
-## 3. Fixed Commission Structure
-
-The following is the company's confirmed commission structure and must
-be loaded as the initial approved configuration.
-
-Rank Direct sales commission Leadership commission
+**Version:** 2.0\
+**Date:** 5 December 2026\
+**Project:** Signature Developers Real Estate CRM\
+**Status:** Development scope; open business decisions are explicitly
+identified.
 
 ---
 
-PA 4% ---
-SPA 6% 2%
-TM 7% 1%
-AGM 8% 1%
+# 1. Objective
+
+Phase 2 builds the financial management capabilities of Signature
+Developers CRM on top of the identity, authentication, account,
+customer, investor, booking and associate-hierarchy foundation
+established in Phase 1.
+
+Scope: 1. Direct and leadership commission calculation. 2. Commission
+statements and management. 3. Individual sales incentives. 4. Customer
+booking and payment records. 5. Financial ledger and account balances. 6. Payout verification, approval, batching and payment recording. 7.
+Cancellation, refunds and adjustments. 8. Investor sponsor commission. 9. Financial dashboards, reports and reconciliation. 10. Financial
+permissions, auditability and security.
+
+Financial correctness, traceability, access control and preservation of
+historical records take priority over screen count.
+
+Build one central financial calculation and transaction layer.
+Dashboards, statements, exports and payout screens must read from the
+same authoritative records. Do not duplicate financial formulas across
+pages or APIs.
+
+## 1.1 Relationship to Phase 1
+
+Phase 1 established or implemented authentication, account types and
+roles, permanent SG IDs, associate registration and approval,
+invitations, Customer/Investor creation, sponsor relationships, downline
+lookup, onboarding booking/contribution functionality, server-side
+authorization, migrations and audit events.
+
+Phase 2 must reuse these foundations. Do not recreate identity, login,
+customer, investor or hierarchy systems.
+
+The Phase 1 final sign-off report still identifies real Supabase
+integration/RLS verification, end-to-end testing, CI and some
+business-policy confirmations as outstanding. Phase 2 can be developed
+in parallel, but financial features are not production-ready until
+database, authorization and end-to-end behavior has been verified.
+
+## 1.2 Engineering principles
+
+- Inspect the repository, migrations, APIs and Phase 1 implementation
+  before changing anything.
+- Preserve working Phase 1 functionality.
+- Extend the existing modular monolith; do not introduce
+  microservices.
+- Use Supabase PostgreSQL and SQL migrations as the database source of
+  truth.
+- Follow the existing Next.js App Router and TypeScript architecture.
+- Keep financial calculations in reusable server-side domain/service
+  functions.
+- Use database transactions and constraints for atomic operations.
+- Use integer paise or PostgreSQL `NUMERIC` with defined precision and
+  scale. Never use JavaScript floating-point arithmetic for
+  authoritative money calculations.
+- Make financial writes idempotent.
+- Never silently overwrite or delete financial history. Use
+  adjustment, reversal and correction entries.
+- Enforce permissions in APIs and database policies where applicable,
+  not only in the UI.
+- Do not invent missing company policy. Record unresolved rules and
+  request approval.
+- Implement in small, testable parts.
+- Keep frontend work out of backend-only tasks unless explicitly
+  requested.
+
+---
+
+# 2. Phase 2 Work Breakdown
+
+---
+
+Part Name Main outcome
+
+---
+
+2A Financial foundation Approved rules, schema
+and rules and transaction
+architecture
+
+2B Commission calculation Correct direct and
+engine leadership commission
+snapshots
+
+2C Commission statements Associate statements,
+and incentives target tracking and
+incentives
+
+2D Customer accounts and Booking-linked
+payment ledger collections,
+instalments and
+balances
+
+2E Payout management Verified, approved,
+batched and paid
+commissions
+
+2F Cancellation, refunds Reversals, refunds and
+and investor commission investor sponsor
+commission
+
+2G Financial dashboards, Reports, exports,
+reconciliation and UAT end-to-end testing and
+sign-off
+
+---
+
+A later part must not bypass dependencies from an earlier part. Payout
+processing consumes approved commission records; it must not
+independently recalculate commission.
+
+---
+
+# 3. Approved Commission Structure
+
+The following are the initial company rates supplied for Phase 2.
+
+---
+
+Associate rank Direct sales commission Leadership commission
+when acting as an upline
+
+---
+
+PA 4.00% Not specified
+
+SPA 6.00% 2.00%
+
+TM 7.00% 1.00%
+
+AGM 8.00% 1.00%
+
 BM 8.50% 0.50%
+
 RBM 8.75% 0.25%
-ZBM 9% 0.25%
-EBP As per company policy 0.25%
-CBP As per company policy 0.25%
 
-### Configuration requirements
+ZBM 9.00% 0.25%
 
-- Rates must be configurable through authorised Super Admin settings.
-- Load the rates above as the initial approved configuration.
-- Every rate change must record previous and new values, effective
-  date, user, timestamp and reason.
-- Rate changes must not silently recalculate historical transactions.
-- Preserve the rank and rate used when each commission was calculated.
+EBP To be confirmed 0.25%
 
-## 4. Direct Commission Calculation
+CBP To be confirmed 0.25%
 
-When an associate brings a customer and the customer purchases a plot:
+---
 
-- Record the associate as the direct selling associate.
-- Obtain the direct commission rate from the approved configuration.
-- Link the commission to the specific booking and customer.
-- Calculate using the commission base approved by the company.
-- Display the result in the associate's commission statement.
+Distinction: - The **direct rate** belongs to the associate who directly
+sells the plot. - The **leadership rate** belongs to an eligible upline
+in the direct seller's sponsor hierarchy. - Do not apply a direct rate
+to an upline merely because they appear in the hierarchy. - Do not treat
+direct and leadership rates as interchangeable.
 
-**Illustrative example only:** If the approved commission base were
-₹10,00,000 and the PA rate were 4%, the illustrative PA commission would
-be ₹40,000. ₹10,00,000 is not a confirmed commission base. The company
-must approve whether the base is plot basic value, discounted value,
-total booking value or another amount.
+## 3.1 Rate configuration and history
 
-## 5. Leadership Commission
+- Load the supplied rates as the initial configuration.
+- Only an authorised Super Admin may change rates.
+- Every rate change records old value, new value, effective date/time,
+  actor, timestamp and reason.
+- A rate change must not silently recalculate existing commission.
+- Every generated commission preserves the exact rate, rank,
+  configuration version and calculation inputs used.
+- Historical calculations remain reproducible after future rate
+  changes.
+- A rate version already referenced by a financial calculation must
+  not be deleted; retire or supersede it.
 
-Identify eligible uplines through the permanent referral/sponsor
-hierarchy and calculate leadership commission according to the approved
-policy.
+EBP and CBP direct rates are unresolved. Do not guess or substitute
+another rank's rate. Support these ranks in the engine, but block or
+explicitly mark direct commission generation as awaiting an approved
+rate until confirmed.
 
-Illustrative example: PA is the direct seller and receives 4%; an
-eligible SPA upline may receive 2%. The illustrative combined rate is
-6%, subject to the approved base and eligibility rules.
+---
 
-Developer requirements: - Resolve the upline chain using permanent
-referral/sponsor relationships. - Apply the approved leadership rate to
-each eligible rank. - Do not automatically pay every upline without
-checking eligibility. - Do not invent missing-rank, inactive-upline or
-skipped-level rules. - Store a calculation breakdown for each
-beneficiary and booking.
+# 4. Approved Direct and Leadership Commission Rules
 
-## 6. Individual Sales Incentive
+## 4.1 Direct commission
 
-The confirmed structure provides **₹3,000 per eligible plot sold when
-the associate achieves 100% of their individual sales target**.
+When an associate directly sells a plot: 1. Identify the direct selling
+associate from trusted server-side booking attribution. 2. Determine the
+applicable rank and approved direct rate at the commission calculation
+event. 3. Determine the final agreed plot/booking price. 4. Calculate
+direct commission using that final agreed price. 5. Link the commission
+to booking, customer, project, plot and direct selling associate. 6.
+Save a calculation snapshot and audit event.
 
-Implement target achievement tracking, eligible sales count, incentive
-eligibility calculation, incentive statement entries, verification,
-approval and payout.
+**Formula:**
 
-The exact definition of an eligible plot and whether the incentive
-applies retrospectively to all eligible sales in the target period or
-only to sales after reaching the target must be confirmed before
-implementation.
+`Direct Commission = Final Agreed Plot Price × Direct Commission Rate`
 
-## 7. Commission Management
+### Commission base --- confirmed
 
-Create a complete module covering: - Direct commission. - Leadership
-commission. - Individual sales incentive. - Investor sponsor
-commission. - Booking-wise calculation details. - Associate-wise
-commission statements. - Pending, approved, payable and paid amounts. -
-Search, filters and exports. - Adjustment and reversal history.
+The commission base is the **final agreed selling price of the plot**,
+after taxes and other charges have been included in that final price.
 
-### Required commission record fields
+Example: - Final agreed price: ₹10,00,000. - PA direct rate: 4%. - PA
+direct commission: ₹40,000.
+
+₹10,00,000 is the final all-inclusive agreed price. Do not add GST, PLC,
+EDC, registration or other charges again if already included in that
+final price.
+
+The booking must retain a clear final agreed price field. A later change
+to the definition must be approved and versioned; historical commission
+bases must not be silently changed.
+
+## 4.2 Leadership commission --- all eligible uplines
+
+The confirmed company rule is:
+
+**A plot sold by an associate can generate leadership commission for
+every eligible upline in that associate's sponsor hierarchy chain, up to
+the relevant top-level associate in that chain.**
+
+Example hierarchy:
+
+```text
+AGM
+ └── TM
+      └── SPA
+           └── PA  (direct seller)
+```
+
+When the PA sells a plot:
+
+Beneficiary Relationship Applied rate Commission base
+
+---
+
+PA Direct seller 4.00% direct Final agreed plot price
+SPA Upline 2.00% leadership Final agreed plot price
+TM Upline 1.00% leadership Final agreed plot price
+AGM Upline 1.00% leadership Final agreed plot price
+
+For a final agreed price of ₹10,00,000:
+
+Beneficiary Calculation Amount
+
+---
+
+PA ₹10,00,000 × 4.00% ₹40,000
+SPA ₹10,00,000 × 2.00% ₹20,000
+TM ₹10,00,000 × 1.00% ₹10,000
+AGM ₹10,00,000 × 1.00% ₹10,000
+**Total commission generated** **8.00%** **₹80,000**
+
+This demonstrates the agreed all-upline approach for this hierarchy. It
+does not settle the separate eligibility edge cases below.
+
+### Leadership calculation requirements
+
+- Start with the direct seller's permanent sponsor relationship.
+- Traverse the complete eligible upline chain.
+- Create a separate commission entitlement for each eligible upline.
+- Use each beneficiary's leadership rate and rank at the applicable
+  calculation event.
+- Preserve the exact hierarchy chain used in the calculation.
+- Preserve each beneficiary's user ID, SG ID, rank, relationship
+  reference, rate, base and amount.
+- Do not use a live hierarchy query to rewrite historical
+  calculations.
+- Do not generate duplicate leadership entries if a calculation
+  request is retried.
+- The direct seller receives direct commission; eligible uplines
+  receive leadership commission.
+- Do not pay an upline a direct commission for a downline sale.
+
+### Leadership edge cases still requiring policy approval
+
+1.  If an upline is inactive, suspended or disabled, is their commission
+    skipped, held, forfeited or passed upward?
+2.  If a rank is missing, does the next existing upline receive only
+    their own leadership rate or another amount?
+3.  If the chain contains an In-Office Associate or an account without
+    an associate rank, does traversal stop or continue?
+4.  What is the highest rank eligible for leadership commission?
+5.  What happens if a hierarchy relationship is corrected after booking
+    but before commission generation?
+6.  Which event freezes the hierarchy and rank snapshot?
+
+Do not invent skipped-rank, inactive-upline or relationship-correction
+behavior. Block the affected production calculation for authorised
+review or follow a policy after it is approved. Do not silently omit a
+beneficiary.
+
+## 4.3 Rank and hierarchy snapshots
+
+For every calculation, preserve: - Booking ID and booking
+version/reference. - Customer, project and plot IDs. - Direct seller
+user ID and SG ID. - Direct seller rank at calculation time. - Final
+agreed plot price used as base. - Ordered hierarchy chain. - Each
+upline's user ID, SG ID, rank and relationship reference. - Each
+beneficiary's commission type. - Each beneficiary's applied rate or
+fixed amount. - Formula/configuration version. - Calculated amount. -
+Calculation timestamp and triggering actor.
+
+A later promotion, sponsor change or rate update must not alter an
+existing snapshot. Corrections use a new adjustment or reversal linked
+to the original calculation.
+
+## 4.4 Instalments do not change the commission base
+
+Commission is calculated on the **full final agreed plot price**,
+regardless of whether the customer pays once or through instalments.
+
+Example: - Final agreed price: ₹10,00,000. - PA rate: 4%. - Calculated
+direct commission: ₹40,000. - Customer initially pays ₹2,00,000 and owes
+₹8,00,000.
+
+The commission base remains ₹10,00,000 and the calculated commission
+remains ₹40,000. Do not calculate only on the amount collected or
+proportionately per instalment.
+
+This defines the calculation amount, not the exact point at which
+commission becomes payable. Keep calculation generation separate from
+verification, approval and payout eligibility. The commission
+calculation event and payout eligibility event still require business
+confirmation.
+
+---
+
+# 5. Part 2A --- Financial Foundation and Rules
+
+**Objective:** Establish the financial data model, transaction
+architecture, policies and permissions before implementing commission
+and payout workflows.
+
+## Scope
+
+1.  Inspect existing Phase 1 schema and APIs.
+2.  Identify existing booking, customer, investor, contribution, payment
+    and audit tables.
+3.  Reuse existing tables where their meaning and constraints are
+    appropriate.
+4.  Identify gaps and prepare additive SQL migrations.
+5.  Define canonical financial transaction references.
+6.  Define money precision and rounding rules.
+7.  Define financial status transitions.
+8.  Define idempotency strategy for financial writes.
+9.  Define audit and reversal behavior.
+10. Document outstanding business decisions.
+
+## Suggested domain responsibilities
+
+Final table names must follow repository conventions. These are
+conceptual responsibilities, not a mandate to create one table for every
+bullet:
+
+- Financial configuration and rate versions.
+- Booking financial details and final agreed price.
+- Customer payment records.
+- Commission calculation headers/batches.
+- Individual commission entitlements.
+- Commission calculation snapshots and beneficiary breakdowns.
+- Associate sales targets and target periods.
+- Commission statements.
+- Payout batches and payout transactions.
+- Financial ledger entries.
+- Refund and cancellation records.
+- Financial adjustments and reversals.
+- Investor investment records and sponsor commission.
+- Financial audit events.
+
+## Financial record rules
+
+- Every financial record has a stable unique identifier.
+- Every entry has transaction type, amount, currency, status,
+  timestamp and source reference.
+- Link transactions to booking, customer, project, plot and associate
+  wherever relevant.
+- Record who created, verified, approved and processed each
+  transaction.
+- Use database constraints to prevent invalid relationships and
+  duplicate entries.
+- Use database transactions for operations that create related
+  financial records.
+- Use idempotency keys or unique source references to prevent
+  duplicate entries after retries.
+- Do not use mutable totals as the only source of truth.
+- Never delete completed financial transactions as a normal correction
+  mechanism.
+
+## Payment recording and verification
+
+For the initial Phase 2 scope: - Support authorised office users
+recording customer payments received outside the CRM. - Allow payment
+references/details and supporting proof to be attached. - An authorised
+office user must verify a payment before it counts as a verified
+collection. - Preserve submitted payment details and the verification
+decision. - Record verifier, timestamp, decision and rejection reason. -
+A PA does not collect or verify customer payments. - A PA may see
+permitted payment updates relevant to their customers and their own
+commission. - Do not assume payment gateway integration is included.
+Treat it as a separate scope decision unless approved.
+
+## Part 2A completion criteria
+
+- Financial domain model documented.
+- Existing Phase 1 structures reviewed and reused where appropriate.
+- Required migrations created and locally validated.
+- Financial status transitions documented.
+- Money precision and rounding approach documented.
+- Idempotency and duplicate-prevention rules documented.
+- Financial permission matrix drafted.
+- Unresolved business rules listed without invented answers.
+- No existing Phase 1 behavior broken.
+
+---
+
+# 6. Part 2B --- Commission Calculation Engine
+
+**Objective:** Implement one server-side engine for direct and
+leadership commission.
+
+## Scope
+
+1.  Commission rate configuration and versioning.
+2.  Direct commission calculation.
+3.  Full eligible upline traversal.
+4.  Leadership commission calculation.
+5.  Rank and hierarchy snapshots.
+6.  Calculation breakdown and traceability.
+7.  Duplicate calculation prevention.
+8.  Calculation preview and authorised verification.
+9.  Recalculation only through an explicit, auditable correction
+    workflow.
+
+## Calculation workflow
+
+1.  A qualifying booking reaches the approved commission-calculation
+    event.
+2.  Validate booking and final agreed plot price.
+3.  Identify direct selling associate from trusted server-side
+    attribution.
+4.  Load applicable approved rate configuration.
+5.  Resolve sponsor hierarchy.
+6.  Create direct seller's direct commission entitlement.
+7.  Create separate leadership entitlement for every eligible upline.
+8.  Store the full calculation and hierarchy snapshot.
+9.  Record an audit event.
+10. Make the result available for verification and commission
+    statements.
+
+The qualifying booking event and payout eligibility policy must be
+confirmed. Commission calculation generation must remain separate from
+payout approval and payment.
+
+## Required commission record fields
 
 Field Required information
 
 ---
 
-Associate Name and Associate ID
-Rank Rank applicable at transaction time
-Booking Booking ID
-Customer Customer name and ID
-Project / Plot Project name and plot number
-Commission type Direct / Leadership / Incentive / Investor Sponsor
-Commission base Approved calculation amount
-Rate Applied percentage or fixed incentive
-Commission amount Calculated amount
-Status Current commission status
-Calculation reference Formula/configuration version
-Created at Timestamp
-Adjustment history Approved correction or reversal
+Commission ID Unique immutable identifier
+Source booking Booking ID and source reference
+Customer Customer ID
+Project/plot Project ID and plot ID
+Beneficiary User ID, SG ID and associate identity
+Direct seller User ID and SG ID
+Beneficiary rank Rank snapshot at calculation time
+Commission type DIRECT or LEADERSHIP
+Hierarchy snapshot Ordered chain used
+Commission base Final agreed plot price
+Rate Applied percentage
+Amount Calculated amount
+Configuration version Approved rate version
+Formula version Calculation logic version
+Status Commission lifecycle status
+Created at/by Timestamp and actor
+Correction reference Adjustment/reversal reference, if any
 
-Preserve the rank and rate used at transaction time even if the
-associate is promoted later.
+## Part 2B completion criteria
 
-## 8. Payout Management
+- PA direct commission calculates at 4% of final agreed plot price.
+- Leadership commission is generated for every eligible upline in the
+  confirmed chain.
+- AGM → TM → SPA → PA produces the documented 4%, 2%, 1%, 1%
+  breakdown.
+- Each beneficiary has a separate entitlement.
+- Hierarchy, rank, rate and price snapshots are retained.
+- Repeated requests do not create duplicate commission entries.
+- Rate changes do not alter historical calculations.
+- Unresolved inactive/missing-rank cases are blocked or handled only
+  under an approved policy.
+- Unit, database and integration tests cover calculation and
+  persistence.
 
-Implement the complete payout lifecycle:
+---
 
-**Generated → Verified → Approved → Payable → Paid**
+# 7. Part 2C --- Commission Statements and Individual Sales Incentives
 
-1.  **Generated:** Commission is calculated and a statement entry is
-    created.
-2.  **Verified:** An authorised office user checks the calculation and
-    source transaction.
-3.  **Approved:** An authorised approver approves the payout.
-4.  **Payable:** The amount is eligible for disbursement.
-5.  **Paid:** Payment is completed and its reference/proof is recorded.
+**Objective:** Provide traceable commission views and implement the
+approved individual sales incentive.
 
-Required features: - Individual associate payout statements. - Bulk
-payout generation. - Individual payout processing. - Payment reference
-number and date. - Bank/payment transaction details. - Payment proof
-upload. - Paid-by, verifier and approver details. - Rejected or
-correction-required status with reason, if enabled by approved
-workflow. - Complete payout history. - Notifications to the relevant
-associate.
+## 7.1 Commission management
 
-Completed payout records must not be deleted or silently overwritten.
-Corrections must use auditable adjustment/reversal entries.
+Cover: - Direct commission. - Leadership commission. - Individual sales
+incentive. - Investor sponsor commission. - Booking-wise calculation
+details. - Associate-wise commission statements. - Pending, verified,
+approved, payable and paid amounts. - Search, filters and exports. -
+Adjustment and reversal history.
 
-## 9. Accounts and Financial Ledger
+A commission entitlement is an individual amount for a beneficiary. It
+is not the same as a statement or payout.
 
-The Accounts module is separate from an associate's commission
-statement. Track: - Customer booking amounts. - Customer instalments and
-EMI. - Verified customer collections. - Pending and overdue payments. -
-Receipts generated. - Refunds and cancellations. - Commission generated,
-approved and paid. - Outstanding commission liability. - Investor
-receipts and sponsor commission.
+## 7.2 Commission statements
 
-Every transaction must have a unique reference and be linked to its
-original booking, customer, project, plot and relevant associate
-wherever applicable.
+A commission statement is a period-based summary of an associate's
+commission entries. It should show: - Statement period. - Associate
+name, SG ID and rank. - Booking and customer references. - Direct
+commission. - Leadership commission. - Incentives. - Adjustments and
+reversals. - Generated, verified, approved, payable and paid amounts. -
+Links to underlying commission entries.
 
-**PA payment boundary:** A PA does not collect or verify customer
-payments. The customer pays through their own account, and authorised
-office users verify it. The PA may see relevant customer payment updates
-and their own commission information according to permissions.
+Statements must be derived from underlying commission records. Do not
+store a statement total as an independent financial truth.
 
-## 10. Cancellation and Refund Management
+## 7.3 Individual sales incentive
 
-The existing company rule specifies:
+The company requirement is **₹3,000 per eligible plot when an associate
+achieves 100% of their individual sales target**.
 
-**Refund = Amount Paid − Commission − GST − Government Fee**
+Implement: - Target creation and assignment. - Target period and
+quantity. - Eligible plot count. - Achievement percentage. - Eligibility
+result. - Incentive calculation records. - Verification and approval. -
+Statement and payout linkage.
 
-Required workflow: - Record cancellation request and reason. - Route it
-for authorised approval. - Calculate and display the refund breakdown. -
-Record each deduction separately. - Record refund mode, reference and
-proof. - Update booking and plot status after approval. - Preserve
-original booking and payment history. - Maintain a full audit trail.
+The incentive is its own commission type. Do not mix it into direct or
+leadership commission.
 
-**Existing policy:** Commission already paid is not clawed back on a
-later cancellation.
+### Incentive decisions still required
 
-Distinguish commission that is generated, verified, approved, payable
-and already paid when processing a cancellation. The treatment of
-generated but unpaid commission must be confirmed before implementation.
+1.  Are targets monthly, quarterly, yearly or per campaign?
+2.  Who can create and modify targets?
+3.  Does reaching 100% make all eligible plots in the period
+    incentive-eligible, or only plots sold after reaching 100%?
+4.  What makes a plot eligible: booking approval, first verified payment
+    or another event?
+5.  How are cancellations and reversed bookings treated?
+6.  Can a target be changed after its period begins, and who approves
+    the change?
 
-## 11. Investor Sponsor Commission
+Do not assume answers. Production incentive generation must follow
+approved rules.
 
-The existing requirement states: - Investor registration may contain an
+## Part 2C completion criteria
+
+- Statements reconcile to commission entitlement records.
+- Every statement row links to its source calculation.
+- Adjustments and reversals remain visible.
+- Incentives follow approved target and eligibility rules.
+- Associates see only their own permitted financial information.
+- Office visibility follows the approved permission matrix.
+- Exports match selected filters and displayed totals.
+
+---
+
+# 8. Part 2D --- Customer Accounts and Payment Ledger
+
+**Objective:** Record customer booking values, collections, instalments,
+outstanding amounts and receipts through an auditable transaction
+history.
+
+## Scope
+
+- Customer booking amount and final agreed price.
+- Payment schedule and instalments.
+- EMI schedule/records, if confirmed in scope.
+- Payment submission by authorised office users.
+- Payment proof and reference details.
+- Payment verification and rejection.
+- Verified collections.
+- Outstanding and overdue amounts.
+- Receipts.
+- Booking-linked financial history.
+- Investor investment receipts where relevant.
+
+## Payment lifecycle
+
+Use an explicit lifecycle, for example:
+
+`RECORDED → PENDING_VERIFICATION → VERIFIED`
+
+A rejected payment retains its record and rejection reason. If a
+verified payment later needs correction, use a reversal or adjustment
+entry. Do not delete the original payment.
+
+Final status names may follow existing repository conventions, but
+transitions must be explicit and tested.
+
+## Payment record fields
+
+- Payment ID.
+- Customer ID.
+- Booking ID.
+- Project and plot references.
+- Amount and currency.
+- Payment date and method.
+- External transaction/reference number, if available.
+- Proof/document reference, if supplied.
+- Recorded by.
+- Verification status.
+- Verified/rejected by.
+- Verification timestamp.
+- Rejection reason.
+- Reversal/adjustment reference, if applicable.
+- Created and updated timestamps.
+
+## Payment permissions
+
+- PA cannot collect, create, verify, approve or modify customer
+  payments.
+- PA can view permitted payment status information relevant to their
+  customers and their own commission.
+- Authorised office users can record and verify payments according to
+  the permission matrix.
+- Associates must not access private payment proofs or unrelated
+  financial records unless explicitly authorised.
+- Enforce permissions server-side.
+
+## EMI and instalment scope
+
+The system must record instalments and outstanding balances. Whether it
+must automatically calculate EMI schedules, interest, late fees,
+penalties or financing terms is not confirmed. Do not build
+loan-servicing functionality without an explicit requirement.
+
+## Part 2D completion criteria
+
+- Payments link to the correct customer and booking.
+- Payment proof is access-controlled.
+- Only authorised office users can verify payments.
+- Rejected and reversed payments preserve history.
+- Verified collections and outstanding balances reconcile with payment
+  records.
+- Duplicate payment submissions and verification requests are handled
+  safely.
+- PA permissions are tested at API and database levels.
+
+---
+
+# 9. Part 2E --- Payout Management
+
+**Objective:** Convert approved commission entitlements into controlled,
+traceable payout transactions.
+
+## 9.1 Separate concepts
+
+1.  **Commission entry:** One beneficiary's entitlement from one source
+    transaction.
+2.  **Commission statement:** A period-based summary of commission
+    entries.
+3.  **Payout batch:** A group of approved commission entries selected
+    for payment.
+4.  **Payout transaction:** The actual disbursement to an associate.
+5.  **Payment proof:** Evidence/reference for the disbursement.
+
+One payout may settle multiple commission entries. A commission entry
+must not be paid twice.
+
+## 9.2 Payout lifecycle
+
+`GENERATED → VERIFIED → APPROVED → PAYABLE → PAID`
+
+- **Generated:** Commission calculation created the entitlement.
+- **Verified:** An authorised office user checked source booking,
+  beneficiary, hierarchy snapshot, rate and amount.
+- **Approved:** An authorised approver approved the entitlement or
+  payout batch.
+- **Payable:** The approved amount is eligible for disbursement.
+- **Paid:** Disbursement is completed and payment reference/proof is
+  recorded.
+
+Support rejected or correction-required outcomes with reasons where
+permitted. Do not silently move a rejected record to an earlier status;
+use an explicit correction/resubmission action with history.
+
+## 9.3 Separation of duties
+
+- A user must not approve their own payout.
+- Verification, approval and payment execution must be separately
+  attributable.
+- The same person must not perform conflicting stages where company
+  policy prohibits it.
+- Enforce rules server-side and with transactional checks.
+- Approval must be conditional on the payout remaining in the expected
+  state.
+- Concurrent approvals must not create duplicate approvals or
+  payments.
+
+## 9.4 Payout capabilities
+
+- Individual associate payout statements.
+- Bulk payout batch generation.
+- Individual payout processing.
+- Selection of approved unpaid commission entries.
+- Partial payout support, subject to company policy.
+- Payment method/reference.
+- Payment date.
+- Payment proof upload.
+- Paid-by, verifier and approver details.
+- Rejection/correction reason.
+- Complete payout history.
+- Associate notifications, if delivery is enabled.
+- Search and filters by date, associate, rank, project, status and
+  payout reference.
+
+### Partial payouts
+
+The data model should support a payout settling only part of an approved
+payable balance while preserving the remaining balance. Whether partial
+payouts are enabled for users must be confirmed. Never mark the full
+commission entry paid when only part has been disbursed.
+
+### Payout decisions required
+
+Confirm: - Who verifies: Admin, Super Admin or both? - Who approves:
+Admin, Super Admin or Super Admin only? - Who records actual payment? -
+Can the same Admin perform all three stages? - Is Super Admin approval
+required above a threshold? - Are payouts weekly, monthly, on demand or
+manually initiated? - Are partial payouts allowed?
+
+Until confirmed, implement role-aware workflow foundations but do not
+invent final authority rules.
+
+## Part 2E completion criteria
+
+- Only approved payable commission entries can be included.
+- A commission entitlement cannot be settled more than once.
+- Partial payouts preserve remaining payable balance.
+- Verification, approval and payment execution are separately audited.
+- Self-approval is prevented.
+- Concurrent operations cannot create duplicate financial records.
+- Payment reference, date and proof are retained.
+- Completed payout records cannot be deleted or silently overwritten.
+
+---
+
+# 10. Part 2F --- Cancellation, Refunds and Investor Sponsor Commission
+
+## 10.1 Cancellation and refund management
+
+The supplied company rule is:
+
+`Refund = Amount Paid − Commission − GST − Government Fee`
+
+The system must preserve the breakdown of every component. Do not store
+only the final refund amount.
+
+### Required workflow
+
+1.  Record cancellation request and reason.
+2.  Link it to original booking, customer, project and plot.
+3.  Retrieve authoritative payment history.
+4.  Retrieve commission entries associated with the booking.
+5.  Calculate proposed refund using the approved formula and approved
+    source amounts.
+6.  Show each deduction separately.
+7.  Route for authorised approval.
+8.  Record approval/rejection, actor, timestamp and reason.
+9.  Record each refund disbursement, mode, reference and proof.
+10. Update booking and plot status only at the approved workflow stage.
+11. Preserve original booking, payment, commission and refund history.
+
+### Existing company policy
+
+Commission already paid is **not clawed back** when the booking is
+cancelled later.
+
+### Unresolved cancellation rules
+
+Treatment of generated, verified, approved or payable commission that
+has **not yet been paid** is not confirmed. Do not assume that unpaid
+commission is automatically deducted from the refund or automatically
+reversed.
+
+Confirm: - Whether generated but unverified commission is reversed. -
+Whether verified but unapproved commission is reversed. - Whether
+approved/payable but unpaid commission is reversed. - Whether GST and
+government fee deductions use actual collected amounts or predefined
+amounts. - What happens if a deduction was not collected. - Who approves
+cancellation and refund. - Whether refunds can be paid in multiple
+instalments. - How to handle a negative refund calculation.
+
+Use explicit adjustment/reversal records. Never delete the original
+booking or payment.
+
+## 10.2 Investor sponsor commission
+
+The supplied requirement is: - Investor registration may contain an
 optional Sponsor Code. - Sponsor commission is 5% of the investor's
 investment. - Commission is generated only after the company receives
-and verifies the investment payment. - It follows the normal commission
-and payout workflow. - It must be separately identifiable from property
-sales commission.
+and verifies the investment payment. - It is separately identifiable
+from property sales commission. - It follows the normal commission
+verification, approval, statement and payout workflow.
 
-Whether the 5% applies to additional/top-up investments must be
-confirmed before implementation.
+**Formula:**
 
-## 12. Financial Dashboards and Reports
+`Investor Sponsor Commission = Verified Eligible Investment Amount × 5%`
 
-### Admin and Super Admin dashboard metrics
+Resolve sponsor from trusted stored investor sponsorship attribution. Do
+not trust a sponsor ID submitted by a client during commission
+generation.
+
+### Investor sponsor decisions required
+
+- Does 5% apply to every top-up or only the initial investment?
+- Is the base gross investment or net amount received after
+  deductions?
+- What happens if an investment is refunded or reversed?
+- What happens if sponsor is suspended/disabled before approval?
+- Is sponsor fixed at registration, and can an investor have multiple
+  sponsors?
+
+Do not generate commission before payment verification. Do not silently
+change sponsor attribution after an investment is recorded.
+
+## Part 2F completion criteria
+
+- Cancellation requests preserve original records.
+- Refunds show complete calculation breakdown.
+- Refund approval and disbursement are separately recorded.
+- Paid commission is not clawed back under the stated policy.
+- Unpaid commission treatment follows an approved rule.
+- Investor sponsor commission is generated only after verified
+  eligible investment.
+- Investor commission uses a separate commission type and normal
+  payout workflow.
+- Reversals and refunds are idempotent and auditable.
+
+---
+
+# 11. Part 2G --- Financial Dashboards, Reports, Reconciliation and UAT
+
+**Objective:** Provide consistent financial visibility and prove that
+displayed totals reconcile to underlying records.
+
+## 11.1 Admin and Super Admin dashboard metrics
+
+---
 
 Metric Meaning
 
 ---
 
 Total sales Confirmed eligible property sales
+
 Total collection Verified money received
+
 Outstanding Customer money still due
+
 Commission generated All calculated commission
-Commission pending Awaiting verification/approval
+entitlements
+
+Commission pending Awaiting verification or approval
+
 Commission payable Approved and ready for payout
+
 Commission paid Successfully disbursed
+
 Refunds Approved and processed refunds
-Investor commission Sponsor commission on verified investments
 
-### Required report filters
+Investor commission Sponsor commission on verified
+eligible investments
 
-Date range, project, plot, associate, rank, customer, commission type
-and payout status.
+---
 
-Reports must reconcile with underlying transaction records. Exported
-reports must reflect the same filters and totals shown on screen.
+Total sales must not be confused with total collections. Booking value
+is not the same as money received.
 
-## 13. Permissions and Financial Audit
+## 11.2 Required reports
 
-Mandatory requirements: - PA can see only their permitted commission and
-payout details. - SPA and higher ranks can see only downline financial
-summaries explicitly authorised by company policy. - Admin can perform
-authorised operational financial tasks. - Super Admin has global
-financial visibility and configuration authority. - No associate can
-edit their own commission rate or approve their own payout. - Rate
-changes must record who changed them, when and why. - Every commission
-calculation must retain its breakdown and source transaction. - Every
-approval, rejection, adjustment, reversal and payout must be
-auditable. - Financial records must not be silently deleted or
-overwritten. - Corrections must use an auditable adjustment/reversal
-process. - Enforce access control server-side, not only by hiding UI
-controls.
+- Project-wise sales and collections.
+- Booking-wise payment history.
+- Customer outstanding balances.
+- Associate-wise direct commission.
+- Associate-wise leadership commission.
+- Commission by rank.
+- Commission by project and plot.
+- Commission generated, verified, approved, payable and paid.
+- Associate commission statements.
+- Individual sales target and incentive report.
+- Investor sponsor commission report.
+- Payout batch and payout history.
+- Refund and cancellation report.
+- Commission adjustment and reversal report.
+- Rate/configuration change history.
+- Payment verification and rejection report.
+- Financial reconciliation report.
 
-## 14. Client Decisions Required Before Coding
+## 11.3 Filters and exports
 
-Developers must not guess or silently choose an interpretation. Obtain
-written approval for each item.
+Support relevant combinations of: - Date range. - Project. - Plot. -
+Associate. - Rank. - Customer. - Commission type. - Payment status. -
+Commission status. - Payout status. - Investor. - Transaction reference.
+
+Exports must use the same server-side filters and authorization as
+displayed reports. Never export records the requester cannot access
+through the API.
+
+## 11.4 Reconciliation
+
+At minimum, reconcile: - Booking final agreed price against booking
+records. - Verified customer collections against payment records. -
+Outstanding balance against booking amount and verified collections,
+adjusted for approved reversals/refunds. - Commission statement totals
+against commission entitlement records. - Payout totals against settled
+commission entries and payout transactions. - Refund totals against
+approved refund and disbursement records. - Investor commission against
+verified eligible investment records.
+
+Dashboards must aggregate authoritative commission entries, not
+calculate commission independently.
+
+## 11.5 Mandatory end-to-end test cases
+
+1.  PA sells a plot: PA receives 4% direct commission.
+2.  PA sells under SPA: PA receives 4% direct and SPA receives 2%
+    leadership.
+3.  PA sells under SPA → TM → AGM: PA 4%, SPA 2%, TM 1%, AGM 1%, subject
+    to unresolved eligibility policies.
+4.  Sales under each supported direct-selling rank.
+5.  EBP/CBP direct sale while direct rates remain unconfirmed:
+    generation is blocked or marked awaiting configuration; no guessed
+    rate.
+6.  Missing rank in upline.
+7.  Inactive or suspended upline.
+8.  Associate promoted after commission snapshot.
+9.  Sponsor relationship changes after commission snapshot.
+10. Customer pays in instalments: commission base remains full final
+    agreed plot price.
+11. Customer completes full payment.
+12. Payment is rejected.
+13. Verified payment is reversed.
+14. Booking cancelled before commission approval.
+15. Booking cancelled after commission paid; paid commission is not
+    clawed back.
+16. Generated but unpaid commission follows approved cancellation
+    policy.
+17. Associate reaches 100% target under approved incentive rule.
+18. Investor makes verified investment.
+19. Investor payment remains pending/unverified; no sponsor commission
+    generated.
+20. Investor top-up under approved policy.
+21. Payout verified, approved and paid.
+22. User attempts to approve own payout.
+23. Partial payout leaves correct remaining payable balance, if enabled.
+24. Duplicate payment submission.
+25. Duplicate commission-generation request.
+26. Two office users attempt to approve same payout simultaneously.
+27. User attempts to access another associate's unauthorised financial
+    records.
+28. Export is attempted with unauthorised filters or record IDs.
+
+**Expected evidence:** source transaction, commission base, applied
+rate, hierarchy/rank snapshot, calculation, beneficiary, status
+transitions, actor, timestamps and audit history.
+
+## Part 2G completion criteria
+
+- Dashboards reconcile with source financial records.
+- Reports and exports use consistent filters and totals.
+- Role-based access is tested for each relevant account type and rank.
+- Duplicate and concurrent operations are tested.
+- Required UAT scenarios pass.
+- Finance/business owner approves sample calculations.
+- End-to-end financial sign-off is recorded.
+
+---
+
+# 12. Financial Permissions and Audit
+
+## 12.1 Permission principles
+
+- Super Admin has global financial visibility and configuration
+  authority, subject to company policy.
+- Admin can perform authorised operational financial tasks.
+- Associates can view their own permitted commission and payout
+  information.
+- PA cannot collect or verify customer payments.
+- Higher-ranking associates may see downline financial summaries only
+  where explicitly authorised.
+- Associates cannot edit commission rates.
+- Associates cannot approve their own payouts.
+- Customer and Investor records follow established Phase 1 attribution
+  and access rules.
+- Enforce all financial permissions server-side. Hiding a UI control
+  is not authorization.
+
+The exact visibility of downline summaries, office-wide customer payment
+access and payout authority must be confirmed before production use.
+
+## 12.2 Audit requirements
+
+Record events for: - Commission calculation generation. - Commission
+verification, approval and rejection. - Commission adjustment and
+reversal. - Rate creation, update, activation and retirement. - Target
+creation and modification. - Payment record creation. - Payment
+verification and rejection. - Payment reversal. - Cancellation request
+and decision. - Refund calculation, approval, rejection and
+disbursement. - Payout batch creation. - Payout verification, approval,
+rejection and payment. - Investor investment verification. - Investor
+sponsor commission generation and adjustment. - Financial report/export
+actions where required. - Failed unauthorized financial actions.
+
+Each event should retain actor user ID and SG ID where applicable,
+action type, entity type and ID, timestamp, relevant before/after values
+or safe change summary, reason/comment where required, and
+request/correlation reference where available.
+
+Never put passwords, invitation tokens, access tokens, bank credentials
+or other secrets in audit metadata.
+
+Financial records must not be silently deleted or overwritten. Protect
+audit/ledger behavior at database level and test with actual database
+roles.
+
+---
+
+# 13. Technical and Data Integrity Requirements
+
+## 13.1 Database and migrations
+
+- Supabase PostgreSQL is the source of truth.
+- Add schema changes through ordered SQL migrations.
+- Do not make undocumented manual production database changes.
+- Use foreign keys and constraints for financial relationships.
+- Use unique constraints to prevent duplicate source commission
+  generation and duplicate payout settlement.
+- Use transactions for multi-record financial operations.
+- Review RLS and grants for every new financial table.
+- Test with real authenticated Supabase users and roles.
+- Limit service-role access to trusted server-side operations.
+
+## 13.2 Money, precision and rounding
+
+- Store INR values using integer paise or PostgreSQL `NUMERIC` with
+  explicitly chosen precision and scale.
+- Do not use JavaScript floating-point arithmetic as the authoritative
+  money calculation mechanism.
+- Define rounding centrally and use it consistently.
+- Store the original base, rate, calculation result as needed for
+  traceability, and final rounded amount.
+- Ensure beneficiary entitlement totals reconcile with
+  statement/report breakdowns.
+- Do not round each screen's calculation independently.
+
+The exact rounding mode and precision must be documented and tested
+before production calculations are enabled.
+
+## 13.3 Idempotency and concurrency
+
+Financial operations must be safe under retries and concurrent
+requests: - A booking must not generate duplicate commission
+entitlements. - A payment must not be recorded twice from the same
+external reference without an authorised duplicate-resolution
+workflow. - Two users approving the same payout must not both succeed. -
+A payout must not settle the same commission entitlement twice. - A
+reversal must not be applied twice.
+
+Use database uniqueness, conditional updates, transactions and
+idempotency keys. Do not rely only on frontend button disabling.
+
+## 13.4 API design
+
+Follow existing API versioning, response, validation, error and
+authorization conventions.
+
+Financial capabilities may include: - Commission configuration and rate
+history. - Commission calculation preview/generation. - Commission
+listing and detail. - Commission statements. - Targets and incentive
+records. - Customer payment recording and verification. - Ledger and
+account summaries. - Payout batches and payout decisions. -
+Refund/cancellation workflow. - Investor investment verification and
+sponsor commission. - Financial dashboards and reports.
+
+These are capability suggestions, not a requirement to create every
+route exactly as named. Inspect existing APIs and avoid duplicate or
+overly generic endpoints.
+
+Validate all inputs server-side. Never trust client-supplied
+beneficiary, sponsor, commission rate, amount, rank, status, verifier,
+approver or paid-by identity when it can be derived from authenticated
+context or trusted records.
+
+---
+
+# 14. Business Decisions Required Before Production Financial Operations
+
+Developers must not guess or silently choose an interpretation.
 
 ---
 
@@ -268,266 +1103,378 @@ written approval for each item.
 
 ---
 
-                             1 Commission base       Plot basic value,
-                                                     discounted value,
-                                                     total booking value
-                                                     or another amount?
+                             1 Commission            At what booking
+                               calculation event     status/event is
+                                                     full-price commission
+                                                     generated?
 
-                             2 Charges               Are PLC, EDC, GST,
-                                                     registration and
-                                                     other charges
-                                                     included or excluded?
+                             2 Commission payout     Does commission become
+                               eligibility           payable after booking
+                                                     approval, first
+                                                     verified payment, full
+                                                     payment or another
+                                                     event? Calculation
+                                                     amount remains full
+                                                     final agreed price
+                                                     regardless of
+                                                     instalments.
 
-                             3 Commission trigger    Booking approval,
-                                                     first verified
-                                                     payment or full
-                                                     payment?
+                             3 Inactive upline       Is an
+                                                     inactive/suspended
+                                                     upline skipped, held,
+                                                     forfeited or passed
+                                                     upward?
 
-                             4 Partial payments      Proportionate
-                                                     commission as
-                                                     instalments arrive,
-                                                     or only after full
-                                                     payment?
+                             4 Missing rank          Does next existing
+                                                     upline receive only
+                                                     their own leadership
+                                                     rate or another amount?
 
-                             5 Leadership chain      How many eligible
-                                                     uplines receive
-                                                     leadership commission
-                                                     from one sale?
+                             5 Hierarchy freeze      Which event freezes
+                               event                 hierarchy and rank
+                                                     snapshot?
 
-                             6 Missing rank          If a PA reports
-                                                     directly to a TM,
-                                                     does the TM receive
-                                                     the listed leadership
-                                                     rate, a rate
-                                                     difference or another
-                                                     amount?
+                             6 EBP direct rate       What exact direct
+                                                     commission percentage
+                                                     applies?
 
-                             7 Inactive upline       Is their commission
-                                                     skipped, retained or
-                                                     passed upward?
+                             7 CBP direct rate       What exact direct
+                                                     commission percentage
+                                                     applies?
 
-                             8 Promotion             If an associate is
-                                                     promoted after
-                                                     booking, which rank's
-                                                     rate applies?
+                             8 Incentive period      Monthly, quarterly,
+                                                     yearly or another
+                                                     period?
 
-                             9 Incentive             After reaching 100%
-                                                     target, does ₹3,000
-                                                     apply to every
-                                                     eligible plot in the
-                                                     period or only
-                                                     subsequent sales?
+                             9 Incentive eligibility Does ₹3,000 apply to
+                                                     all eligible plots in
+                                                     period after reaching
+                                                     100%, or only
+                                                     subsequent plots?
 
-                            10 Cancellation          If commission is
-                                                     generated but unpaid
-                                                     when booking is
-                                                     cancelled, should it
-                                                     be reversed?
+                            10 Eligible plot         Which event makes a
+                                                     plot count toward
+                                                     target?
 
-                            11 Investor top-ups      Does sponsor receive
-                                                     5% on every
-                                                     additional
-                                                     investment?
+                            11 Target authority      Who creates/changes
+                                                     targets, and can they
+                                                     change after period
+                                                     begins?
 
-                            12 Payout authority      Who verifies,
-                                                     approves and marks
-                                                     payouts as paid? Can
-                                                     Admin do all stages,
-                                                     or is Super Admin
-                                                     approval required?
+                            12 Payout verifier       Which role verifies
+                                                     payout calculations?
 
-                            13 Payout timing         Weekly, monthly, on
-                                                     demand or another
-                                                     schedule?
+                            13 Payout approver       Which role approves
+                                                     payout
+                                                     batches/transactions?
 
-                            14 EBP/CBP direct rate   What exact direct
-                                                     commission rates
-                                                     apply to EBP and CBP?
+                            14 Payment executor      Which role records a
+                                                     payout as paid?
+
+                            15 Separation of duties  Must verification,
+                                                     approval and payment
+                                                     execution always be
+                                                     performed by different
+                                                     people?
+
+                            16 Payout schedule       Weekly, monthly, on
+                                                     demand or manually
+                                                     initiated?
+
+                            17 Partial payouts       Are partial payouts
+                                                     permitted?
+
+                            18 Payment methods       Which customer payment
+                                                     methods must be
+                                                     recorded?
+
+                            19 Verification evidence What proof/reference is
+                                                     mandatory for each
+                                                     method?
+
+                            20 Payment gateway       Is integration
+                                                     required, or is
+                                                     office-recorded payment
+                                                     with manual
+                                                     verification
+                                                     sufficient?
+
+                            21 EMI                   Record instalments
+                                                     only, or calculate EMI,
+                                                     interest, penalties and
+                                                     late fees?
+
+                            22 Unpaid commission on  How are generated,
+                               cancellation          verified, approved or
+                                                     payable but unpaid
+                                                     commissions treated?
+
+                            23 Refund deductions     Are GST/government fee
+                                                     deductions actual
+                                                     collected amounts or
+                                                     predefined values?
+
+                            24 Refund approval       Which role approves
+                                                     cancellations and
+                                                     refunds?
+
+                            25 Partial refunds       Can refunds be
+                                                     disbursed in multiple
+                                                     transactions?
+
+                            26 Investor top-ups      Does 5% apply to every
+                                                     additional investment?
+
+                            27 Investor commission   Gross investment or net
+                               base                  verified amount
+                                                     received?
+
+                            28 Investor              What happens to sponsor
+                               refund/reversal       commission if
+                                                     investment is
+                                                     refunded/reversed?
+
+                            29 Investor sponsor      Is sponsor fixed at
+                                                     registration, and can
+                                                     investor have multiple
+                                                     sponsors?
+
+                            30 Financial visibility  Which associate ranks
+                                                     may view which downline
+                                                     summaries?
+
+                            31 Office visibility     Which office roles can
+                                                     see all customer,
+                                                     investor, payment and
+                                                     payout information?
+
+                            32 Rounding              What precision and
+                                                     rounding mode apply to
+                                                     commission/refund
+                                                     calculations?
+
+                            33 Accounting boundary   Is CRM the company
+                                                     accounting system of
+                                                     record, or does it
+                                                     track CRM-side
+                                                     collections, commission
+                                                     liabilities, refunds
+                                                     and payouts while
+                                                     accounting remains
+                                                     elsewhere?
 
 ---
 
-## 15. Mandatory Financial Test Cases
-
-Demonstrate these cases with calculation breakdowns and audit history:
-
-1.  PA sells a plot: direct 4% commission.
-2.  PA sells under SPA: PA direct 4%, SPA leadership 2%, subject to
-    eligibility.
-3.  Sales under TM, AGM, BM, RBM, ZBM and higher ranks.
-4.  Missing rank in the upline.
-5.  Associate promoted after a booking.
-6.  Customer makes partial payments.
-7.  Customer completes full payment.
-8.  Customer payment is rejected or reversed.
-9.  Booking is cancelled before commission approval.
-10. Booking is cancelled after commission has been paid.
-11. Associate reaches 100% target and becomes incentive-eligible.
-12. Investor makes a verified investment.
-13. Investor payment remains pending/unverified.
-14. Payout is verified, approved and paid.
-15. Duplicate payment or duplicate commission-generation request.
-16. Two office users attempt to approve the same payout simultaneously.
-
-**Expected evidence:** Each test must show source transaction,
-commission base, applicable rate, calculation, beneficiary, status and
-audit history.
-
-## 16. Recommended Development Sequence
-
-    Order Development work                        Priority
+The approved direct/leadership structure, all-upline principle, final
+all-inclusive plot price as commission base, and full-price calculation
+regardless of instalments are defined in this plan. Do not reopen these
+rules without an explicit business change.
 
 ---
 
-        1 Finalise financial calculation rules    Critical
-        2 Commission calculation engine           Critical
-        3 Direct and leadership commission        Critical
-        4 Commission statements                   High
-        5 Incentive calculation                   High
-        6 Investor sponsor commission             High
-        7 Payout workflow and approvals           Critical
-        8 Accounts and financial ledger           Critical
-        9 Cancellation and refund calculations    Critical
-       10 Financial reports and reconciliation    High
-       11 Audit trail and permissions             Critical
-       12 End-to-end UAT and financial sign-off   Critical
+# 15. Development Order and Monitoring
 
-## 17. Message to Send the Developer
+---
 
-Hi,
+Order Part Priority Required review
+evidence
 
-We are starting **Phase 2 of Signature Developers CRM**. Phase 1 coding
-is complete. Phase 2 is focused on completing the entire financial
-calculation system, especially commission calculation, commission
-management, payout management, accounts, refunds and financial
-reporting.
+---
 
-This is the most critical part of the CRM. Please treat financial
-accuracy and transaction traceability as the highest priorities.
+1 2A --- Financial Critical Schema, migrations,
+foundation and policy register,
+rules permission matrix
 
-### 1. Commission Calculation Engine
+2 2B --- Commission Critical Calculation examples,
+calculation snapshots,
+engine duplicate/concurrency
+tests
 
-Implement automatic commission calculations based on the approved
-company commission structure:
+3 2C --- Statements High Reconciled statements,
+and incentives approved incentive
+rules and tests
 
-- PA: 4% direct
-- SPA: 6% direct + 2% leadership
-- TM: 7% direct + 1% leadership
-- AGM: 8% direct + 1% leadership
-- BM: 8.50% direct + 0.50% leadership
-- RBM: 8.75% direct + 0.25% leadership
-- ZBM: 9% direct + 0.25% leadership
-- EBP: Direct commission as per company policy + 0.25% leadership
-- CBP: Direct commission as per company policy + 0.25% leadership
+4 2D --- Customer Critical Payment lifecycle,
+accounts and verification, balances
+payment ledger and RLS tests
 
-These rates must be configurable from Super Admin settings.
+5 2E --- Payout Critical Approval workflow,
+management payout batch, proof and
+concurrency tests
 
-### 2. Leadership Commission
+6 2F --- Critical Refund breakdowns,
+Cancellations, reversal tests and
+refunds and verified-investment
+investor tests
+commission
 
-The system must automatically identify eligible uplines using the
-permanent referral/sponsor hierarchy and calculate leadership commission
-according to the approved rules.
+7 2G --- Reports, Critical Reconciled exports,
+reconciliation end-to-end tests and
+and UAT sign-off
 
-Do not assume missing-rank or inactive-upline logic. Keep these rules
-configurable after client approval.
+---
 
-### 3. Individual Sales Incentive
+## 15.1 Required handover at the end of each part
 
-Implement the ₹3,000 incentive per eligible plot when an associate
-achieves 100% of their individual sales target.
+The coding agent must provide: 1. What was implemented. 2. Existing
+code/schema reused. 3. Files and migrations changed. 4. API routes added
+or changed. 5. Tables, constraints, indexes, RLS and grants changed. 6.
+Authorization rules implemented. 7. Tests added and exact results. 8.
+Known limitations and unresolved decisions. 9. Manual verification
+steps. 10. Whether the part is ready for review or blocked.
 
-The eligible plot definition and exact incentive-period calculation must
-be confirmed before final implementation.
+Do not begin a dependent part until the current part's acceptance
+criteria pass unless the project owner explicitly approves parallel
+work.
 
-### 4. Commission Management
+## 15.2 Git and deployment discipline
 
-Create a complete commission module with direct commission, leadership
-commission, individual sales incentive, investor sponsor commission,
-booking-wise calculation details, associate-wise statements,
-pending/approved/paid amounts, search, filters, exports and
-adjustment/reversal history.
+- Work on the designated development branch.
+- Keep changes scoped to one Phase 2 part at a time.
+- Do not deploy unfinished financial functionality to production.
+- Apply migrations to a development Supabase project first.
+- Verify migrations against a clean/local database and development
+  database.
+- Never run destructive production migrations without explicit
+  approval and a backup/recovery plan.
+- Keep production and staging data isolated.
+- Do not use real customer financial data in local test fixtures.
+- Store secrets in environment variables; never commit them.
 
-### 5. Payout Management
+---
 
-Implement the complete workflow:
+# 16. Testing Strategy
 
-**Generated → Verified → Approved → Payable → Paid.**
+## Unit tests
 
-Record payment reference, date, proof, approver and person who processed
-the payment. Do not allow deletion or silent modification of completed
-payout records.
+Test: - Direct commission rate lookup. - Leadership commission rate
+lookup. - Full hierarchy traversal. - Final-price commission base. -
+Full-price calculation regardless of instalment amount. - Rank and rate
+snapshot behavior. - Commission rounding. - Incentive calculation under
+approved rules. - Refund breakdown. - Investor sponsor commission. -
+Status transition validation.
 
-### 6. Accounts and Financial Ledger
+## Database integration tests
 
-Track verified customer collections, booking payments, EMI, outstanding
-balances, receipts, refunds, commission liabilities and payouts.
+Test: - Migration application and ordering. - Foreign keys and
+uniqueness constraints. - RLS with real authenticated users. - Associate
+hierarchy reads. - Commission creation and persistence. - Snapshot
+immutability. - Payment recording and verification. - Payout approval
+and settlement. - Reversal and adjustment transactions. - Audit
+protection. - Concurrent operations and idempotency.
 
-Every transaction must be linked to its original customer, booking,
-project and associate.
+## API and end-to-end tests
 
-### 7. Cancellation and Refund
+Test complete workflows: - Admin records a customer payment and another
+authorised user verifies it. - Booking reaches the approved commission
+event. - PA direct commission and all eligible upline commissions are
+generated. - Associate views their commission statement. - Office user
+verifies and approves commission. - Payout batch is created and
+processed. - Payment proof is recorded. - Cancellation and refund are
+processed. - Investor payment is verified and sponsor commission
+generated. - Unauthorised associate attempts to access another
+associate's financial records. - User attempts to approve their own
+payout. - Duplicate and concurrent requests are safely rejected or
+reconciled.
 
-Implement the approved refund formula:
+## Quality gates
 
-**Refund = Amount Paid − Commission − GST − Government Fee.**
+Before marking a part complete, run relevant: - Unit tests. - Database
+integration tests. - API/E2E tests. - TypeScript typecheck. - Lint. -
+Production build. - Migration validation. - RLS/authorization tests. -
+`git diff --check`.
 
-Preserve all original booking and payment history. Commission already
-paid must not be clawed back on later cancellation, as per the existing
-company policy.
+Report actual results. Do not claim a test passed if it was not run.
 
-### 8. Investor Sponsor Commission
+---
 
-Sponsor receives 5% of an investor's investment after the company
-receives and verifies the payment. This commission must appear
-separately and follow the normal payout workflow.
+# 17. Phase 2 Final Acceptance Criteria
 
-### 9. Financial Dashboard and Reports
+Phase 2 is not complete merely because screens or endpoints exist. It
+can be accepted only when:
 
-Create reports for total sales and verified collections, outstanding
-customer payments, commission generated/pending/payable/paid, rank-wise
-and associate-wise commission, project-wise financial performance,
-investor sponsor commission, refunds/cancellations and payout history.
-
-### 10. Security and Audit
-
-Every financial calculation, rate change, approval, rejection,
-adjustment and payout must be recorded in an audit trail.
-
-Associates must not be able to edit their commission rates, approve
-their own payouts or access unauthorised financial records.
-
-### 11. Important Development Instruction
-
-Please do not hard-code financial formulas into individual pages. Build
-one central commission calculation engine and use it across dashboards,
-statements, reports and payout screens.
-
-Before implementation, share the calculation formula and sample outputs
-for client approval. Any unresolved business rule must be listed for
-clarification instead of being assumed.
-
-We will conduct end-to-end financial testing before accepting Phase 2.
-
-## 18. Phase 2 Acceptance Criteria
-
-Phase 2 is not complete merely because the screens are visible. It can
-be accepted only when:
-
-- All commission rates match the approved company structure.
-- Direct and leadership calculations produce approved results.
-- Incentive calculations follow the signed-off eligibility rule.
+- Direct commission uses final agreed all-inclusive plot price.
+- Direct seller receives approved direct rate.
+- Every eligible upline in sponsor chain receives approved leadership
+  rate.
+- AGM → TM → SPA → PA produces the documented breakdown.
+- Rank, hierarchy, rate, base and formula snapshots are preserved.
+- Customer instalment patterns do not change the full-price commission
+  base.
+- No unresolved rank, eligibility or payout rule is silently assumed.
+- Commission statements reconcile with commission records.
+- Incentives follow approved target and eligibility rules.
 - Investor sponsor commission is generated only after verified
-  investment.
-- Commission statements reconcile with calculation records.
-- Payouts follow the authorised workflow and retain proof.
-- Customer collections, refunds and commission liabilities reconcile
-  with the ledger.
+  eligible investment.
+- Payouts follow approved verification/approval/payment workflow.
+- No user can approve their own payout.
+- Partial payouts, if enabled, preserve remaining payable amount.
+- Customer collections, outstanding balances, refunds and commission
+  liabilities reconcile.
 - Cancellation and reversal cases preserve financial history.
-- Role permissions are enforced server-side.
-- Duplicate requests and concurrent approvals do not create duplicate
-  financial entries.
-- All mandatory test cases pass.
-- The client signs off on sample calculations and end-to-end UAT.
+- Duplicate requests and concurrent approvals cannot create duplicate
+  entries.
+- Permissions are enforced server-side and verified against the
+  database.
+- Reports and exports reconcile with underlying transactions.
+- Audit history is complete and protected against unauthorised
+  modification/deletion.
+- Mandatory unit, integration, API and E2E tests pass.
+- Finance/business owners approve sample calculations.
+- End-to-end UAT and final Phase 2 sign-off are recorded.
 
-**Final rule:** No unresolved financial formula should be silently
-decided by the developer. Every open business rule must be clarified and
-approved before production use.
+---
+
+# 18. Instructions to the Coding Agent
+
+You are implementing Phase 2 of Signature Developers CRM.
+
+Before writing code:
+
+1.  Read `AGENTS.md`, `README.md`, `Phase_1_Plan.md`, `Phase_2_Plan.md`
+    and `TechStack.md`.
+2.  Inspect repository, migrations, schema, APIs, services,
+    authorization helpers and tests.
+3.  Produce a concise gap analysis showing what Phase 1 already provides
+    and what Phase 2 must add.
+4.  Identify existing booking, payment, contribution, customer, investor
+    and hierarchy structures before creating new ones.
+5.  Identify contradictions between current code and this plan. Do not
+    silently overwrite working Phase 1 behavior.
+6.  List unresolved decisions that affect the requested part.
+7.  Propose database/API design for the current part before
+    implementation.
+
+During implementation:
+
+- Work only on the requested Phase 2 part.
+- Do not implement all Phase 2 modules in one task.
+- Reuse existing code and conventions.
+- Do not rewrite working Phase 1 systems without documented reason and
+  approval.
+- Do not invent rates, financial policies, eligibility rules or
+  approval authority.
+- Never trust client-supplied financial amounts, rates, rank,
+  hierarchy, sponsor, beneficiary, approval status or actor identity
+  when these can be derived from trusted records.
+- Keep financial calculations centralized and server-side.
+- Preserve immutable calculation and transaction history.
+- Use database transactions, constraints and idempotency for financial
+  writes.
+- Enforce authorization in server-side code and database policies.
+- Keep implementation as simple as possible while meeting correctness,
+  security and audit requirements.
+- Do not add unnecessary services, queues, Redis, Kafka,
+  microservices, event sourcing or accounting abstractions without a
+  demonstrated requirement.
+- Do not build frontend functionality during a backend-only task.
+- Do not mark a feature complete based only on mocks or unit tests
+  when database integration is required.
+
+At the end of the task, provide the handover evidence listed in Section
+15.1 and report blockers honestly.
+
+**Final implementation rule:** Financial formulas and policies must
+match the approved rules in this document. If a required rule is
+unresolved, stop the affected production behavior, explain the missing
+decision and request approval. Do not guess.
