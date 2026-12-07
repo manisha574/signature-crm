@@ -19,7 +19,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .select("id,applicant_auth_user_id,status,joining_method,proposed_rank,proposed_office_role").maybeSingle();
   if (update.error) return jsonError("DECISION_FAILED", "Unable to record the decision.", 500);
   if (!update.data) return jsonError("ALREADY_DECIDED", "This registration has already been decided.", 409);
-  const nextAccountStatus = body.data.decision === "APPROVED" ? "INVITED" : "REJECTED";
+  const accountState = await admin.from("accounts").select("password_set_at").eq("auth_user_id", update.data.applicant_auth_user_id).maybeSingle();
+  if (accountState.error) return jsonError("ACCOUNT_LOOKUP_FAILED", "Unable to load the applicant account.", 500);
+  const nextAccountStatus = body.data.decision === "APPROVED" ? accountState.data?.password_set_at ? "ACTIVE" : "INVITED" : "REJECTED";
   const account = await admin.from("accounts").update({ account_status: nextAccountStatus })
     .eq("auth_user_id", update.data.applicant_auth_user_id).select("id").maybeSingle();
   if (account.error) return jsonError("ACCOUNT_UPDATE_FAILED", "Unable to update the applicant account.", 500);

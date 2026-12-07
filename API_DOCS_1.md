@@ -132,6 +132,7 @@ Super Admin receives all configured permissions. Admin receives operational acco
 | PATCH    | `/api/v1/accounts/:id/status`                  | `users.suspend`                     | implemented         |
 | GET/POST | `/api/v1/associate-registrations`              | registrations/associate permissions | implemented/partial |
 | POST     | `/api/v1/associate-registrations/:id/decision` | `registrations.approve`             | implemented/partial |
+| POST/GET/PUT | `/api/v1/associate-joining-links`           | `associates.create` / public token  | implemented/partial |
 | GET      | `/api/v1/relationships`                        | `associates.view_downline`          | implemented         |
 | POST/GET | `/api/v1/customer-bookings`                    | customer create/registration view   | implemented/partial |
 | POST     | `/api/v1/customer-bookings/:id/decision`       | `registrations.approve`             | implemented/partial |
@@ -410,6 +411,12 @@ or:
 `decision` is required and must be `APPROVED` or `REJECTED`. `rejectionReason` is required only for rejection and is 1–500 characters. The update condition includes `status=PENDING`, so concurrent/duplicate decisions cannot overwrite the first committed decision. Success `200` returns the updated registration summary. Side effects include account status update, relationship status update, and `ASSOCIATE_REGISTRATION_APPROVED` or `ASSOCIATE_REGISTRATION_REJECTED` audit event. Errors: `400 INVALID_REQUEST`, `409 ALREADY_DECIDED`, `500 DECISION_FAILED`, `500 ACCOUNT_UPDATE_FAILED`, `500 SPONSORSHIP_UPDATE_FAILED`, plus auth/permission errors.
 
 ## Relationships
+
+### Dashboard joining links
+
+`POST /api/v1/associate-joining-links` requires an authenticated Associate with permission to recruit at least one lower rank. It returns a persistent sponsor-bound token, expiry, and a frontend path such as `/join?token=...`. `GET /api/v1/associate-joining-links?token=...` is public and returns the sponsor's display name, SG ID, username, rank, expiry, and allowed lower ranks. `PUT /api/v1/associate-joining-links?token=...` accepts the applicant's `{ email, displayName, mobile, proposedRank, applicantDetails, declarationAccepted }`, derives the sponsor from the link, creates a pending Associate registration/account/invitation, and returns the registration, SG ID, username, and password-setup token. The applicant cannot submit sponsor data.
+
+Pending Associates may set their password through the invitation endpoint and log in, but backend permissions expose only `dashboard.view` until Admin or Super Admin approval. Approval changes a password-completed pending account directly to `ACTIVE`; otherwise it becomes `INVITED` and waits for password setup.
 
 ### `GET /api/v1/relationships`
 

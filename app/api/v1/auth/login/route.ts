@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   const admin = createSupabaseAdminClient();
   if (!identifier.includes("@")) {
     const lookup = await admin.from("accounts").select("auth_user_id,office_role,account_status").ilike("username", identifier).maybeSingle();
-    if (lookup.error || !lookup.data || lookup.data.office_role === "SUPER_ADMIN" || !["ACTIVE", "RESTRICTED"].includes(lookup.data.account_status)) return jsonError("INVALID_CREDENTIALS", "Invalid credentials.", 401);
+    if (lookup.error || !lookup.data || lookup.data.office_role === "SUPER_ADMIN" || !["ACTIVE", "RESTRICTED", "PENDING_APPROVAL"].includes(lookup.data.account_status)) return jsonError("INVALID_CREDENTIALS", "Invalid credentials.", 401);
     const authUser = await admin.auth.admin.getUserById(lookup.data.auth_user_id);
     if (authUser.error || !authUser.data.user.email) return jsonError("INVALID_CREDENTIALS", "Invalid credentials.", 401);
     loginEmail = authUser.data.user.email;
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   if (error || !data.session) return jsonError("INVALID_CREDENTIALS", "Invalid credentials.", 401);
 
   const account = await admin.from("accounts").select("account_status").eq("auth_user_id", data.user.id).maybeSingle();
-  if (account.error || !account.data || !["ACTIVE", "RESTRICTED"].includes(account.data.account_status)) {
+  if (account.error || !account.data || !["ACTIVE", "RESTRICTED", "PENDING_APPROVAL"].includes(account.data.account_status)) {
     await supabase.auth.signOut();
     return jsonError("ACCOUNT_INACTIVE", "This account cannot access the application.", 403);
   }

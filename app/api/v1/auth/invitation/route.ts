@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   if (invitation.error || !invitation.data) return jsonError("INVALID_INVITATION", "This invitation is invalid.", 400);
   if (invitation.data.used_at || invitation.data.revoked_at || new Date(invitation.data.expires_at) <= new Date()) return jsonError("INVITATION_EXPIRED", "This invitation is no longer valid.", 400);
   const account = invitation.data.accounts as unknown as { auth_user_id: string; account_status: string; account_type: string };
-  if (account.account_status !== "INVITED") return jsonError("INVITATION_NOT_READY", "This invitation is not ready for password setup.", 409);
+  if (!["INVITED", "PENDING_APPROVAL"].includes(account.account_status)) return jsonError("INVITATION_NOT_READY", "This invitation is not ready for password setup.", 409);
 
   const consumedAt = new Date().toISOString();
   const consumed = await admin.from("invitations").update({ used_at: consumedAt }).eq("id", invitation.data.id).is("used_at", null).is("revoked_at", null).select("id").maybeSingle();
@@ -25,8 +25,8 @@ export async function POST(request: Request) {
     await admin.from("invitations").update({ used_at: null }).eq("id", invitation.data.id).eq("used_at", consumedAt).is("revoked_at", null);
     return jsonError("PASSWORD_SETUP_FAILED", "Password setup failed.", 400);
   }
-  const accountStatus = account.account_type === "ASSOCIATE" ? "RESTRICTED" : "ACTIVE";
-  await admin.from("accounts").update({ account_status: accountStatus }).eq("id", invitation.data.account_id).eq("account_status", "INVITED");
+  const accountStatus = account.account_status === "PENDING_APPROVAL" ? "PENDING_APPROVAL" : account.account_type === "ASSOCIATE" ? "RESTRICTED" : "ACTIVE";
+  await admin.from("accounts").update({ account_status: accountStatus, password_set_at: new Date().toISOString() }).eq("id", invitation.data.account_id).in("account_status", ["INVITED", "PENDING_APPROVAL"]);
   await writeAudit("INVITATION_CONSUMED", null, account.auth_user_id, { invitationId: invitation.data.id });
   return jsonSuccess({ accountId: invitation.data.account_id, accountStatus });
 }
