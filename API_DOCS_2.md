@@ -638,3 +638,109 @@ The following endpoints are intentionally not part of this document because they
 - Financial dashboards and exports
 
 Those workflows require later Phase 2 modules and additional confirmed business policies.
+
+---
+
+# Phase 2B Commission Calculation APIs
+
+Phase 2B calculates direct and leadership commission from an approved, verified booking and an active configuration version. The engine stores the final-price, rate, rank, seller, and hierarchy snapshots used at calculation time.
+
+## PATCH `/api/v1/financial/bookings/:id/final-price`
+
+Sets the canonical final agreed selling price for a booking. Only Super Admin can perform this foundation operation.
+
+```http
+PATCH http://localhost:3000/api/v1/financial/bookings/{bookingId}/final-price
+Content-Type: application/json
+```
+
+Body:
+
+```json
+{
+  "finalAgreedPricePaise": "100000000"
+}
+```
+
+The value must be a positive integer string. The booking must later be approved and payment verified before commission generation.
+
+Success: `200 OK`
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "booking-uuid",
+    "final_agreed_price_paise": 100000000,
+    "booking_status": "APPROVED",
+    "payment_status": "VERIFIED"
+  },
+  "error": null,
+  "meta": {}
+}
+```
+
+## POST `/api/v1/financial/commissions/calculations`
+
+Generates one direct entitlement and one leadership entitlement for each active upline with an approved leadership rate.
+
+```http
+POST http://localhost:3000/api/v1/financial/commissions/calculations
+Content-Type: application/json
+```
+
+Body:
+
+```json
+{
+  "bookingId": "booking-uuid",
+  "configurationVersion": "commission-v1",
+  "formulaVersion": "commission-formula-v1"
+}
+```
+
+Requirements:
+
+- Caller is Super Admin.
+- Booking status is `APPROVED`.
+- Payment status is `VERIFIED`.
+- Final agreed price is set.
+- Direct seller is an active Associate.
+- Configuration version is active.
+- Direct seller has an approved direct rate.
+- All existing active upline relationships resolve to active accounts. Inactive-upline handling is intentionally blocked pending business approval.
+
+Success: `201 Created`. The response contains the calculation header and its `commission_entitlements`.
+
+Important errors:
+
+| Status | Code | Meaning |
+|---:|---|---|
+| 400 | `BOOKING_NOT_QUALIFIED` | Booking is not approved and verified |
+| 400 | `FINAL_PRICE_REQUIRED` | Final agreed price is missing |
+| 400 | `CONFIGURATION_NOT_ACTIVE` | Configuration version is not active |
+| 400 | `DIRECT_RATE_NOT_APPROVED` | Direct seller rate is unresolved, including EBP/CBP |
+| 400 | `INACTIVE_UPLINE_POLICY_PENDING` | Upline policy has not been approved |
+| 409 | `COMMISSION_ALREADY_GENERATED` | Same booking/formula/configuration was already calculated |
+
+The database function and unique constraints prevent duplicate calculation requests. Payout and payment eligibility are separate later workflows.
+
+## POST `/api/v1/financial/commissions/preview`
+
+Returns a read-only commission breakdown without creating calculation or entitlement records.
+
+```http
+POST http://localhost:3000/api/v1/financial/commissions/preview
+Content-Type: application/json
+```
+
+Body:
+
+```json
+{
+  "bookingId": "booking-uuid",
+  "configurationVersion": "commission-v1"
+}
+```
+
+The same booking, seller, final-price, active-configuration, and direct-rate rules as calculation generation apply. The response includes `commissionBasePaise`, `hierarchySnapshot`, and `entitlements`. A preview does not create audit or financial records.

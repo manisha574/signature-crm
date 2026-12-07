@@ -48,3 +48,4 @@ next-env.d.ts
 # local Supabase CLI state and generated development metadata
 /supabase/.branches/
 /supabase/.temp/
+/PHASE_2_REMAINING_WORK.md
