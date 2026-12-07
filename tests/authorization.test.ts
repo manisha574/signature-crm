@@ -9,6 +9,7 @@ import {
 } from "@/src/config/authorization/authorization";
 import { generateUsername } from "@/src/lib/auth/username";
 import { contributionForBooking, isJoiningRequirementMet, minimumBookingAmount, restrictedPermissionsAllowed } from "@/src/lib/auth/joining";
+import { pendingPermissionsAllowed } from "@/src/lib/auth/joining";
 describe("authorization configuration", () => {
   it("is internally valid", () =>
     expect(validateAuthorizationConfig()).toEqual([]));
@@ -83,6 +84,11 @@ describe("joining contribution rules", () => {
   it("restricts incomplete customer-reference associates", () => {
     expect(restrictedPermissionsAllowed("customers.create")).toBe(true);
     expect(restrictedPermissionsAllowed("reports.view")).toBe(false);
+  });
+  it("allows only dashboard access before approval", () => {
+    expect(pendingPermissionsAllowed("dashboard.view")).toBe(true);
+    expect(pendingPermissionsAllowed("customers.create")).toBe(false);
+    expect(pendingPermissionsAllowed("associates.create")).toBe(false);
   });
   it("uses the configured minimum booking amount with a safe default", () => {
     expect(minimumBookingAmount()).toBe(11000);
