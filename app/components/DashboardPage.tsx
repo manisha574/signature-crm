@@ -11,6 +11,7 @@ import SectionCard from "./SectionCard";
 import { Icon } from "./icons";
 import { ActivitiesSection, ApprovalsSection, AssociateCreationSection, HierarchyCountsSection, OfficeOverviewSection, ProjectOverviewSection, QuickActionPanel, SalesChartSection, SalesProgressSection, TeamHierarchySection } from "./RoleDashboardSections";
 import CustomerDashboardSections from "./CustomerDashboardSections";
+import AssociateJoiningLinkPanel from "./AssociateJoiningLinkPanel";
 
 function sectionIsVisible(section: DashboardSection, config: DashboardConfig) {
   return !section.requires || config.permissions[section.requires];
@@ -100,6 +101,7 @@ export default function DashboardPage({ config }: { config: DashboardConfig }) {
   return (
     <div className="space-y-5">
       <WelcomeBanner user={config.user} welcome={config.welcome} showMagicLink={config.role === "admin" || config.role === "super-admin"} />
+      {(config.role === "spa" || config.role === "tm") && <AssociateJoiningLinkPanel />}
       {stats.length > 0 && (
         <section aria-label={dashboardCopy.dashboard.statistics} className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-[repeat(var(--stat-count),minmax(0,1fr))]" style={{ "--stat-count": stats.length } as React.CSSProperties}>
           {stats.map((stat) => <StatCard key={stat.label} stat={stat} compact={stats.length > 4} />)}

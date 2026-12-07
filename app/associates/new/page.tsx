@@ -3,8 +3,8 @@ import Link from "next/link";
 import AddAssociateForm from "../../components/associates/AddAssociateForm";
 import DashboardShell from "../../components/DashboardShell";
 import NoAccess from "../../components/NoAccess";
-import { mockAssociateProjects, mockAssociateRanks } from "../../lib/associate-form-data";
-import { getAssociateCreationDashboardConfig } from "../../lib/associate-access";
+import { mockAssociateProjects } from "../../lib/associate-form-data";
+import { getAssociateCreatorContext } from "../../lib/associate-access";
 
 export const metadata: Metadata = {
   title: "Associate Joining Form | Signature Developers CRM",
@@ -14,12 +14,9 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export default async function NewAssociatePage() {
-  const config = await getAssociateCreationDashboardConfig();
-  if (!config) return <NoAccess />;
-  const canCreateInOfficeAssociate = config.role === "admin" || config.role === "super-admin";
-  const rankOptions = canCreateInOfficeAssociate
-    ? mockAssociateRanks
-    : mockAssociateRanks.filter((rank) => rank.value !== "IN_OFFICE_ASSOCIATE");
+  const context = await getAssociateCreatorContext();
+  if (!context) return <NoAccess />;
+  const { config, sponsor, rankOptions, canCreateInOfficeAssociate } = context;
 
   return (
     <DashboardShell config={config}>
@@ -35,10 +32,10 @@ export default async function NewAssociatePage() {
         </nav>
         <header>
           <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Associate Joining Form</h1>
-          <p className="mt-1.5 text-sm text-slate-600 sm:text-base">Complete the Associate joining details and select a registration method.</p>
+          <p className="mt-1.5 text-sm text-slate-600 sm:text-base">Complete the Associate joining details and submit the registration for approval.</p>
         </header>
         <AddAssociateForm
-          sponsor={null}
+          sponsor={sponsor}
           rankOptions={rankOptions}
           canCreateInOfficeAssociate={canCreateInOfficeAssociate}
           projects={mockAssociateProjects}

@@ -97,9 +97,10 @@ export type AccountDetails = AccountSummary & {
 };
 
 export type InvitationAccount = {
-  sg_id: string;
+  sg_id: string | null;
   username: string | null;
   display_name: string;
+  associate_rank: string | null;
   account_status: string;
 };
 
@@ -107,6 +108,33 @@ export type ValidatedInvitation = {
   invitationId: string;
   expiresAt: string;
   account: InvitationAccount;
+};
+
+export type AssociateJoiningLink = {
+  linkId: string;
+  token: string;
+  path: string;
+  expiresAt: string;
+};
+
+export type ValidatedAssociateJoiningLink = {
+  linkId: string;
+  expiresAt: string;
+  sponsor: { displayName: string; sgId: string | null; username: string | null; rank: string | null };
+  allowedRanks: string[];
+};
+
+export type CurrentIdentity = {
+  id: string;
+  auth_user_id: string;
+  sg_id: string | null;
+  account_type: string;
+  office_role: string | null;
+  associate_rank: string | null;
+  account_status: string;
+  display_name: string | null;
+  mobile: string | null;
+  permissions: string[];
 };
 
 function isApiEnvelope<T>(value: unknown): value is ApiEnvelope<T> {
@@ -155,9 +183,32 @@ async function getJson<T>(path: string): Promise<T> {
   return envelope.data;
 }
 
+async function putJson<T>(path: string, body: unknown): Promise<T> {
+  const response = await fetch(path, {
+    method: "PUT",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const payload: unknown = await response.json().catch(() => null);
+  const envelope = isApiEnvelope<T>(payload) ? payload : null;
+  if (!response.ok || !envelope?.success) {
+    const error = envelope?.error;
+    const code = typeof error === "object" && error !== null && typeof error.code === "string" ? error.code : "REQUEST_FAILED";
+    const message = typeof error === "object" && error !== null && typeof error.message === "string" ? error.message : typeof error === "string" ? error : "The request could not be completed.";
+    throw new ApiError(response.status || 500, code, message);
+  }
+  if (envelope.data === null) throw new ApiError(500, "INVALID_RESPONSE", "The server returned an invalid response.");
+  return envelope.data;
+}
+
 export function getAssociateRegistrations(status?: "PENDING" | "APPROVED" | "REJECTED") {
   const query = status ? `?status=${status}` : "";
   return getJson<AssociateRegistration[]>(`/api/v1/associate-registrations${query}`);
+}
+
+export function getMyIdentity() {
+  return getJson<CurrentIdentity>("/api/v1/me");
 }
 
 export function getAccounts() {
@@ -185,6 +236,25 @@ export function acceptInvitation(token: string, password: string) {
 
 export function resendInvitation(accountId: string) {
   return postJson<{ invitationToken: string; expiresAt: string }>("/api/v1/auth/invitation/resend", { accountId });
+}
+
+export function createAssociateJoiningLink() {
+  return postJson<AssociateJoiningLink>("/api/v1/associate-joining-links", {});
+}
+
+export function getAssociateJoiningLink(token: string) {
+  return getJson<ValidatedAssociateJoiningLink>(`/api/v1/associate-joining-links?token=${encodeURIComponent(token)}`);
+}
+
+export function submitAssociateJoiningLink(token: string, input: {
+  email: string;
+  displayName: string;
+  mobile: string;
+  proposedRank: string;
+  applicantDetails: Record<string, unknown>;
+  declarationAccepted: true;
+}) {
+  return putJson<CreateAssociateRegistrationResult>(`/api/v1/associate-joining-links?token=${encodeURIComponent(token)}`, input);
 }
 
 export async function createAdminAccount(
