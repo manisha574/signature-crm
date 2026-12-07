@@ -9,7 +9,7 @@ import {
 } from "@/src/config/authorization/authorization";
 import { authorizeRequest } from "@/src/lib/auth/authorize";
 import { createSupabaseAdminClient } from "@/src/lib/auth/supabase";
-import { createInvitationToken } from "@/src/lib/auth/token";
+import { createInvitationToken, encryptInvitationToken } from "@/src/lib/auth/token";
 import { writeAudit } from "@/src/lib/auth/audit";
 import { generateUsername } from "@/src/lib/auth/username";
 import { jsonError, jsonSuccess } from "@/src/lib/http/response";
@@ -174,10 +174,12 @@ export async function POST(request: Request) {
   }
 
   const invitation = createInvitationToken();
+  const expiresAt = invitationExpiry();
   const invitationResult = await admin.from("invitations").insert({
     account_id: accountId,
     token_hash: invitation.hash,
-    expires_at: invitationExpiry(),
+    token_ciphertext: encryptInvitationToken(invitation.token),
+    expires_at: expiresAt,
     created_by_user_id: creator.auth_user_id,
   });
   if (invitationResult.error) {

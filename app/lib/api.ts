@@ -76,7 +76,12 @@ export type AssociateRegistration = {
 
 export type AssociateRegistrationDecisionResult = Pick<AssociateRegistration,
   "id" | "applicant_auth_user_id" | "status" | "joining_method" | "proposed_rank" | "proposed_office_role"
->;
+> & { invitationToken?: string; invitationExpiresAt?: string };
+
+export type LatestAssociateInvitation =
+  | { status: "NOT_AVAILABLE" }
+  | { status: "RECOVERY_REQUIRED"; registrationId: string; expiresAt: string; account: { display_name: string; sg_id: string | null; username: string | null } }
+  | { status: "READY"; registrationId: string; expiresAt: string; invitationToken: string; account: { display_name: string; sg_id: string | null; username: string | null } };
 
 export type AccountSummary = {
   id: string;
@@ -158,6 +163,10 @@ async function getJson<T>(path: string): Promise<T> {
 export function getAssociateRegistrations(status?: "PENDING" | "APPROVED" | "REJECTED") {
   const query = status ? `?status=${status}` : "";
   return getJson<AssociateRegistration[]>(`/api/v1/associate-registrations${query}`);
+}
+
+export function getLatestAssociateInvitation() {
+  return getJson<LatestAssociateInvitation>("/api/v1/associate-registrations/latest-invitation");
 }
 
 export function getAccounts() {

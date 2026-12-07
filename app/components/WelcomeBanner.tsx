@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { UserProfile } from "../lib/mock-data";
-import { getCurrentInvitationUrl, subscribeToInvitationUrl } from "../lib/invitation-memory";
+import { clearInvitationMemory, getCurrentInvitationUrl, retainInvitationToken, storeValidatedInvitationUrl, subscribeToInvitationUrl } from "../lib/invitation-memory";
+import { getLatestAssociateInvitation, validateInvitation } from "../lib/api";
 
 type WelcomeBannerProps = {
   user: UserProfile;
@@ -75,8 +76,13 @@ function ShareAction({
 
 export default function WelcomeBanner({ user, welcome, showMagicLink = false, invitationUrl }: WelcomeBannerProps) {
   const [copied, setCopied] = useState(false);
+  const [serverUrl, setServerUrl] = useState("");
+  const [invitationLoading, setInvitationLoading] = useState(false);
+  const [invitationError, setInvitationError] = useState("");
+  const [invitationDetails, setInvitationDetails] = useState("");
+  const [recoveryRequired, setRecoveryRequired] = useState(false);
   const memoryUrl = useSyncExternalStore(subscribeToInvitationUrl, getCurrentInvitationUrl, () => "");
-  const candidateUrl = invitationUrl || memoryUrl;
+  const candidateUrl = serverUrl || invitationUrl || memoryUrl;
   const hasInvitationUrl = isUsableInvitationUrl(candidateUrl);
   const url = hasInvitationUrl && candidateUrl ? candidateUrl : "";
   const message = url ? `Please complete your Associate registration using this link: ${url}` : "";
@@ -86,6 +92,64 @@ export default function WelcomeBanner({ user, welcome, showMagicLink = false, in
   const emailHref = url
     ? `mailto:?subject=${encodeURIComponent("Associate Registration Invitation")}&body=${encodedMessage}`
     : undefined;
+
+  const refreshInvitation = useCallback(async () => {
+    if (!showMagicLink) return;
+    setInvitationLoading(true);
+    setInvitationError("");
+    try {
+      const latest = await getLatestAssociateInvitation();
+      if (latest.status === "NOT_AVAILABLE") {
+        setServerUrl("");
+        setInvitationDetails("");
+        setRecoveryRequired(false);
+        clearInvitationMemory();
+        return;
+      }
+      const accountLabel = [latest.account.display_name, latest.account.sg_id, latest.account.username]
+        .filter(Boolean).join(" · ");
+      setInvitationDetails(`${accountLabel} · Expires ${new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(latest.expiresAt))}`);
+      if (latest.status === "RECOVERY_REQUIRED") {
+        setServerUrl("");
+        setRecoveryRequired(true);
+        clearInvitationMemory();
+        return;
+      }
+
+      const validated = await validateInvitation(latest.invitationToken);
+      if (validated.account.account_status !== "INVITED") {
+        setServerUrl("");
+        setRecoveryRequired(false);
+        return;
+      }
+      const invitation = new URL("/invitation", window.location.origin);
+      invitation.searchParams.set("token", latest.invitationToken);
+      const nextUrl = invitation.toString();
+      retainInvitationToken(latest.registrationId, latest.invitationToken);
+      storeValidatedInvitationUrl(latest.registrationId, nextUrl, validated.expiresAt);
+      setServerUrl(nextUrl);
+      setRecoveryRequired(false);
+    } catch {
+      setInvitationError("Could not refresh invitation details. Retry or use the Approved registrations page.");
+    } finally {
+      setInvitationLoading(false);
+    }
+  }, [showMagicLink]);
+
+  useEffect(() => {
+    if (!showMagicLink) return;
+    const initialRefresh = window.setTimeout(() => void refreshInvitation(), 0);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void refreshInvitation();
+    };
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      window.clearTimeout(initialRefresh);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [refreshInvitation, showMagicLink]);
 
   async function copyInvitationUrl() {
     if (!url || !navigator.clipboard) return;
@@ -150,8 +214,14 @@ export default function WelcomeBanner({ user, welcome, showMagicLink = false, in
             <ShareAction label="Email" icon="email" href={emailHref} tone="email" />
           </div>
           <p id="associate-invitation-hint" className="mt-1.5 text-[11px] leading-4 text-slate-600">
-            {url ? "Share this one-time invitation link with the applicant." : "Sharing is available after a valid invitation link is provided."}
+            {invitationLoading ? "Checking the latest approved Associate invitation…" : invitationError || (recoveryRequired
+              ? "An older invitation is active but its original link cannot be recovered. Use Resend Invitation from Approved registrations."
+              : url ? "Share this one-time invitation link with the applicant." : "Sharing is available after a valid invitation link is provided.")}
           </p>
+          {(invitationDetails || invitationError) && <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] leading-4 text-slate-600">
+            {invitationDetails && <span>{invitationDetails}</span>}
+            {invitationError && <button type="button" onClick={() => void refreshInvitation()} className="font-semibold text-blue-700 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Retry</button>}
+          </div>}
         </div>
       )}
     </section>

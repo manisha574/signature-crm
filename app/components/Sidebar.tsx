@@ -35,6 +35,7 @@ export default function Sidebar({ onNavigate, config, permissions, submenuPrefix
             const children = visibleChildren(item);
             const hasChildren = children.length > 0;
             const expanded = expansionOverride[item.id] ?? item.defaultExpanded ?? false;
+            const isActive = item.href === pathname || (item.id === "bookings" && pathname === "/bookings");
             if (hasChildren) {
               return (
                 <SidebarGroup
@@ -48,6 +49,7 @@ export default function Sidebar({ onNavigate, config, permissions, submenuPrefix
                   compact={config.showChildBullets ?? false}
                   onToggle={() => setExpansionOverride((previous) => ({ ...previous, [item.id]: !expanded }))}
                   onNavigate={onNavigate}
+                  activePath={pathname}
                 />
               );
             }
@@ -57,8 +59,8 @@ export default function Sidebar({ onNavigate, config, permissions, submenuPrefix
                 <a
                   href={item.href ?? "#"}
                   onClick={onNavigate}
-                  aria-current={item.href === pathname ? "page" : undefined}
-                  className={`flex ${config.showChildBullets ? "min-h-10 gap-3 px-3 text-sm" : "min-h-12 gap-4 px-3 text-[15px]"} items-center rounded-control transition-colors focus-visible:outline-offset-2 ${item.href === pathname ? "bg-primary font-semibold text-white shadow-sm" : "text-slate-100 hover:bg-white/10"}`}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`flex ${config.showChildBullets ? "min-h-10 gap-3 px-3 text-sm" : "min-h-12 gap-4 px-3 text-[15px]"} items-center rounded-control transition-colors focus-visible:outline-offset-2 ${isActive ? "bg-primary font-semibold text-white shadow-sm" : "text-slate-100 hover:bg-white/10"}`}
                 >
                   <Icon name={item.icon} className={config.showChildBullets ? "h-5 w-5 shrink-0" : "h-6 w-6 shrink-0"} />
                   <span>{item.label}</span>

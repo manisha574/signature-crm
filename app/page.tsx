@@ -146,6 +146,7 @@ import DashboardPage from "./components/DashboardPage";
 import DashboardShell from "./components/DashboardShell";
 import { dashboards } from "./lib/dashboards";
 import { resolveIdentity } from "@/src/lib/auth/identity";
+import PADashboard from "./components/pa/PADashboard";
 
 async function Dashboard() {
   await connection();
@@ -200,7 +201,7 @@ async function Dashboard() {
 
   return (
     <DashboardShell config={config}>
-      <DashboardPage config={config} />
+      {role === "pa" ? <PADashboard config={config} /> : <DashboardPage config={config} />}
     </DashboardShell>
   );
 }

@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   writeAudit: vi.fn(),
   generateUsername: vi.fn(),
   createInvitationToken: vi.fn(),
+  encryptInvitationToken: vi.fn(),
   inserts: [] as Array<{ table: string; value: unknown }>,
   deletes: [] as string[],
   failRegistrationSchema: false,
@@ -16,7 +17,7 @@ vi.mock("@/src/lib/auth/authorize", () => ({ authorizeRequest: mocks.authorizeRe
 vi.mock("@/src/lib/auth/supabase", () => ({ createSupabaseAdminClient: mocks.createSupabaseAdminClient }));
 vi.mock("@/src/lib/auth/audit", () => ({ writeAudit: mocks.writeAudit }));
 vi.mock("@/src/lib/auth/username", () => ({ generateUsername: mocks.generateUsername }));
-vi.mock("@/src/lib/auth/token", () => ({ createInvitationToken: mocks.createInvitationToken }));
+vi.mock("@/src/lib/auth/token", () => ({ createInvitationToken: mocks.createInvitationToken, encryptInvitationToken: mocks.encryptInvitationToken }));
 
 import { POST } from "@/app/api/v1/accounts/in-office-associate/route";
 
@@ -67,6 +68,7 @@ describe("POST /api/v1/accounts/in-office-associate", () => {
     });
     mocks.generateUsername.mockReset().mockReturnValue("Office.00002");
     mocks.createInvitationToken.mockReset().mockReturnValue({ token: "one-time-token", hash: "token-hash" });
+    mocks.encryptInvitationToken.mockReset().mockReturnValue("encrypted-token");
     mocks.writeAudit.mockReset().mockResolvedValue(undefined);
     mocks.createSupabaseAdminClient.mockReset().mockReturnValue(makeClient());
   });

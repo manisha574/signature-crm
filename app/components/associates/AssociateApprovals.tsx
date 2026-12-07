@@ -126,13 +126,13 @@ export default function AssociateApprovals() {
     setNotice("");
     setRetryInvitationId(null);
     try {
-      await decideAssociateRegistration(item.id, decision, reason);
+      const result = await decideAssociateRegistration(item.id, decision, reason);
       if (decision === "APPROVED") {
-        const retained = getRetainedInvitation(item.id);
-        if (!retained?.token) {
-          setNotice(`Registration ${item.id} approved. No invitation link is available in this tab. The original token may have been lost on refresh or expired; the resend endpoint requires an account ID that the approval response does not provide.`);
-        } else {
+        if (result.invitationToken) {
+          retainInvitationToken(item.id, result.invitationToken);
           await validateAndPublishInvitation(item.id);
+        } else {
+          setNotice(`Registration ${item.id} was approved, but the server did not return an invitation token. Use Resend Invitation in the Approved list to issue a fresh link.`);
         }
       } else {
         clearRetainedInvitation(item.id);

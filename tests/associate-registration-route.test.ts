@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   authorizeRequest: vi.fn(),
   createSupabaseAdminClient: vi.fn(),
   createInvitationToken: vi.fn(),
+  encryptInvitationToken: vi.fn(),
   writeAudit: vi.fn(),
   generateUsername: vi.fn(),
   creator: null as Record<string, unknown> | null,
@@ -13,7 +14,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/src/lib/auth/authorize", () => ({ authorizeRequest: mocks.authorizeRequest }));
 vi.mock("@/src/lib/auth/supabase", () => ({ createSupabaseAdminClient: mocks.createSupabaseAdminClient }));
-vi.mock("@/src/lib/auth/token", () => ({ createInvitationToken: mocks.createInvitationToken }));
+vi.mock("@/src/lib/auth/token", () => ({ createInvitationToken: mocks.createInvitationToken, encryptInvitationToken: mocks.encryptInvitationToken }));
 vi.mock("@/src/lib/auth/audit", () => ({ writeAudit: mocks.writeAudit }));
 vi.mock("@/src/lib/auth/username", () => ({ generateUsername: mocks.generateUsername }));
 
@@ -71,6 +72,7 @@ describe("POST /api/v1/associate-registrations", () => {
     mocks.failTable = null;
     mocks.authorizeRequest.mockReset().mockImplementation(async () => ({ identity: mocks.creator, response: null }));
     mocks.createInvitationToken.mockReset().mockReturnValue({ token: "one-time-token", hash: "token-hash" });
+    mocks.encryptInvitationToken.mockReset().mockReturnValue("encrypted-token");
     mocks.generateUsername.mockReset().mockReturnValue("New.000001");
     mocks.writeAudit.mockReset().mockResolvedValue(undefined);
     mocks.createSupabaseAdminClient.mockReset().mockReturnValue({
@@ -91,6 +93,7 @@ describe("POST /api/v1/associate-registrations", () => {
     expect(response.status).toBe(201);
     expect(body.success).toBe(true);
     expect(body.data.invitationToken).toBe("one-time-token");
+    expect(mocks.inserts.find((entry) => entry.table === "invitations")?.value).toMatchObject({ token_hash: "token-hash", token_ciphertext: "encrypted-token" });
     expect(mocks.inserts.find((entry) => entry.table === "accounts")?.value).toMatchObject({ associate_rank: "PA", account_status: "PENDING_APPROVAL" });
     expect(mocks.inserts.find((entry) => entry.table === "associate_registrations")?.value).toMatchObject({
       created_by_user_id: "creator-auth",
