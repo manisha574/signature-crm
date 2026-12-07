@@ -284,6 +284,61 @@ Status:
 | 409 | `FINANCIAL_CONFIG_VERSION_EXISTS` | Version already exists |
 | 500 | `FINANCIAL_CONFIG_CREATE_FAILED` | Database insert failed |
 
+## PATCH `/api/v1/financial/configurations/:id/status`
+
+Activates or retires a configuration. Only Super Admin can perform this operation. A configuration can move from `DRAFT` to `ACTIVE` or `RETIRED`, and from `ACTIVE` to `RETIRED`. Retired configurations are immutable. Only one configuration can be active at a time.
+
+### Full URL
+
+```http
+PATCH http://localhost:3000/api/v1/financial/configurations/{configurationId}/status
+```
+
+### Headers
+
+```http
+Content-Type: application/json
+Accept: application/json
+```
+
+### Body
+
+```json
+{
+  "status": "ACTIVE"
+}
+```
+
+or:
+
+```json
+{
+  "status": "RETIRED"
+}
+```
+
+### Success response
+
+Status:
+
+```text
+200 OK
+```
+
+The response contains the updated configuration and activation metadata. Activation writes `activated_by_user_id` and `activated_at`.
+
+### Error responses
+
+| Status | Code | Meaning |
+|---:|---|---|
+| 400 | `INVALID_REQUEST` | Status is not `ACTIVE` or `RETIRED` |
+| 401 | `UNAUTHORIZED` | No valid Supabase session |
+| 403 | `FORBIDDEN` | Caller is not an authorized Super Admin |
+| 404 | `NOT_FOUND` | Configuration does not exist |
+| 409 | `ACTIVE_CONFIGURATION_EXISTS` | Another configuration is already active |
+| 409 | `INVALID_STATUS_TRANSITION` | Configuration cannot make the requested transition |
+| 500 | `FINANCIAL_CONFIG_STATUS_UPDATE_FAILED` | Status update failed |
+
 ---
 
 # Financial Transaction APIs
