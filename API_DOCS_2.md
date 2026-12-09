@@ -641,6 +641,75 @@ Those workflows require later Phase 2 modules and additional confirmed business 
 
 ---
 
+# Phase 2C Commission Statements and Incentive Foundations
+
+## GET `/api/v1/financial/commissions/statements/:accountId`
+
+Returns a statement derived from underlying commission entitlements for the requested period. Associates may view their own statement; Super Admin may view any statement.
+
+```http
+GET http://localhost:3000/api/v1/financial/commissions/statements/{accountId}?from=2026-12-01&to=2026-12-31
+```
+
+The response contains period totals and source-linked entries. Statement totals are not stored as an independent source of truth.
+
+## POST `/api/v1/financial/incentives/targets`
+
+Creates a six-month target assignment foundation. The default incentive amount is `300000` paise (₹3,000). Actual incentive generation remains `PENDING_POLICY` until eligible-plot, cancellation, and target-completion timing rules are approved.
+
+```http
+POST http://localhost:3000/api/v1/financial/incentives/targets
+Content-Type: application/json
+```
+
+```json
+{
+  "associateAccountId": "associate-account-uuid",
+  "periodStart": "2026-07-01",
+  "periodEnd": "2026-12-31",
+  "targetPlotCount": 10
+}
+
+## POST `/api/v1/financial/commissions/statements`
+
+Generates a statement from commission entitlement records for an associate and period. It does not calculate independent totals.
+
+```http
+POST http://localhost:3000/api/v1/financial/commissions/statements
+Content-Type: application/json
+```
+
+```json
+{
+  "associateAccountId": "associate-account-uuid",
+  "periodStart": "2026-12-01",
+  "periodEnd": "2026-12-31"
+}
+```
+
+Statements start as `GENERATED` and are populated with source entitlement links.
+
+## PATCH `/api/v1/financial/commissions/statements/:id/status`
+
+Accounts Admin can verify or reject a generated statement. Super Admin can approve a verified statement; approval locks it.
+
+```json
+{
+  "status": "VERIFIED"
+}
+```
+
+Super Admin approval uses:
+
+```json
+{
+  "status": "APPROVED"
+}
+```
+```
+
+---
+
 # Phase 2B Commission Calculation APIs
 
 Phase 2B calculates direct and leadership commission from an approved, verified booking and an active configuration version. The engine calculates commission against the verified eligible payment received, while preserving the final agreed selling price as a separate historical snapshot.
