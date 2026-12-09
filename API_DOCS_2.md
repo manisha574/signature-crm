@@ -641,9 +641,78 @@ Those workflows require later Phase 2 modules and additional confirmed business 
 
 ---
 
+# Phase 2C Commission Statements and Incentive Foundations
+
+## GET `/api/v1/financial/commissions/statements/:accountId`
+
+Returns a statement derived from underlying commission entitlements for the requested period. Associates may view their own statement; Super Admin may view any statement.
+
+```http
+GET http://localhost:3000/api/v1/financial/commissions/statements/{accountId}?from=2026-12-01&to=2026-12-31
+```
+
+The response contains period totals and source-linked entries. Statement totals are not stored as an independent source of truth.
+
+## POST `/api/v1/financial/incentives/targets`
+
+Creates a six-month target assignment foundation. The default incentive amount is `300000` paise (₹3,000). Actual incentive generation remains `PENDING_POLICY` until eligible-plot, cancellation, and target-completion timing rules are approved.
+
+```http
+POST http://localhost:3000/api/v1/financial/incentives/targets
+Content-Type: application/json
+```
+
+```json
+{
+  "associateAccountId": "associate-account-uuid",
+  "periodStart": "2026-07-01",
+  "periodEnd": "2026-12-31",
+  "targetPlotCount": 10
+}
+
+## POST `/api/v1/financial/commissions/statements`
+
+Generates a statement from commission entitlement records for an associate and period. It does not calculate independent totals.
+
+```http
+POST http://localhost:3000/api/v1/financial/commissions/statements
+Content-Type: application/json
+```
+
+```json
+{
+  "associateAccountId": "associate-account-uuid",
+  "periodStart": "2026-12-01",
+  "periodEnd": "2026-12-31"
+}
+```
+
+Statements start as `GENERATED` and are populated with source entitlement links.
+
+## PATCH `/api/v1/financial/commissions/statements/:id/status`
+
+Accounts Admin can verify or reject a generated statement. Super Admin can approve a verified statement; approval locks it.
+
+```json
+{
+  "status": "VERIFIED"
+}
+```
+
+Super Admin approval uses:
+
+```json
+{
+  "status": "APPROVED"
+}
+```
+```
+
+---
+
 # Phase 2B Commission Calculation APIs
 
-Phase 2B calculates direct and leadership commission from an approved, verified booking and an active configuration version. The engine stores the final-price, rate, rank, seller, and hierarchy snapshots used at calculation time.
+Phase 2B calculates direct and leadership commission from an approved, verified booking and an active configuration version. The engine calculates commission against the verified eligible payment received, while preserving the final agreed selling price as a separate historical snapshot.
 
 ## PATCH `/api/v1/financial/bookings/:id/final-price`
 
@@ -725,6 +794,34 @@ Important errors:
 
 The database function and unique constraints prevent duplicate calculation requests. Payout and payment eligibility are separate later workflows.
 
+## PATCH `/api/v1/financial/commissions/calculations/:id/status`
+
+Super Admin verifies or rejects a generated commission calculation. The update is conditional on the calculation still being `GENERATED`, so concurrent decisions cannot overwrite one another.
+
+```http
+PATCH http://localhost:3000/api/v1/financial/commissions/calculations/{calculationId}/status
+Content-Type: application/json
+```
+
+Verify:
+
+```json
+{
+  "status": "VERIFIED"
+}
+```
+
+Reject:
+
+```json
+{
+  "status": "REJECTED",
+  "rejectionReason": "Source booking requires correction."
+}
+```
+
+Rejected calculations retain their records and reason. They are not silently regenerated or deleted.
+
 ## POST `/api/v1/financial/commissions/preview`
 
 Returns a read-only commission breakdown without creating calculation or entitlement records.
@@ -743,4 +840,4 @@ Body:
 }
 ```
 
-The same booking, seller, final-price, active-configuration, and direct-rate rules as calculation generation apply. The response includes `commissionBasePaise`, `hierarchySnapshot`, and `entitlements`. A preview does not create audit or financial records.
+The same booking, seller, eligible-payment, final-price, active-configuration, and direct-rate rules as calculation generation apply. The response includes `commissionBasePaise`, `finalAgreedPricePaise`, `hierarchySnapshot`, and `entitlements`. A preview does not create audit or financial records. Inactive uplines are returned as `ON_HOLD`; unavailable leadership rates are returned as `RETAINED_BY_COMPANY`.

@@ -10,6 +10,13 @@ import { writeAudit } from "@/src/lib/auth/audit";
 const ranks = Object.values(ASSOCIATE_RANKS) as AssociateRank[];
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const expiresAt = () => new Date(Date.now() + Number(process.env.JOINING_LINK_EXPIRY_HOURS ?? 168) * 60 * 60 * 1000).toISOString();
+function sponsorRole(account: { account_type: string; office_role: string | null; associate_rank: string | null }) {
+  return effectiveRole(account as Parameters<typeof effectiveRole>[0]);
+}
+function allowedRanksForSponsor(account: { account_type: string; office_role: string | null; associate_rank: string | null }) {
+  const role = sponsorRole(account);
+  return role ? ranks.filter((rank) => canCreateAssociate(role, rank)) : [];
+}
 
 function sponsorRole(account: { account_type: string; office_role: string | null; associate_rank: string | null }) {
   return effectiveRole(account as Parameters<typeof effectiveRole>[0]);
