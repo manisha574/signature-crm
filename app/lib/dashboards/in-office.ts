@@ -11,7 +11,7 @@ const bookings: Booking[] = [
   { id: "BKG-1583", customer: "Neha Verma", project: "Lake View", plotNumber: "L-009", amount: 500_000, status: "Pending" },
 ];
 const actions: QuickAction[] = [
-  { label: "Add Associate", secondLine: "All Ranks", icon: "userPlus", href: "#add-associate", tone: "blue", visibleWhen: allRolesVisible },
+  { label: "Add Associate", secondLine: "All Ranks", icon: "userPlus", href: "/associates/new", tone: "blue", visibleWhen: allRolesVisible },
   { label: "Add Customer", icon: "customers", href: "#add-customer", tone: "green", visibleWhen: allRolesVisible },
   { label: "Add Booking", icon: "bookings", href: "#add-booking", tone: "purple", visibleWhen: allRolesVisible },
   { label: "Record Payment", icon: "payments", href: "#record-payment", tone: "amber", visibleWhen: allRolesVisible },
@@ -40,7 +40,7 @@ export const inOfficeDashboard = createRoleScaffold({
     { id: "reports", label: "Reports", href: "#reports", icon: "reports" },
     { id: "settings", label: "Profile & Settings", href: "#settings", icon: "settings" },
   ],
-  topbarActions: [{ label: "Add Associate", icon: "userPlus" }, { label: "Add Customer", icon: "customers" }],
+  topbarActions: [{ label: "Add Associate", icon: "userPlus", href: "/associates/new" }, { label: "Add Customer", icon: "customers" }],
   financial: true,
   inOfficeCommission: true,
   inOfficeAssociateCreation: true,

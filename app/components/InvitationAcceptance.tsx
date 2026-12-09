@@ -12,6 +12,8 @@ function InvitationForm() {
   const [checking, setChecking] = useState(Boolean(token));
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [complete, setComplete] = useState(false);
@@ -54,6 +56,11 @@ function InvitationForm() {
     }
   }
 
+  const isAssociate = invitation?.account.account_type === "ASSOCIATE" || invitation?.account.office_role === "IN_OFFICE_ASSOCIATE";
+  const rankLabel = invitation?.registration?.proposed_office_role === "IN_OFFICE_ASSOCIATE" || invitation?.account.office_role === "IN_OFFICE_ASSOCIATE"
+    ? "In-Office Associate"
+    : invitation?.registration?.proposed_rank ?? invitation?.account.associate_rank ?? "Not provided";
+
   return (
     <main className="flex min-h-svh items-center justify-center bg-background px-4 py-8 text-foreground">
       <section className="w-full max-w-lg rounded-card border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
@@ -67,14 +74,27 @@ function InvitationForm() {
         ) : invitation ? (
           <>
             <p className="mt-2 text-sm text-slate-600">Welcome, {invitation.account.display_name}. Choose a password to finish accepting your invitation.</p>
+            {isAssociate && (
+              <section aria-labelledby="invitation-account-details" className="mt-5 rounded-lg border border-blue-200 bg-blue-50/70 p-4">
+                <h2 id="invitation-account-details" className="text-base font-bold text-slate-900">Your Registered Details</h2>
+                <dl className="mt-3 grid gap-x-5 gap-y-3 text-sm sm:grid-cols-2">
+                  <div><dt className="font-semibold text-slate-600">Full Name</dt><dd className="mt-0.5 text-slate-950">{invitation.account.display_name}</dd></div>
+                  <div><dt className="font-semibold text-slate-600">Associate ID</dt><dd className="mt-0.5 text-slate-950">{invitation.account.sg_id ?? "Not assigned"}</dd></div>
+                  <div><dt className="font-semibold text-slate-600">Rank</dt><dd className="mt-0.5 text-slate-950">{rankLabel}</dd></div>
+                  <div><dt className="font-semibold text-slate-600">Referred By</dt><dd className="mt-0.5 text-slate-950">{invitation.sponsor?.display_name ?? "Not applicable"}{invitation.sponsor?.associate_rank ? ` (${invitation.sponsor.associate_rank})` : ""}</dd></div>
+                  {invitation.registration && <div className="sm:col-span-2"><dt className="font-semibold text-slate-600">Registration ID</dt><dd className="mt-0.5 break-all text-slate-950">{invitation.registration.id}</dd></div>}
+                </dl>
+              </section>
+            )}
             <form onSubmit={submit} className="mt-6 space-y-4">
               <div>
-                <label htmlFor="invitation-password" className="mb-1.5 block text-sm font-semibold text-slate-800">Password</label>
-                <input id="invitation-password" type="password" autoComplete="new-password" minLength={8} maxLength={128} required value={password} onChange={(event) => setPassword(event.target.value)} className="h-12 w-full rounded-lg border border-slate-300 px-3 text-base outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20" />
+                <div className="mb-1.5 flex items-center justify-between gap-3"><label htmlFor="invitation-password" className="block text-sm font-semibold text-slate-800">New Password</label><button type="button" aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)} className="rounded text-xs font-semibold text-primary underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{showPassword ? "Hide" : "Show"}</button></div>
+                <input id="invitation-password" type={showPassword ? "text" : "password"} autoComplete="new-password" minLength={8} maxLength={128} required value={password} onChange={(event) => setPassword(event.target.value)} className="h-12 w-full rounded-lg border border-slate-300 px-3 text-base outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20" aria-describedby="invitation-password-help" />
+                <p id="invitation-password-help" className="mt-1 text-xs text-slate-600">Use 8 to 128 characters.</p>
               </div>
               <div>
-                <label htmlFor="invitation-confirm" className="mb-1.5 block text-sm font-semibold text-slate-800">Confirm password</label>
-                <input id="invitation-confirm" type="password" autoComplete="new-password" minLength={8} maxLength={128} required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} className="h-12 w-full rounded-lg border border-slate-300 px-3 text-base outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20" />
+                <div className="mb-1.5 flex items-center justify-between gap-3"><label htmlFor="invitation-confirm" className="block text-sm font-semibold text-slate-800">Confirm Password</label><button type="button" aria-pressed={showConfirmation} onClick={() => setShowConfirmation((visible) => !visible)} className="rounded text-xs font-semibold text-primary underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{showConfirmation ? "Hide" : "Show"}</button></div>
+                <input id="invitation-confirm" type={showConfirmation ? "text" : "password"} autoComplete="new-password" minLength={8} maxLength={128} required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} className="h-12 w-full rounded-lg border border-slate-300 px-3 text-base outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20" />
               </div>
               {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
               <button type="submit" disabled={submitting} className="min-h-12 w-full rounded-lg bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60">{submitting ? "Setting password…" : "Set Password"}</button>

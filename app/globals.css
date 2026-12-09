@@ -51,3 +51,8 @@ a {
   outline: 3px solid #93c5fd;
   outline-offset: 3px;
 }
+
+.associate-joining-form :is(input, select, textarea):focus-visible {
+  outline: 1px solid #a97822;
+  outline-offset: 1px;
+}

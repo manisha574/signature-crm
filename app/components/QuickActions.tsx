@@ -19,6 +19,7 @@ const toneClasses = {
 
 export default function QuickActions({ actions, user, copy, columns = 2 }: QuickActionsProps) {
   const visibleActions = actions.filter((action) => isVisibleWhen(action.visibleWhen, user));
+  if (visibleActions.length === 0) return null;
   const gridColumns = columns === 5
     ? "grid-cols-[repeat(auto-fit,minmax(90px,1fr))] min-[375px]:grid-cols-3 min-[768px]:grid-cols-3 min-[1440px]:grid-cols-5"
     : columns === 4

@@ -1,5 +1,5 @@
 export type AssociateRankOption = { value: string; label: string };
-export type AssociateSponsor = { name: string; id: string };
+export type AssociateSponsor = { name: string; id: string; rank?: string | null };
 
 export const mockAssociateRanks: AssociateRankOption[] = [
   { value: "PA", label: "PA – Property Advisor" },

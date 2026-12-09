@@ -3,12 +3,14 @@
 import { useState, useSyncExternalStore } from "react";
 import type { UserProfile } from "../lib/mock-data";
 import { getCurrentInvitationUrl, subscribeToInvitationUrl } from "../lib/invitation-memory";
+import AssociateJoiningLinkPanel from "./AssociateJoiningLinkPanel";
 
 type WelcomeBannerProps = {
   user: UserProfile;
   welcome: { subtitle: string; details: { label: string; value: string }[] };
   showMagicLink?: boolean;
   invitationUrl?: string | null;
+  joiningLinkSponsor?: { name: string; rank: string } | null;
 };
 
 function ShareIcon({ name }: { name: "link" | "copy" | "whatsapp" | "sms" | "email" }) {
@@ -73,7 +75,8 @@ function ShareAction({
   </a>;
 }
 
-export default function WelcomeBanner({ user, welcome, showMagicLink = false, invitationUrl }: WelcomeBannerProps) {
+export default function WelcomeBanner({ user, welcome, showMagicLink = false, invitationUrl, joiningLinkSponsor }: WelcomeBannerProps) {
+  const hasSharePanel = showMagicLink || Boolean(joiningLinkSponsor);
   const [copied, setCopied] = useState(false);
   const memoryUrl = useSyncExternalStore(subscribeToInvitationUrl, getCurrentInvitationUrl, () => "");
   const candidateUrl = invitationUrl || memoryUrl;
@@ -99,10 +102,10 @@ export default function WelcomeBanner({ user, welcome, showMagicLink = false, in
   }
 
   return (
-    <section aria-labelledby="welcome-title" className={`rounded-card bg-banner px-5 py-4 sm:px-7 sm:py-5 ${showMagicLink ? "grid grid-cols-1 gap-4 lg:grid-cols-[minmax(250px,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-0" : ""}`}>
-      <div className={showMagicLink ? "min-w-0 lg:pr-5" : ""}>
+    <section aria-labelledby="welcome-title" className={`rounded-card bg-banner px-5 py-4 sm:px-7 sm:py-5 ${hasSharePanel ? "grid grid-cols-1 gap-4 lg:grid-cols-[minmax(250px,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-0" : ""}`}>
+      <div className={hasSharePanel ? "min-w-0 lg:pr-5" : ""}>
         <h2 id="welcome-title" className="text-xl font-bold leading-tight tracking-tight text-slate-950 sm:text-[24px]">
-          Welcome, {user.name}{showMagicLink && <> <span aria-hidden="true">👋</span></>}
+          Welcome, {user.name}{hasSharePanel && <> <span aria-hidden="true">👋</span></>}
         </h2>
         <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] leading-6 text-slate-900 sm:text-base">
           {welcome.subtitle && <span>{welcome.subtitle}</span>}
@@ -114,6 +117,12 @@ export default function WelcomeBanner({ user, welcome, showMagicLink = false, in
           ))}
         </p>
       </div>
+
+      {joiningLinkSponsor && (
+        <div className="min-w-0 border-t border-blue-300/70 pt-3.5 lg:border-l lg:border-t-0 lg:py-0 lg:pl-5">
+          <AssociateJoiningLinkPanel sponsorName={joiningLinkSponsor.name} sponsorRank={joiningLinkSponsor.rank} compact />
+        </div>
+      )}
 
       {showMagicLink && (
         <div className="min-w-0 border-t border-blue-300/70 pt-3.5 lg:border-l lg:border-t-0 lg:py-0 lg:pl-5">

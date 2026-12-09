@@ -1,7 +1,7 @@
 export const rankLadder = ["PA", "SPA", "TM", "AGM", "BM", "RBM", "ZBM", "EBP / EP", "CBP / CP"] as const;
 
 export type AssociateRank = (typeof rankLadder)[number];
-export type AccountStatus = "Active" | "Inactive";
+export type AccountStatus = "Active" | "Inactive" | "Pending Approval";
 export type AccountType = "Property Associate" | "Senior Property Advisor" | "Team Manager" | "Office Associate" | "System Admin" | "System Administrator" | "Customer";
 
 export type UserProfile = {
@@ -47,7 +47,7 @@ export type IconName =
   | "checkCircle"
   | "building";
 
-export type StatTone = "customer" | "investor" | "booking" | "sales" | "associate" | "team" | "project" | "commission";
+export type StatTone = "customer" | "investor" | "booking" | "sales" | "associate" | "team" | "project" | "commission" | "amber";
 
 export type DashboardStat = {
   label: string;
@@ -108,6 +108,7 @@ export const STATUS_LABELS = {
   Approved: "Approved",
   Rejected: "Rejected",
   Received: "Received",
+  Cancelled: "Cancelled",
   "Pending Approval": "Pending Approval",
 } as const;
 

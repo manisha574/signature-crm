@@ -6,7 +6,7 @@ const formValues: AssociateFormValues = {
   fullName: "Applicant Name", mobile: "9876543210", email: "applicant@example.test", rank: "IN_OFFICE_ASSOCIATE",
   dateOfBirth: "1990-01-01", gender: "Female", maritalStatus: "Single", profession: "Business", parentName: "Parent Name",
   address: "10 Example Road", city: "Bengaluru", district: "Bengaluru Urban", state: "Karnataka", pinCode: "560001",
-  pan: "abcde1234f", aadhaar: "123 456 789 012", project: "Eco Vista", plotNumber: "E-014", edc: "", plc: "", plotValue: "",
+  pan: "abcde1234f", aadhaar: "123456789012", project: "Eco Vista", plotNumber: "E-014", edc: "", plc: "", plotValue: "",
   bookingAmount: "", paymentMode: "", transactionId: "",
 };
 
@@ -110,5 +110,18 @@ describe("Associate form validation", () => {
     expect(errors).toEqual({});
     expect(result).toEqual({ registration: { id: "registration-id" } });
     expect(submit).toHaveBeenCalledOnce();
+  });
+
+  it("rejects mobile and Aadhaar values that are not exact digit-only lengths without submitting", async () => {
+    const submit = vi.fn().mockResolvedValue({ registration: { id: "unused" } });
+    const { errors } = await validateAndSubmitAssociateForm(
+      { ...formValues, mobile: "98765 4321a", aadhaar: "12345678901x" },
+      true,
+      submit,
+    );
+
+    expect(errors.mobile).toBe("Mobile Number must contain exactly 10 digits.");
+    expect(errors.aadhaar).toBe("Aadhaar Number must contain exactly 12 digits.");
+    expect(submit).not.toHaveBeenCalled();
   });
 });

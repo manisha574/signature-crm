@@ -144,7 +144,10 @@ import { redirect } from "next/navigation";
 
 import DashboardPage from "./components/DashboardPage";
 import DashboardShell from "./components/DashboardShell";
+import AssociateDashboardUnderDevelopment from "./components/AssociateDashboardUnderDevelopment";
+import PADashboard from "./components/pa/PADashboard";
 import { dashboards } from "./lib/dashboards";
+import { dashboardForIdentity, isAssociateDashboardUnderDevelopment, isPendingAssociate, joiningLinkSponsorForIdentity, pickDashboard } from "./lib/dashboard-access";
 import { resolveIdentity } from "@/src/lib/auth/identity";
 
 async function Dashboard() {
@@ -156,51 +159,27 @@ async function Dashboard() {
     redirect("/login");
   }
 
-  if (!["ACTIVE", "RESTRICTED"].includes(identity.account_status)) {
-    redirect("/login");
+  if (isAssociateDashboardUnderDevelopment(identity)) {
+    return (
+      <AssociateDashboardUnderDevelopment
+        name={identity.display_name?.trim() || "Associate"}
+        rank={identity.associate_rank!}
+        accountStatus={identity.account_status}
+      />
+    );
   }
 
-  let role: keyof typeof dashboards;
+  const role = pickDashboard(identity);
+  if (!role) redirect("/login");
 
-  if (identity.account_type === "OFFICE") {
-    switch (identity.office_role) {
-      case "SUPER_ADMIN":
-        role = "super-admin";
-        break;
-      case "ADMIN":
-        role = "admin";
-        break;
-      case "IN_OFFICE_ASSOCIATE":
-        role = "in-office";
-        break;
-      default:
-        redirect("/login");
-    }
-  } else if (identity.account_type === "ASSOCIATE") {
-    switch (identity.associate_rank) {
-      case "PA":
-        role = "pa";
-        break;
-      case "SPA":
-        role = "spa";
-        break;
-      case "TM":
-        role = "tm";
-        break;
-      default:
-        redirect("/login");
-    }
-  } else if (identity.account_type === "CUSTOMER") {
-    role = "customer";
-  } else {
-    redirect("/login");
-  }
-
-  const config = dashboards[role];
+  const config = dashboardForIdentity(dashboards[role], identity);
+  const joiningLinkSponsor = joiningLinkSponsorForIdentity(identity);
 
   return (
     <DashboardShell config={config}>
-      <DashboardPage config={config} />
+      {role === "pa" && !isPendingAssociate(identity)
+        ? <PADashboard config={config} />
+        : <DashboardPage config={config} joiningLinkSponsor={joiningLinkSponsor} />}
     </DashboardShell>
   );
 }
