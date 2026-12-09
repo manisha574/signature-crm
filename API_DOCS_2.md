@@ -643,7 +643,7 @@ Those workflows require later Phase 2 modules and additional confirmed business 
 
 # Phase 2B Commission Calculation APIs
 
-Phase 2B calculates direct and leadership commission from an approved, verified booking and an active configuration version. The engine stores the final-price, rate, rank, seller, and hierarchy snapshots used at calculation time.
+Phase 2B calculates direct and leadership commission from an approved, verified booking and an active configuration version. The engine calculates commission against the verified eligible payment received, while preserving the final agreed selling price as a separate historical snapshot.
 
 ## PATCH `/api/v1/financial/bookings/:id/final-price`
 
@@ -725,6 +725,34 @@ Important errors:
 
 The database function and unique constraints prevent duplicate calculation requests. Payout and payment eligibility are separate later workflows.
 
+## PATCH `/api/v1/financial/commissions/calculations/:id/status`
+
+Super Admin verifies or rejects a generated commission calculation. The update is conditional on the calculation still being `GENERATED`, so concurrent decisions cannot overwrite one another.
+
+```http
+PATCH http://localhost:3000/api/v1/financial/commissions/calculations/{calculationId}/status
+Content-Type: application/json
+```
+
+Verify:
+
+```json
+{
+  "status": "VERIFIED"
+}
+```
+
+Reject:
+
+```json
+{
+  "status": "REJECTED",
+  "rejectionReason": "Source booking requires correction."
+}
+```
+
+Rejected calculations retain their records and reason. They are not silently regenerated or deleted.
+
 ## POST `/api/v1/financial/commissions/preview`
 
 Returns a read-only commission breakdown without creating calculation or entitlement records.
@@ -743,4 +771,4 @@ Body:
 }
 ```
 
-The same booking, seller, final-price, active-configuration, and direct-rate rules as calculation generation apply. The response includes `commissionBasePaise`, `hierarchySnapshot`, and `entitlements`. A preview does not create audit or financial records.
+The same booking, seller, eligible-payment, final-price, active-configuration, and direct-rate rules as calculation generation apply. The response includes `commissionBasePaise`, `finalAgreedPricePaise`, `hierarchySnapshot`, and `entitlements`. A preview does not create audit or financial records. Inactive uplines are returned as `ON_HOLD`; unavailable leadership rates are returned as `RETAINED_BY_COMPANY`.
