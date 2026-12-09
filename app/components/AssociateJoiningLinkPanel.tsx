@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ApiError, createAssociateJoiningLink } from "../lib/api";
+import { ApiError, createAssociateJoiningLink, getAssociateJoiningLink } from "../lib/api";
 
 function LinkIcon({ kind }: { kind: "link" | "copy" | "whatsapp" | "sms" | "email" }) {
   const common = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, className: "h-4 w-4 shrink-0", "aria-hidden": true as const };
@@ -29,9 +29,11 @@ export default function AssociateJoiningLinkPanel({ sponsorName, sponsorRank, co
     setMessage("");
     try {
       const created = await createAssociateJoiningLink();
+      const validated = await getAssociateJoiningLink(created.token);
+      if (!validated.allowedRanks.length) throw new ApiError(403, "NO_ELIGIBLE_RANKS", "Your account is not currently allowed to refer an Associate.");
       if (!created.path.startsWith("/join?token=")) throw new ApiError(500, "INVALID_RESPONSE", "The server returned an invalid joining link.");
       const candidate = new URL(created.path, window.location.origin);
-      if (candidate.origin !== window.location.origin || !candidate.searchParams.get("token")) throw new ApiError(500, "INVALID_RESPONSE", "The server returned an invalid joining link.");
+      if (candidate.origin !== window.location.origin || candidate.searchParams.get("token") !== created.token) throw new ApiError(500, "INVALID_RESPONSE", "The server returned an invalid joining link.");
       setUrl(candidate.toString());
       setExpiresAt(created.expiresAt);
       setCopied(false);

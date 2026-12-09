@@ -57,7 +57,7 @@ export default async function NewAssociatePage() {
         </nav>
         <header>
           <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Associate Joining Form</h1>
-          <p className="mt-1.5 text-sm text-slate-600 sm:text-base">Complete the Associate joining details and select a registration method.</p>
+          <p className="mt-1.5 text-sm text-slate-600 sm:text-base">Complete the Associate joining details and submit the registration for approval.</p>
         </header>
         <AddAssociateForm
           sponsor={sponsor}

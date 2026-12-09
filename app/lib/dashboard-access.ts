@@ -34,6 +34,9 @@ export function isPendingAssociate(identity: AccountIdentity): boolean {
   return identity.account_type === "ASSOCIATE" && identity.account_status === "PENDING_APPROVAL";
 }
 
+// Alias used by the pending-approval status components introduced on dev.
+export const isPendingApprovalAssociate = isPendingAssociate;
+
 // Only PA has a dedicated rank dashboard component. SPA/TM configs are sample
 // layouts; all other recognized Associate ranks should wait for their own UI.
 export function isAssociateDashboardUnderDevelopment(identity: AccountIdentity): boolean {

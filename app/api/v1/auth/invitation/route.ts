@@ -26,7 +26,11 @@ export async function POST(request: Request) {
     return jsonError("PASSWORD_SETUP_FAILED", "Password setup failed.", 400);
   }
   const accountStatus = account.account_status === "PENDING_APPROVAL" ? "PENDING_APPROVAL" : account.account_type === "ASSOCIATE" ? "RESTRICTED" : "ACTIVE";
-  await admin.from("accounts").update({ account_status: accountStatus, password_set_at: new Date().toISOString() }).eq("id", invitation.data.account_id).in("account_status", ["INVITED", "PENDING_APPROVAL"]);
+  const accountUpdate = await admin.from("accounts").update({ account_status: accountStatus, password_set_at: new Date().toISOString() }).eq("id", invitation.data.account_id).in("account_status", ["INVITED", "PENDING_APPROVAL"]).select("id").maybeSingle();
+  if (accountUpdate.error || !accountUpdate.data) {
+    await admin.from("invitations").update({ used_at: null }).eq("id", invitation.data.id).eq("used_at", consumedAt).is("revoked_at", null);
+    return jsonError("ACCOUNT_UPDATE_FAILED", "Unable to persist password setup.", 500);
+  }
   await writeAudit("INVITATION_CONSUMED", null, account.auth_user_id, { invitationId: invitation.data.id });
   return jsonSuccess({ accountId: invitation.data.account_id, accountStatus });
 }

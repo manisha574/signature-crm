@@ -62,6 +62,8 @@ export const PERMISSIONS = {
   FINANCIAL_CONFIG_MANAGE: "financial_config.manage",
   FINANCIAL_TRANSACTIONS_VIEW: "financial_transactions.view",
   FINANCIAL_TRANSACTIONS_CREATE: "financial_transactions.create",
+  COMMISSIONS_CALCULATE: "commissions.calculate",
+  COMMISSIONS_PREVIEW: "commissions.preview",
 } as const;
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 const all = Object.values(PERMISSIONS);

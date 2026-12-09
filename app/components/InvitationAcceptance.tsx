@@ -80,7 +80,9 @@ function InvitationForm() {
                 <dl className="mt-3 grid gap-x-5 gap-y-3 text-sm sm:grid-cols-2">
                   <div><dt className="font-semibold text-slate-600">Full Name</dt><dd className="mt-0.5 text-slate-950">{invitation.account.display_name}</dd></div>
                   <div><dt className="font-semibold text-slate-600">Associate ID</dt><dd className="mt-0.5 text-slate-950">{invitation.account.sg_id ?? "Not assigned"}</dd></div>
+                  <div><dt className="font-semibold text-slate-600">Username</dt><dd className="mt-0.5 text-slate-950">{invitation.account.username ?? "Not assigned"}</dd></div>
                   <div><dt className="font-semibold text-slate-600">Rank</dt><dd className="mt-0.5 text-slate-950">{rankLabel}</dd></div>
+                  <div><dt className="font-semibold text-slate-600">Account Status</dt><dd className="mt-0.5 text-slate-950">{invitation.account.account_status.replaceAll("_", " ")}</dd></div>
                   <div><dt className="font-semibold text-slate-600">Referred By</dt><dd className="mt-0.5 text-slate-950">{invitation.sponsor?.display_name ?? "Not applicable"}{invitation.sponsor?.associate_rank ? ` (${invitation.sponsor.associate_rank})` : ""}</dd></div>
                   {invitation.registration && <div className="sm:col-span-2"><dt className="font-semibold text-slate-600">Registration ID</dt><dd className="mt-0.5 break-all text-slate-950">{invitation.registration.id}</dd></div>}
                 </dl>

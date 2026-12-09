@@ -4,15 +4,18 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ApiError, decideAssociateRegistration, getAccountDetails, getAccounts, getAssociateRegistrations, resendInvitation, validateInvitation, type AccountDetails, type AssociateRegistration } from "../../lib/api";
+import { mayHavePartiallyCommittedApproval } from "../../lib/associate-approval-recovery";
+import { getAdminApprovedAccountMessage } from "../../lib/pending-approval-status";
 import { clearInvitationMemory, clearRetainedInvitation, getCurrentInvitationUrl, getRetainedInvitation, retainInvitationToken, storeValidatedInvitationUrl, subscribeToInvitationUrl } from "../../lib/invitation-memory";
 import SectionCard from "../SectionCard";
 
-async function findAccountForAuthUser(authUserId: string): Promise<{ account: AccountDetails | null; ambiguous: boolean }> {
+async function findAccountsForAuthUsers(authUserIds: string[]): Promise<Map<string, AccountDetails>> {
   const summaries = await getAccounts();
   const registrationAccounts = summaries.filter((account) =>
     account.account_type === "ASSOCIATE" || (account.account_type === "OFFICE" && account.office_role === "IN_OFFICE_ASSOCIATE"),
   );
-  const matches: AccountDetails[] = [];
+  const byAuthUserId = new Map<string, AccountDetails>();
+  const requested = new Set(authUserIds);
 
   // Account list results don't include auth_user_id. Read detail records and compare that exact ID.
   // The backend caps the summary list at 100, so an absent match must be treated as unavailable.
@@ -28,16 +31,21 @@ async function findAccountForAuthUser(authUserId: string): Promise<{ account: Ac
     }));
     for (const account of details) {
       if (!account) continue;
-      if (account.auth_user_id === authUserId) matches.push(account);
+      if (requested.has(account.auth_user_id)) byAuthUserId.set(account.auth_user_id, account);
     }
   }
+  return byAuthUserId;
+}
 
-  return { account: matches.length === 1 ? matches[0] : null, ambiguous: matches.length > 1 };
+async function findAccountForAuthUser(authUserId: string): Promise<{ account: AccountDetails | null; ambiguous: boolean }> {
+  const accounts = await findAccountsForAuthUsers([authUserId]);
+  return { account: accounts.get(authUserId) ?? null, ambiguous: false };
 }
 
 export default function AssociateApprovals() {
   const router = useRouter();
   const [items, setItems] = useState<AssociateRegistration[]>([]);
+  const [accountStatuses, setAccountStatuses] = useState<Record<string, string>>({});
   const [statusFilter, setStatusFilter] = useState<"PENDING" | "APPROVED">("PENDING");
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -51,7 +59,17 @@ export default function AssociateApprovals() {
     setLoading(true);
     setError("");
     try {
-      setItems(await getAssociateRegistrations(status));
+      const registrations = await getAssociateRegistrations(status);
+      setItems(registrations);
+      if (status !== "APPROVED") {
+        setAccountStatuses({});
+        return;
+      }
+      const accounts = await findAccountsForAuthUsers(registrations.map((registration) => registration.applicant_auth_user_id));
+      setAccountStatuses(Object.fromEntries(registrations.flatMap((registration) => {
+        const account = accounts.get(registration.applicant_auth_user_id);
+        return account ? [[registration.id, account.account_status]] : [];
+      })));
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 401) {
         clearInvitationMemory();
@@ -66,8 +84,22 @@ export default function AssociateApprovals() {
 
   useEffect(() => {
     let active = true;
-    void getAssociateRegistrations(statusFilter).then((registrations) => {
-      if (active) setItems(registrations);
+    void getAssociateRegistrations(statusFilter).then(async (registrations) => {
+      if (!active) return;
+      setItems(registrations);
+      if (statusFilter !== "APPROVED") {
+        setAccountStatuses({});
+        return;
+      }
+      try {
+        const accounts = await findAccountsForAuthUsers(registrations.map((registration) => registration.applicant_auth_user_id));
+        if (active) setAccountStatuses(Object.fromEntries(registrations.flatMap((registration) => {
+          const account = accounts.get(registration.applicant_auth_user_id);
+          return account ? [[registration.id, account.account_status]] : [];
+        })));
+      } catch {
+        if (active) setAccountStatuses({});
+      }
     }).catch((cause: unknown) => {
       if (!active) return;
       if (cause instanceof ApiError && cause.status === 401) {
@@ -128,11 +160,21 @@ export default function AssociateApprovals() {
     try {
       await decideAssociateRegistration(item.id, decision, reason);
       if (decision === "APPROVED") {
-        const retained = getRetainedInvitation(item.id);
-        if (!retained?.token) {
-          setNotice(`Registration ${item.id} approved. No invitation link is available in this tab. The original token may have been lost on refresh or expired; the resend endpoint requires an account ID that the approval response does not provide.`);
+        let account: AccountDetails | null = null;
+        try {
+          ({ account } = await findAccountForAuthUser(item.applicant_auth_user_id));
+        } catch { /* approval already succeeded; show the status lookup as unavailable below */ }
+        if (!account) {
+          setNotice(`Registration ${item.id} is approved. Account setup status could not be loaded; the approval status remains unchanged.`);
+        } else if (account.account_status === "ACTIVE" || account.account_status === "RESTRICTED") {
+          setNotice(`Registration ${item.id} is approved. Account status is ${account.account_status}; password setup is already complete.`);
         } else {
-          await validateAndPublishInvitation(item.id);
+          const retained = getRetainedInvitation(item.id);
+          if (!retained?.token) {
+            setNotice(`Registration ${item.id} is approved and account setup is ${account.account_status}. The invitation link is unavailable in this tab; use Resend Invitation if the account is still INVITED.`);
+          } else {
+            await validateAndPublishInvitation(item.id);
+          }
         }
       } else {
         clearRetainedInvitation(item.id);
@@ -149,6 +191,20 @@ export default function AssociateApprovals() {
         clearInvitationMemory();
         router.replace("/login");
         return;
+      }
+      if (decision === "APPROVED" && mayHavePartiallyCommittedApproval(cause)) {
+        try {
+          const approvedRegistrations = await getAssociateRegistrations("APPROVED");
+          if (approvedRegistrations.some((registration) => registration.id === item.id)) {
+            setError("");
+            setNotice(`Registration ${item.id} was approved, but the server could not finish updating its account or sponsorship status (${cause instanceof ApiError ? cause.code : "unknown error"}). The approved list is refreshed; have an administrator reconcile the account before retrying or resending.`);
+            setStatusFilter("APPROVED");
+            setLoading(true);
+            return;
+          }
+        } catch {
+          // Preserve the original API error below if the status check is also unavailable.
+        }
       }
       setError(cause instanceof ApiError ? cause.message : "Unable to record this decision. Please try again.");
     } finally {
@@ -180,6 +236,7 @@ export default function AssociateApprovals() {
       const result = await resendInvitation(match.account.id);
       retainInvitationToken(item.id, result.invitationToken);
       await validateAndPublishInvitation(item.id);
+      await load("APPROVED");
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 401) {
         clearInvitationMemory();
@@ -219,7 +276,10 @@ export default function AssociateApprovals() {
                     <p className="mt-1 break-all text-xs text-slate-500">Request {item.id}</p>
                     <p className="mt-1 text-xs text-slate-500">Submitted {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.created_at))}</p>
                   </div>
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${item.status === "APPROVED" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>{item.status}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${item.status === "APPROVED" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>Registration: {item.status}</span>
+                    {accountStatuses[item.id] && <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">Account: {accountStatuses[item.id]}</span>}
+                  </div>
                 </div>
                 {item.status === "PENDING" ? <>
                   <label className="block text-sm font-medium text-slate-700" htmlFor={`reject-${item.id}`}>Rejection reason (required to reject)</label>
@@ -228,7 +288,7 @@ export default function AssociateApprovals() {
                     <button type="button" onClick={() => void decide(item, "APPROVED")} disabled={busyId !== null} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60">{busyId === item.id ? "Saving…" : "Approve"}</button>
                     <button type="button" onClick={() => void decide(item, "REJECTED")} disabled={busyId !== null} className="min-h-10 rounded-lg border border-red-300 bg-white px-4 text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:opacity-60">Reject</button>
                   </div>
-                </> : <button type="button" onClick={() => void resendForRegistration(item)} disabled={busyId !== null} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60">{busyId === item.id ? "Recovering invitation…" : "Resend Invitation"}</button>}
+                </> : accountStatuses[item.id] === "INVITED" && getRetainedInvitation(item.id)?.invitationUrl ? <p className="text-sm font-medium text-green-800">Invitation link is ready in the dashboard share panel.</p> : accountStatuses[item.id] === "INVITED" ? <button type="button" onClick={() => void resendForRegistration(item)} disabled={busyId !== null} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60">{busyId === item.id ? "Recovering invitation…" : "Resend Invitation"}</button> : <p className="text-sm text-slate-600">{accountStatuses[item.id] === "ACTIVE" || accountStatuses[item.id] === "RESTRICTED" ? "Password setup complete. No invitation resend is needed." : getAdminApprovedAccountMessage(accountStatuses[item.id])}</p>}
               </li>
             ))}
           </ul>

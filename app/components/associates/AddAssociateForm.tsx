@@ -6,13 +6,15 @@ import { useRouter } from "next/navigation";
 import type { AssociateRankOption, AssociateSponsor } from "../../lib/associate-form-data";
 import { ApiError, createAssociateRegistration, createInOfficeAssociateRegistration, submitAssociateJoiningLink } from "../../lib/api";
 import { Icon } from "../icons";
-import { clearInvitationMemory } from "../../lib/invitation-memory";
+import { clearInvitationMemory, retainInvitationToken } from "../../lib/invitation-memory";
 import { buildAssociateRegistrationDetails, validateAndSubmitAssociateForm, type AssociateFormErrors, type AssociateFormKey, type AssociateFormValues } from "../../lib/associate-form-validation";
 import FormField from "./FormField";
 import FormSection from "./FormSection";
 
 type RegistrationSuccess = {
   registrationId: string;
+  sgId: string;
+  username: string | null;
   applicantName: string;
   proposedRank: string;
   sponsorName: string;
@@ -54,6 +56,7 @@ export default function AddAssociateForm({
   const [validationDialog, setValidationDialog] = useState<AssociateFormErrors | null>(null);
   const [success, setSuccess] = useState<RegistrationSuccess | null>(null);
   const [copied, setCopied] = useState(false);
+  const [successError, setSuccessError] = useState("");
   const processingRef = useRef(false);
 
   function update<K extends AssociateFormKey>(key: K, value: AssociateFormValues[K]) {
@@ -133,6 +136,7 @@ export default function AddAssociateForm({
         return;
       }
       if (!result) return;
+      retainInvitationToken(result.registration.id, result.invitationToken);
       const invitationUrl = result.invitationToken
         ? (() => {
             const url = new URL("/invitation", window.location.origin);
@@ -142,6 +146,8 @@ export default function AddAssociateForm({
         : null;
       setSuccess({
         registrationId: result.registration.id,
+        sgId: result.sgId,
+        username: result.username,
         applicantName: values.fullName.trim(),
         proposedRank: rankOptions.find((rank) => rank.value === values.rank)?.label ?? values.rank,
         sponsorName: sponsor?.name ?? (result.registration.sponsor_account_id ? "Sponsor details unavailable" : "Not applicable"),
@@ -149,6 +155,7 @@ export default function AddAssociateForm({
         status: result.registration.status,
         invitationUrl,
       });
+      setSuccessError("");
       setValues(emptyValues);
       setDeclaration(false);
       setErrors({});
@@ -190,6 +197,8 @@ export default function AddAssociateForm({
             <div><dt className="font-semibold text-slate-700">Sponsor / Referred By</dt><dd className="mt-1 text-slate-950">{completedRegistration.sponsorName}</dd></div>
             <div><dt className="font-semibold text-slate-700">Sponsor Rank</dt><dd className="mt-1 text-slate-950">{completedRegistration.sponsorRank}</dd></div>
             <div><dt className="font-semibold text-slate-700">Associate Registration ID</dt><dd className="mt-1 break-all text-slate-950">{completedRegistration.registrationId}</dd></div>
+            <div><dt className="font-semibold text-slate-700">SG ID</dt><dd className="mt-1 text-slate-950">{completedRegistration.sgId}</dd></div>
+            {completedRegistration.username && <div><dt className="font-semibold text-slate-700">Username</dt><dd className="mt-1 text-slate-950">{completedRegistration.username}</dd></div>}
             <div><dt className="font-semibold text-slate-700">Approval Status</dt><dd className="mt-1"><span className="inline-flex rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-900">Pending Approval</span></dd></div>
           </dl>
           <section className="mt-5 rounded-xl border border-blue-200 bg-blue-50/70 p-4 sm:p-5">
@@ -218,7 +227,7 @@ export default function AddAssociateForm({
         setCopied(true);
         window.setTimeout(() => setCopied(false), 2000);
       } catch {
-        setFormError("Unable to copy the invitation link. Select and copy it manually.");
+        setSuccessError("Unable to copy the invitation link. Select and copy it manually.");
       }
     }
 
@@ -249,6 +258,7 @@ export default function AddAssociateForm({
                 <a href={`sms:?body=${encodedMessage}`} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#1877F2] px-4 text-sm font-semibold text-white hover:bg-[#1668D8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Share via SMS</a>
                 <a href={`mailto:?subject=${emailSubject}&body=${encodedMessage}`} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Share via Email</a>
               </div>
+              {successError && <p role="alert" className="mt-2 text-sm text-red-700">{successError}</p>}
               <p className="mt-3 text-xs leading-5 text-slate-600">The applicant will see their saved registration details and set a password. Their account remains pending Admin approval.</p>
             </>
           ) : (
@@ -257,8 +267,13 @@ export default function AddAssociateForm({
         </div>
         {formError && <p role="status" className="mt-3 text-sm text-red-700">{formError}</p>}
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <Link href="/associates/approvals" className="inline-flex min-h-11 items-center rounded-lg border border-primary px-5 text-sm font-semibold text-primary hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Go to Approval Requests</Link>
-          <button type="button" onClick={() => { setSuccess(null); setCopied(false); setFormError(""); }} className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-offset-2">Add Another Associate</button>
+          {sponsor ? <>
+            <button type="button" onClick={() => { setSuccess(null); setCopied(false); setFormError(""); setSuccessError(""); }} className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-offset-2">Add Another Associate</button>
+            <Link href="/team-tree" className="inline-flex min-h-11 items-center rounded-lg border border-primary px-5 text-sm font-semibold text-primary hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Back to Team</Link>
+          </> : <>
+            <Link href="/associates/approvals" className="inline-flex min-h-11 items-center rounded-lg border border-primary px-5 text-sm font-semibold text-primary hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Go to Approval Requests</Link>
+            <button type="button" onClick={() => { setSuccess(null); setCopied(false); setFormError(""); setSuccessError(""); }} className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-offset-2">Add Another Associate</button>
+          </>}
         </div>
       </section>
     );

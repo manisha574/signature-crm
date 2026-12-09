@@ -66,6 +66,19 @@ export type ValidatedAssociateJoiningLink = {
   sponsor: { displayName: string; sgId: string | null; username: string | null; rank: string | null };
   allowedRanks: string[];
 };
+
+export type CurrentIdentity = {
+  id: string;
+  auth_user_id: string;
+  sg_id: string | null;
+  account_type: string;
+  office_role: string | null;
+  associate_rank: string | null;
+  account_status: string;
+  display_name: string | null;
+  mobile: string | null;
+  permissions: string[];
+};
 export type DashboardJoiningRegistrationInput = Omit<CreateAssociateRegistrationInput, "joiningMethod">;
 
 export type AssociateRegistration = {
@@ -201,6 +214,14 @@ export function createAssociateJoiningLink() {
 
 export function validateAssociateJoiningLink(token: string) {
   return getJson<ValidatedAssociateJoiningLink>(`/api/v1/associate-joining-links?token=${encodeURIComponent(token)}`);
+}
+
+export function getAssociateJoiningLink(token: string) {
+  return validateAssociateJoiningLink(token);
+}
+
+export function getMyIdentity() {
+  return getJson<CurrentIdentity>("/api/v1/me");
 }
 
 export function submitAssociateJoiningLink(token: string, input: DashboardJoiningRegistrationInput) {
