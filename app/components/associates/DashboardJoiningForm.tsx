@@ -31,6 +31,8 @@ export default function DashboardJoiningForm({ token }: { token: string }) {
   const rankOptions = joiningLink
     ? mockAssociateRanks.filter((option) => joiningLink.allowedRanks.includes(option.value))
     : [];
+  const sponsorRoleLabels: Record<string, string> = { ADMIN: "Admin", SUPER_ADMIN: "Super Admin", IN_OFFICE_ASSOCIATE: "In-Office Associate" };
+  const sponsorRank = joiningLink?.sponsor.rank ?? (joiningLink?.sponsor.officeRole ? sponsorRoleLabels[joiningLink.sponsor.officeRole] ?? joiningLink.sponsor.officeRole : null);
   const missingToken = !token;
 
   return (
@@ -54,7 +56,7 @@ export default function DashboardJoiningForm({ token }: { token: string }) {
           </section>
         ) : joiningLink && rankOptions.length ? (
           <AddAssociateForm
-            sponsor={{ name: joiningLink.sponsor.displayName, id: joiningLink.sponsor.sgId ?? "Not assigned", rank: joiningLink.sponsor.rank }}
+            sponsor={{ name: joiningLink.sponsor.displayName, id: joiningLink.sponsor.sgId ?? "Not assigned", rank: sponsorRank }}
             rankOptions={rankOptions}
             canCreateInOfficeAssociate={false}
             projects={mockAssociateProjects}

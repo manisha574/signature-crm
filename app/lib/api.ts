@@ -63,7 +63,7 @@ export type AssociateJoiningLink = { linkId: string; token: string; path: string
 export type ValidatedAssociateJoiningLink = {
   linkId: string;
   expiresAt: string | null;
-  sponsor: { displayName: string; sgId: string | null; username: string | null; rank: string | null };
+  sponsor: { displayName: string; sgId: string | null; username: string | null; rank: string | null; officeRole?: string | null };
   allowedRanks: string[];
 };
 

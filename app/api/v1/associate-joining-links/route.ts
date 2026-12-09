@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { ASSOCIATE_CREATION_MATRIX, ASSOCIATE_RANKS, PERMISSIONS, canCreateAssociate, effectiveRole, type AssociateRank } from "@/src/config/authorization/authorization";
+import { ASSOCIATE_RANKS, PERMISSIONS, canCreateAssociate, effectiveRole, type AssociateRank } from "@/src/config/authorization/authorization";
 import { authorizeRequest } from "@/src/lib/auth/authorize";
 import { createSupabaseAdminClient } from "@/src/lib/auth/supabase";
 import { createInvitationToken } from "@/src/lib/auth/token";
@@ -10,6 +10,15 @@ import { writeAudit } from "@/src/lib/auth/audit";
 const ranks = Object.values(ASSOCIATE_RANKS) as AssociateRank[];
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const expiresAt = () => new Date(Date.now() + Number(process.env.JOINING_LINK_EXPIRY_HOURS ?? 168) * 60 * 60 * 1000).toISOString();
+
+function sponsorRole(account: { account_type: string; office_role: string | null; associate_rank: string | null }) {
+  return effectiveRole(account as Parameters<typeof effectiveRole>[0]);
+}
+
+function allowedRanksForSponsor(account: { account_type: string; office_role: string | null; associate_rank: string | null }) {
+  const role = sponsorRole(account);
+  return role ? ranks.filter((rank) => canCreateAssociate(role, rank)) : [];
+}
 
 const applicantSchema = z.object({
   email: z.string().trim().email().max(320).transform((value) => value.toLowerCase()),
@@ -37,12 +46,11 @@ export async function GET(request: Request) {
   const token = new URL(request.url).searchParams.get("token");
   if (!token) return jsonError("INVALID_JOINING_LINK", "Joining link token is required.", 400);
   const admin = createSupabaseAdminClient();
-  const result = await admin.from("associate_joining_links").select("id,expires_at,revoked_at,sponsor_account_id,accounts!inner(display_name,sg_id,username,associate_rank,account_status)").eq("token_hash", hash(token)).maybeSingle();
+  const result = await admin.from("associate_joining_links").select("id,expires_at,revoked_at,sponsor_account_id,accounts!inner(display_name,sg_id,username,account_type,office_role,associate_rank,account_status)").eq("token_hash", hash(token)).maybeSingle();
   const sponsor = Array.isArray(result.data?.accounts) ? result.data.accounts[0] : result.data?.accounts;
   if (result.error || !result.data || !sponsor || result.data.revoked_at || (result.data.expires_at && new Date(result.data.expires_at) <= new Date()) || !["ACTIVE", "RESTRICTED"].includes(sponsor.account_status)) return jsonError("INVALID_JOINING_LINK", "This joining link is invalid or expired.", 400);
-  const role = sponsor.associate_rank;
-  const allowedRanks = role ? ASSOCIATE_CREATION_MATRIX[role as AssociateRank] ?? [] : [];
-  return jsonSuccess({ linkId: result.data.id, expiresAt: result.data.expires_at, sponsor: { displayName: sponsor.display_name, sgId: sponsor.sg_id, username: sponsor.username, rank: sponsor.associate_rank }, allowedRanks });
+  const allowedRanks = allowedRanksForSponsor(sponsor);
+  return jsonSuccess({ linkId: result.data.id, expiresAt: result.data.expires_at, sponsor: { displayName: sponsor.display_name, sgId: sponsor.sg_id, username: sponsor.username, rank: sponsor.associate_rank, officeRole: sponsor.office_role }, allowedRanks });
 }
 
 export async function PUT(request: Request) {
@@ -51,10 +59,10 @@ export async function PUT(request: Request) {
   const parsed = applicantSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError("INVALID_REQUEST", "Invalid Associate details.", 400);
   const admin = createSupabaseAdminClient();
-  const link = await admin.from("associate_joining_links").select("id,expires_at,revoked_at,sponsor_account_id,accounts!inner(auth_user_id,display_name,sg_id,associate_rank,account_status)").eq("token_hash", hash(token)).maybeSingle();
+  const link = await admin.from("associate_joining_links").select("id,expires_at,revoked_at,sponsor_account_id,accounts!inner(auth_user_id,display_name,sg_id,account_type,office_role,associate_rank,account_status)").eq("token_hash", hash(token)).maybeSingle();
   const sponsor = Array.isArray(link.data?.accounts) ? link.data.accounts[0] : link.data?.accounts;
   if (link.error || !link.data || !sponsor || link.data.revoked_at || (link.data.expires_at && new Date(link.data.expires_at) <= new Date()) || sponsor.account_status !== "ACTIVE") return jsonError("INVALID_JOINING_LINK", "This joining link is invalid or expired.", 400);
-  if (!sponsor.associate_rank || !canCreateAssociate(sponsor.associate_rank, parsed.data.proposedRank)) return jsonError("FORBIDDEN", "The selected rank is not permitted for this sponsor.", 403);
+  if (!allowedRanksForSponsor(sponsor).includes(parsed.data.proposedRank)) return jsonError("FORBIDDEN", "The selected rank is not permitted for this sponsor.", 403);
 
   const createdAuth = await admin.auth.admin.createUser({ email: parsed.data.email, email_confirm: false });
   if (createdAuth.error || !createdAuth.data.user) return jsonError(createdAuth.error?.code === "email_exists" ? "EMAIL_ALREADY_EXISTS" : "ACCOUNT_CREATION_FAILED", "Unable to create the applicant account.", 409);
