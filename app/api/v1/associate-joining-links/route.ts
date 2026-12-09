@@ -13,14 +13,7 @@ const expiresAt = () => new Date(Date.now() + Number(process.env.JOINING_LINK_EX
 function sponsorRole(account: { account_type: string; office_role: string | null; associate_rank: string | null }) {
   return effectiveRole(account as Parameters<typeof effectiveRole>[0]);
 }
-function allowedRanksForSponsor(account: { account_type: string; office_role: string | null; associate_rank: string | null }) {
-  const role = sponsorRole(account);
-  return role ? ranks.filter((rank) => canCreateAssociate(role, rank)) : [];
-}
 
-function sponsorRole(account: { account_type: string; office_role: string | null; associate_rank: string | null }) {
-  return effectiveRole(account as Parameters<typeof effectiveRole>[0]);
-}
 
 function allowedRanksForSponsor(account: { account_type: string; office_role: string | null; associate_rank: string | null }) {
   const role = sponsorRole(account);
