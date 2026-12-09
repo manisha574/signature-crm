@@ -28,7 +28,7 @@ function client() {
       in: vi.fn(() => chain),
       insert: vi.fn((value: unknown) => { mocks.inserts.push({ table, value }); return chain; }),
       single: vi.fn(async () => table === "associate_joining_links" ? { data: { id: "link-id", expires_at: "2099-01-01T00:00:00Z" }, error: null } : table === "accounts" ? { data: { id: "account-id" }, error: null } : { data: { id: "registration-id", status: "PENDING", proposed_rank: "PA", joining_method: "ONLINE", sponsor_account_id: "sponsor-id" }, error: null }),
-      maybeSingle: vi.fn(async () => table === "associate_joining_links" ? { data: { id: "link-id", expires_at: "2099-01-01T00:00:00Z", revoked_at: null, sponsor_account_id: "sponsor-id", accounts: { auth_user_id: "sponsor-auth", display_name: "Ravi Kumar", sg_id: "SG000372", username: "Ravi.00372", associate_rank: "SPA", account_status: "ACTIVE" } }, error: null } : { data: { sg_id: "SG000372" }, error: null }),
+      maybeSingle: vi.fn(async () => table === "associate_joining_links" ? { data: { id: "link-id", expires_at: "2099-01-01T00:00:00Z", revoked_at: null, sponsor_account_id: "sponsor-id", accounts: mocks.sponsor }, error: null } : { data: { sg_id: "SG000372" }, error: null }),
     };
     return chain;
   };
@@ -57,11 +57,14 @@ describe("dashboard joining link backend flow", () => {
     const body = await response.json();
     expect(response.status).toBe(200);
     expect(body.data.sponsor).toMatchObject({ sgId: "SG000372", rank: "SPA" });
-    expect(body.data.allowedRanks).toContain("PA");
+    expect(body.data.allowedRanks).toEqual(["PA"]);
   });
 
-  it("rejects a rank above the sponsor", async () => {
-    const response = await PUT(request("PUT", { email: "applicant@example.com", displayName: "Applicant", mobile: "+919876543210", proposedRank: "TM", applicantDetails: {}, declarationAccepted: true }));
-    expect(response.status).toBe(403);
+  it("allows an SPA sponsor to create a PA but rejects a rank above the allowed hierarchy", async () => {
+    const paResponse = await PUT(request("PUT", { email: "pa-applicant@example.com", displayName: "PA Applicant", mobile: "+919876543210", proposedRank: "PA", applicantDetails: {}, declarationAccepted: true }));
+    expect(paResponse.status).toBe(201);
+
+    const higherRankResponse = await PUT(request("PUT", { email: "tm-applicant@example.com", displayName: "TM Applicant", mobile: "+919876543211", proposedRank: "TM", applicantDetails: {}, declarationAccepted: true }));
+    expect(higherRankResponse.status).toBe(403);
   });
 });
