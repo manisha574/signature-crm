@@ -67,6 +67,12 @@ function InvitationForm() {
         ) : invitation ? (
           <>
             <p className="mt-2 text-sm text-slate-600">Welcome, {invitation.account.display_name}. Choose a password to finish accepting your invitation.</p>
+            <dl className="mt-5 grid grid-cols-2 gap-x-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
+              <InvitationDetail label="Associate ID" value={invitation.account.sg_id ?? "—"} />
+              <InvitationDetail label="Username" value={invitation.account.username ?? "—"} />
+              <InvitationDetail label="Proposed rank" value={invitation.account.associate_rank ?? "—"} />
+              <InvitationDetail label="Account status" value={invitation.account.account_status.replaceAll("_", " ").toLowerCase().replace(/^\w/, (letter) => letter.toUpperCase())} />
+            </dl>
             <form onSubmit={submit} className="mt-6 space-y-4">
               <div>
                 <label htmlFor="invitation-password" className="mb-1.5 block text-sm font-semibold text-slate-800">Password</label>
@@ -89,6 +95,10 @@ function InvitationForm() {
       </section>
     </main>
   );
+}
+
+function InvitationDetail({ label, value }: { label: string; value: string }) {
+  return <div className="min-w-0 py-1"><dt className="text-xs text-slate-500">{label}</dt><dd className="mt-0.5 break-words font-semibold text-slate-900">{value}</dd></div>;
 }
 
 export default function InvitationAcceptance() {

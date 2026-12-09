@@ -11,7 +11,7 @@ import { buildAssociateRegistrationDetails, validateAndSubmitAssociateForm, type
 import FormField from "./FormField";
 import FormSection from "./FormSection";
 
-type RegistrationSuccess = { registrationId: string; sgId: string; username: string | null; invitationTokenRetained: boolean };
+type RegistrationSuccess = { registrationId: string; sgId: string; username: string | null; applicantName: string; proposedRank: string; invitationUrl: string; referredBy: string | null };
 
 const emptyValues: AssociateFormValues = {
   fullName: "", mobile: "", email: "", rank: "", dateOfBirth: "", gender: "", maritalStatus: "", profession: "", parentName: "",
@@ -42,6 +42,8 @@ export default function AddAssociateForm({
   const [processing, setProcessing] = useState(false);
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState<RegistrationSuccess | null>(null);
+  const [copiedInvitation, setCopiedInvitation] = useState(false);
+  const [successError, setSuccessError] = useState("");
   const processingRef = useRef(false);
 
   function update<K extends AssociateFormKey>(key: K, value: AssociateFormValues[K]) {
@@ -94,11 +96,17 @@ export default function AddAssociateForm({
       if (Object.keys(nextErrors).length) return;
       if (!result) return;
       retainInvitationToken(result.registration.id, result.invitationToken);
+      const invitationUrl = result.invitationToken
+        ? new URL(`/invitation?token=${encodeURIComponent(result.invitationToken)}`, window.location.origin).toString()
+        : "";
       setSuccess({
         registrationId: result.registration.id,
         sgId: result.sgId,
         username: result.username,
-        invitationTokenRetained: Boolean(result.invitationToken),
+        applicantName: values.fullName.trim(),
+        proposedRank: values.rank,
+        invitationUrl,
+        referredBy: sponsor?.name ?? null,
       });
       setValues(emptyValues);
       setDeclaration(false);
@@ -124,6 +132,24 @@ export default function AddAssociateForm({
     }
   }
 
+  async function copyInvitation() {
+    if (!success?.invitationUrl || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(success.invitationUrl);
+      setCopiedInvitation(true);
+      window.setTimeout(() => setCopiedInvitation(false), 1600);
+    } catch {
+      setSuccessError("The invitation link could not be copied. Select and copy it from the field.");
+    }
+  }
+
+  const invitationMessage = success?.invitationUrl ? `Set up your Signature Developers account using this link: ${success.invitationUrl}` : "";
+  const invitationShares = success?.invitationUrl ? {
+    whatsapp: `https://wa.me/?text=${encodeURIComponent(invitationMessage)}`,
+    sms: `sms:?body=${encodeURIComponent(invitationMessage)}`,
+    email: `mailto:?subject=${encodeURIComponent("Associate Account Setup")}&body=${encodeURIComponent(invitationMessage)}`,
+  } : null;
+
   function renderField(id: AssociateFormKey, label: string, child: ReactNode, options: { required?: boolean; helper?: string; className?: string } = {}) {
     return <FormField id={id} label={label} required={options.required} error={errors[id]} helper={options.helper} className={options.className}>{child}</FormField>;
   }
@@ -131,17 +157,40 @@ export default function AddAssociateForm({
   if (success) {
     return (
       <section aria-labelledby="associate-registration-success" className="rounded-xl border border-green-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 id="associate-registration-success" className="text-xl font-bold text-green-900">Registration created</h2>
-        <p role="status" className="mt-2 text-sm leading-6 text-slate-700">The Associate registration has been created and is awaiting approval.</p>
+        <h2 id="associate-registration-success" className="text-xl font-bold text-green-900">Associate Added Successfully!</h2>
+        <p role="status" className="mt-2 text-sm leading-6 text-slate-700">The registration details have been submitted and the approval request has been sent to the Admin.</p>
         <dl className="mt-4 grid gap-3 rounded-lg bg-success-soft p-4 text-sm sm:grid-cols-2">
+          <div><dt className="font-semibold text-slate-700">Applicant Name</dt><dd className="mt-1 text-slate-950">{success.applicantName}</dd></div>
+          <div><dt className="font-semibold text-slate-700">Proposed Rank</dt><dd className="mt-1 text-slate-950">{success.proposedRank}</dd></div>
+          {success.referredBy && <div><dt className="font-semibold text-slate-700">Referred By</dt><dd className="mt-1 text-slate-950">{success.referredBy}</dd></div>}
           <div><dt className="font-semibold text-slate-700">Registration ID</dt><dd className="mt-1 break-all text-slate-950">{success.registrationId}</dd></div>
           <div><dt className="font-semibold text-slate-700">Legacy SG ID (current API)</dt><dd className="mt-1 text-slate-950">{success.sgId}</dd></div>
           {success.username && <div><dt className="font-semibold text-slate-700">Username</dt><dd className="mt-1 text-slate-950">{success.username}</dd></div>}
+          <div><dt className="font-semibold text-slate-700">Registration Status</dt><dd className="mt-1 text-amber-800">Pending Approval</dd></div>
         </dl>
-        <p className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-950">{success.invitationTokenRetained ? "This registration is awaiting approval. Its invitation token is kept in browser memory and checked after approval. Reloading or opening Approval Requests in a new tab clears it." : "This registration is awaiting approval, but the API did not return an invitation token. A shareable link cannot be created from this response."}</p>
+        {success.invitationUrl ? <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4">
+          <h3 className="text-sm font-semibold text-slate-900">Share Invitation Link for {success.applicantName}</h3>
+          <p className="mt-1 text-xs leading-5 text-slate-700">This account setup invitation is separate from your public joining link. The Associate can set a password now and will remain restricted until approval.</p>
+          <div className="mt-3 flex min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white">
+            <label className="sr-only" htmlFor="associate-account-invitation">Account setup invitation link</label>
+            <input id="associate-account-invitation" readOnly value={success.invitationUrl} className="h-10 min-w-0 flex-1 bg-transparent px-3 text-xs text-slate-800 outline-none sm:text-sm" />
+            <button type="button" onClick={() => void copyInvitation()} className="inline-flex h-10 w-11 shrink-0 items-center justify-center bg-blue-600 text-sm font-bold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-blue-900">{copiedInvitation ? "✓" : "⧉"}</button>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+            <a href={invitationShares?.whatsapp} target="_blank" rel="noreferrer" className="rounded-lg bg-[#25D366] px-3 py-2 text-white hover:bg-[#1DA851]">WhatsApp</a>
+            <a href={invitationShares?.sms} className="rounded-lg bg-[#1877F2] px-3 py-2 text-white hover:bg-[#1668D8]">SMS</a>
+            <a href={invitationShares?.email} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-800 hover:bg-slate-50">Email</a>
+          </div>
+          {successError && <p role="alert" className="mt-2 text-xs text-red-700">{successError}</p>}
+        </div> : <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">The API did not return an account setup invitation. A shareable link cannot be created from this response.</p>}
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <Link href="/associates/approvals" className="inline-flex min-h-11 items-center rounded-lg border border-primary px-5 text-sm font-semibold text-primary hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Go to Approval Requests</Link>
-          <button type="button" onClick={() => setSuccess(null)} className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-offset-2">Add Another Associate</button>
+          {sponsor ? <>
+            <button type="button" onClick={() => setSuccess(null)} className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-offset-2">Add Another Associate</button>
+            <Link href="/team-tree" className="inline-flex min-h-11 items-center rounded-lg border border-primary px-5 text-sm font-semibold text-primary hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Back to Team</Link>
+          </> : <>
+            <Link href="/associates/approvals" className="inline-flex min-h-11 items-center rounded-lg border border-primary px-5 text-sm font-semibold text-primary hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Go to Approval Requests</Link>
+            <button type="button" onClick={() => setSuccess(null)} className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-offset-2">Add Another Associate</button>
+          </>}
         </div>
       </section>
     );
