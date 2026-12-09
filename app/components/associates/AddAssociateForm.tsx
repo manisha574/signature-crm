@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AssociateRankOption, AssociateSponsor } from "../../lib/associate-form-data";
 import { ApiError, createAssociateRegistration, createInOfficeAssociateRegistration, submitAssociateJoiningLink } from "../../lib/api";
+import { workflowOneSubmissionError } from "../../lib/workflow-one-error";
 import { Icon } from "../icons";
 import { clearInvitationMemory, retainInvitationToken } from "../../lib/invitation-memory";
 import { buildAssociateRegistrationDetails, validateAndSubmitAssociateForm, type AssociateFormErrors, type AssociateFormKey, type AssociateFormValues } from "../../lib/associate-form-validation";
@@ -149,7 +150,7 @@ export default function AddAssociateForm({
         sgId: result.sgId,
         username: result.username,
         applicantName: values.fullName.trim(),
-        proposedRank: rankOptions.find((rank) => rank.value === values.rank)?.label ?? values.rank,
+        proposedRank: rankOptions.find((rank) => rank.value === (result.registration.proposed_rank ?? values.rank))?.label ?? result.registration.proposed_rank ?? values.rank,
         sponsorName: sponsor?.name ?? (result.registration.sponsor_account_id ? "Sponsor details unavailable" : "Not applicable"),
         sponsorRank: sponsor?.rank ?? (result.registration.sponsor_account_id ? "Not available" : "Not applicable"),
         status: result.registration.status,
@@ -166,7 +167,8 @@ export default function AddAssociateForm({
           router.replace("/login");
           return;
         }
-        if (error.status === 403) setFormError(error.message || "Your account cannot create this Associate registration.");
+        if (joiningLinkToken) setFormError(workflowOneSubmissionError(error));
+        else if (error.status === 403) setFormError(error.message || "Your account cannot create this Associate registration.");
         else if (error.status === 400) setFormError(error.message || "Please correct the registration details.");
         else if (error.status === 409) setFormError(error.message || "An account with this email already exists.");
         else if (error.code === "SCHEMA_MIGRATION_REQUIRED") setFormError(error.message);
@@ -189,25 +191,21 @@ export default function AddAssociateForm({
     if (joiningLinkToken) {
       return (
         <section aria-labelledby="dashboard-joining-success" className="rounded-xl border border-green-200 bg-white p-5 shadow-sm sm:p-6">
-          <h2 id="dashboard-joining-success" className="text-xl font-bold text-green-900">Registration Submitted Successfully!</h2>
-          <p role="status" className="mt-2 text-sm leading-6 text-slate-700">Your Associate registration has been submitted and is pending Admin approval.</p>
-          <dl className="mt-4 grid gap-3 rounded-lg bg-success-soft p-4 text-sm sm:grid-cols-2">
-            <div><dt className="font-semibold text-slate-700">Applicant Name</dt><dd className="mt-1 text-slate-950">{completedRegistration.applicantName}</dd></div>
-            <div><dt className="font-semibold text-slate-700">Proposed Rank</dt><dd className="mt-1 text-slate-950">{completedRegistration.proposedRank}</dd></div>
-            <div><dt className="font-semibold text-slate-700">Sponsor / Referred By</dt><dd className="mt-1 text-slate-950">{completedRegistration.sponsorName}</dd></div>
-            <div><dt className="font-semibold text-slate-700">Sponsor Rank</dt><dd className="mt-1 text-slate-950">{completedRegistration.sponsorRank}</dd></div>
-            <div><dt className="font-semibold text-slate-700">Associate Registration ID</dt><dd className="mt-1 break-all text-slate-950">{completedRegistration.registrationId}</dd></div>
-            <div><dt className="font-semibold text-slate-700">SG ID</dt><dd className="mt-1 text-slate-950">{completedRegistration.sgId}</dd></div>
-            {completedRegistration.username && <div><dt className="font-semibold text-slate-700">Username</dt><dd className="mt-1 text-slate-950">{completedRegistration.username}</dd></div>}
-            <div><dt className="font-semibold text-slate-700">Approval Status</dt><dd className="mt-1"><span className="inline-flex rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-900">Pending Approval</span></dd></div>
+          <div className="text-center">
+            <span aria-hidden="true" className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-green-100 text-2xl font-bold text-green-700">✓</span>
+            <h2 id="dashboard-joining-success" className="mt-3 text-xl font-bold text-slate-950">Registration Completed</h2>
+            <p role="status" className="mt-2 text-sm leading-6 text-slate-700">The Associate registration has been successfully submitted and is awaiting approval.</p>
+          </div>
+          <dl className="mt-5 grid gap-3 rounded-lg bg-success-soft p-4 text-sm sm:grid-cols-2">
+            <div><dt className="font-semibold text-slate-700">Associate Name</dt><dd className="mt-1 text-slate-950">{completedRegistration.applicantName}</dd></div>
+            <div><dt className="font-semibold text-slate-700">Associate Rank</dt><dd className="mt-1 text-slate-950">{completedRegistration.proposedRank}</dd></div>
+            <div><dt className="font-semibold text-slate-700">Associate ID</dt><dd className="mt-1 text-slate-950">{completedRegistration.sgId}</dd></div>
+            <div><dt className="font-semibold text-slate-700">Status</dt><dd className="mt-1"><span className="inline-flex rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-900">{completedRegistration.status === "PENDING" ? "Pending Approval" : completedRegistration.status}</span></dd></div>
           </dl>
           <section className="mt-5 rounded-xl border border-blue-200 bg-blue-50/70 p-4 sm:p-5">
-            <h3 className="text-lg font-bold text-slate-900">Create Your Account Password</h3>
+            <h3 className="text-lg font-bold text-slate-900">Account Setup</h3>
             {completedRegistration.invitationUrl ? (
               <>
-                <p className="mt-1 text-sm leading-6 text-slate-700">Continue to the secure account setup page to create your password. Your registration remains pending until an Admin or Super Admin approves it.</p>
-                <label htmlFor="joining-account-setup-link" className="sr-only">Account setup link</label>
-                <input id="joining-account-setup-link" readOnly value={completedRegistration.invitationUrl} onFocus={(event) => event.currentTarget.select()} className="mt-3 min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-primary/30" />
                 <Link href={completedRegistration.invitationUrl} className="mt-3 inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Continue to Account Setup</Link>
               </>
             ) : <p role="alert" className="mt-2 text-sm text-red-700">The registration was created, but the server did not return an account setup link. Please contact your sponsor or the office.</p>}
@@ -233,19 +231,19 @@ export default function AddAssociateForm({
 
     return (
       <section aria-labelledby="associate-registration-success" className="rounded-xl border border-green-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 id="associate-registration-success" className="text-xl font-bold text-green-900">Associate Added Successfully!</h2>
-        <p role="status" className="mt-2 text-sm leading-6 text-slate-700">The registration details have been submitted and an approval request has been sent to Admin.</p>
-        <dl className="mt-4 grid gap-3 rounded-lg bg-success-soft p-4 text-sm sm:grid-cols-2">
-          <div><dt className="font-semibold text-slate-700">Applicant Name</dt><dd className="mt-1 text-slate-950">{completedRegistration.applicantName}</dd></div>
-          <div><dt className="font-semibold text-slate-700">Proposed Rank</dt><dd className="mt-1 text-slate-950">{completedRegistration.proposedRank}</dd></div>
-          <div><dt className="font-semibold text-slate-700">Sponsor / Referred By</dt><dd className="mt-1 text-slate-950">{completedRegistration.sponsorName}</dd></div>
-          <div><dt className="font-semibold text-slate-700">Sponsor Rank</dt><dd className="mt-1 text-slate-950">{completedRegistration.sponsorRank}</dd></div>
-          <div><dt className="font-semibold text-slate-700">Associate Registration ID</dt><dd className="mt-1 break-all text-slate-950">{completedRegistration.registrationId}</dd></div>
-          <div><dt className="font-semibold text-slate-700">Approval Status</dt><dd className="mt-1"><span className="inline-flex rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-900">{completedRegistration.status === "PENDING" ? "Pending Approval" : completedRegistration.status}</span></dd></div>
+        <div className="text-center">
+          <span aria-hidden="true" className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-green-100 text-2xl font-bold text-green-700">✓</span>
+          <h2 id="associate-registration-success" className="mt-3 text-xl font-bold text-slate-950">Registration Completed</h2>
+          <p role="status" className="mt-2 text-sm leading-6 text-slate-700">The Associate registration has been successfully submitted and is awaiting approval.</p>
+        </div>
+        <dl className="mt-5 grid gap-3 rounded-lg bg-success-soft p-4 text-sm sm:grid-cols-2">
+          <div><dt className="font-semibold text-slate-700">Associate Name</dt><dd className="mt-1 text-slate-950">{completedRegistration.applicantName}</dd></div>
+          <div><dt className="font-semibold text-slate-700">Associate Rank</dt><dd className="mt-1 text-slate-950">{completedRegistration.proposedRank}</dd></div>
+          <div><dt className="font-semibold text-slate-700">Associate ID</dt><dd className="mt-1 text-slate-950">{completedRegistration.sgId}</dd></div>
+          <div><dt className="font-semibold text-slate-700">Status</dt><dd className="mt-1"><span className="inline-flex rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-900">{completedRegistration.status === "PENDING" ? "Pending Approval" : completedRegistration.status}</span></dd></div>
         </dl>
         <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50/70 p-4 sm:p-5">
           <h3 className="text-lg font-bold text-slate-900">Share Joining Link</h3>
-          <p className="mt-1 text-sm leading-6 text-slate-700">Share this unique, time-limited link so the applicant can create a password for the registration above.</p>
           {completedRegistration.invitationUrl ? (
             <>
               <label htmlFor="associate-invitation-link" className="sr-only">Applicant invitation link</label>
@@ -259,7 +257,6 @@ export default function AddAssociateForm({
                 <a href={`mailto:?subject=${emailSubject}&body=${encodedMessage}`} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Share via Email</a>
               </div>
               {successError && <p role="alert" className="mt-2 text-sm text-red-700">{successError}</p>}
-              <p className="mt-3 text-xs leading-5 text-slate-600">The applicant will see their saved registration details and set a password. Their account remains pending Admin approval.</p>
             </>
           ) : (
             <p role="alert" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm leading-6 text-amber-950">The registration was created, but the API did not return an invitation token. No link was generated. Contact an administrator to arrange a valid invitation.</p>

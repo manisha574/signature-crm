@@ -42,9 +42,20 @@ async function findAccountForAuthUser(authUserId: string): Promise<{ account: Ac
   return { account: accounts.get(authUserId) ?? null, ambiguous: false };
 }
 
+function applicantsByRegistration(
+  registrations: AssociateRegistration[],
+  accounts: Map<string, AccountDetails>,
+): Record<string, { name: string; associateId: string | null }> {
+  return Object.fromEntries(registrations.flatMap((registration) => {
+    const account = accounts.get(registration.applicant_auth_user_id);
+    return account ? [[registration.id, { name: account.display_name, associateId: account.sg_id }]] : [];
+  }));
+}
+
 export default function AssociateApprovals() {
   const router = useRouter();
   const [items, setItems] = useState<AssociateRegistration[]>([]);
+  const [applicantProfiles, setApplicantProfiles] = useState<Record<string, { name: string; associateId: string | null }>>({});
   const [accountStatuses, setAccountStatuses] = useState<Record<string, string>>({});
   const [statusFilter, setStatusFilter] = useState<"PENDING" | "APPROVED">("PENDING");
   const [loading, setLoading] = useState(true);
@@ -61,11 +72,12 @@ export default function AssociateApprovals() {
     try {
       const registrations = await getAssociateRegistrations(status);
       setItems(registrations);
+      const accounts = await findAccountsForAuthUsers(registrations.map((registration) => registration.applicant_auth_user_id));
+      setApplicantProfiles(applicantsByRegistration(registrations, accounts));
       if (status !== "APPROVED") {
         setAccountStatuses({});
         return;
       }
-      const accounts = await findAccountsForAuthUsers(registrations.map((registration) => registration.applicant_auth_user_id));
       setAccountStatuses(Object.fromEntries(registrations.flatMap((registration) => {
         const account = accounts.get(registration.applicant_auth_user_id);
         return account ? [[registration.id, account.account_status]] : [];
@@ -87,19 +99,17 @@ export default function AssociateApprovals() {
     void getAssociateRegistrations(statusFilter).then(async (registrations) => {
       if (!active) return;
       setItems(registrations);
+      const accounts = await findAccountsForAuthUsers(registrations.map((registration) => registration.applicant_auth_user_id));
+      if (!active) return;
+      setApplicantProfiles(applicantsByRegistration(registrations, accounts));
       if (statusFilter !== "APPROVED") {
         setAccountStatuses({});
         return;
       }
-      try {
-        const accounts = await findAccountsForAuthUsers(registrations.map((registration) => registration.applicant_auth_user_id));
-        if (active) setAccountStatuses(Object.fromEntries(registrations.flatMap((registration) => {
-          const account = accounts.get(registration.applicant_auth_user_id);
-          return account ? [[registration.id, account.account_status]] : [];
-        })));
-      } catch {
-        if (active) setAccountStatuses({});
-      }
+      if (active) setAccountStatuses(Object.fromEntries(registrations.flatMap((registration) => {
+        const account = accounts.get(registration.applicant_auth_user_id);
+        return account ? [[registration.id, account.account_status]] : [];
+      })));
     }).catch((cause: unknown) => {
       if (!active) return;
       if (cause instanceof ApiError && cause.status === 401) {
@@ -267,13 +277,14 @@ export default function AssociateApprovals() {
         {currentInvitationUrl && <Link href="/" className="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Open Dashboard to Share Invitation</Link>}
         {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
         {loading ? <p role="status" className="py-5 text-sm text-slate-600">Loading requests…</p> : items.length === 0 ? <p className="py-5 text-sm text-slate-600">No {statusFilter.toLowerCase()} Associate registrations.</p> : (
-          <ul className="divide-y divide-slate-200">
+          <ul className="space-y-3">
             {items.map((item) => (
-              <li key={item.id} className="space-y-3 py-4 first:pt-0 last:pb-0">
+              <li key={item.id} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-slate-900">{(item.proposed_office_role ?? item.proposed_rank ?? "Unspecified role").replaceAll("_", " ")} · {item.joining_method.replaceAll("_", " ")}</p>
-                    <p className="mt-1 break-all text-xs text-slate-500">Request {item.id}</p>
+                    <h3 className="text-lg font-semibold text-slate-900">{applicantProfiles[item.id]?.name ?? "Applicant name unavailable"}</h3>
+                    <p className="mt-1 text-sm font-medium text-slate-700">{(item.proposed_office_role ?? item.proposed_rank ?? "Unspecified role").replaceAll("_", " ")} · {item.joining_method.replaceAll("_", " ")}</p>
+                    {applicantProfiles[item.id]?.associateId && <p className="mt-1 text-xs text-slate-600">Associate ID: {applicantProfiles[item.id].associateId}</p>}
                     <p className="mt-1 text-xs text-slate-500">Submitted {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.created_at))}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
