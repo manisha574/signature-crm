@@ -11,6 +11,7 @@ const toneClasses = {
   team: "bg-customer-tint text-customer-icon",
   project: "bg-investor-tint text-investor-icon",
   commission: "bg-rose-50 text-rose-600",
+  amber: "bg-amber-50 text-amber-600",
 } as const;
 
 export default function StatCard({ stat, compact = false }: { stat: DashboardStat; compact?: boolean }) {

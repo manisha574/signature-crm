@@ -47,7 +47,7 @@ export type IconName =
   | "checkCircle"
   | "building";
 
-export type StatTone = "customer" | "investor" | "booking" | "sales" | "associate" | "team" | "project" | "commission";
+export type StatTone = "customer" | "investor" | "booking" | "sales" | "associate" | "team" | "project" | "commission" | "amber";
 
 export type DashboardStat = {
   label: string;
@@ -109,6 +109,7 @@ export const STATUS_LABELS = {
   Rejected: "Rejected",
   Received: "Received",
   "Pending Approval": "Pending Approval",
+  Cancelled: "Cancelled",
 } as const;
 
 export type StatusLabel = keyof typeof STATUS_LABELS;

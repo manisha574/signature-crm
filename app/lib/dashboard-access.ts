@@ -9,6 +9,10 @@ export type AccountIdentity = {
   account_status: string;
 };
 
+export function isPendingApprovalAssociate(identity: AccountIdentity): boolean {
+  return identity.account_type === "ASSOCIATE" && identity.account_status === "PENDING_APPROVAL";
+}
+
 // Statuses allowed into the app. Everything else gets the "No access" page.
 // The backend still enforces permissions; this is presentation only.
 export const ALLOWED_STATUSES = ["ACTIVE", "RESTRICTED"];

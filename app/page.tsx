@@ -144,8 +144,11 @@ import { redirect } from "next/navigation";
 
 import DashboardPage from "./components/DashboardPage";
 import DashboardShell from "./components/DashboardShell";
+import PendingApprovalDashboard from "./components/PendingApprovalDashboard";
 import { dashboards } from "./lib/dashboards";
+import { isPendingApprovalAssociate } from "./lib/dashboard-access";
 import { resolveIdentity } from "@/src/lib/auth/identity";
+import { createSupabaseServerClient } from "@/src/lib/auth/supabase";
 
 async function Dashboard() {
   await connection();
@@ -154,6 +157,33 @@ async function Dashboard() {
 
   if (!identity) {
     redirect("/login");
+  }
+
+  if (identity.account_status === "PENDING_APPROVAL") {
+    if (isPendingApprovalAssociate(identity)) {
+      const supabase = await createSupabaseServerClient();
+      const { data: registration } = await supabase
+        .from("associate_registrations")
+        .select("id,status,sponsor_account_id,created_at")
+        .eq("applicant_auth_user_id", identity.auth_user_id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      return (
+        <PendingApprovalDashboard
+          identity={identity}
+          registration={registration}
+        />
+      );
+    }
+
+    return (
+      <main className="mx-auto max-w-2xl p-6 sm:p-10">
+        <h1 className="text-2xl font-bold text-slate-950">No access for this account</h1>
+        <p className="mt-2 text-slate-700">This account is awaiting approval. Please contact the office.</p>
+      </main>
+    );
   }
 
   if (!["ACTIVE", "RESTRICTED"].includes(identity.account_status)) {

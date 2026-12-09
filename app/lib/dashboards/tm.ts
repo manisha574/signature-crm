@@ -31,7 +31,7 @@ const promotion: RankPromotionProgress = {
 };
 
 const actions: QuickAction[] = [
-  { label: "Add Associate", secondLine: "Create SPA / PA", icon: "userPlus", href: "#add-associate", tone: "blue", visibleWhen: { ranks: ["TM"], statuses: ["Active"] } },
+  { label: "Add Associate", secondLine: "Create SPA / PA", icon: "userPlus", href: "/associates/new", tone: "blue", visibleWhen: { ranks: ["TM"], statuses: ["Active"] } },
   { label: "Add Customer", icon: "customers", href: "#add-customer", tone: "green", visibleWhen: { ranks: ["TM"], statuses: ["Active"] } },
   { label: "Add Booking", icon: "bookings", href: "#add-booking", tone: "purple", visibleWhen: { ranks: ["TM"], statuses: ["Active"] } },
   { label: "Collect Payment", icon: "sales", href: "#collect-payment", tone: "amber", visibleWhen: { ranks: ["TM"], statuses: ["Active"] }, requires: "financial" },
@@ -80,7 +80,7 @@ export const tmDashboard: DashboardConfig = {
       { id: "settings", label: "Profile & Settings", href: "#settings", icon: "settings" },
     ],
   },
-  topbar: { title: "Dashboard", actions: [{ label: "Add Associate", icon: "userPlus", tone: "primary", secondLine: "Creates SPA / PA" }, { label: "Add Customer", icon: "customers", tone: "primary" }], notificationsLabel: "Notifications", userMenuLabel: "Open user menu" },
+  topbar: { title: "Dashboard", actions: [{ label: "Add Associate", icon: "userPlus", tone: "primary", secondLine: "Creates SPA / PA", href: "/associates/new" }, { label: "Add Customer", icon: "customers", tone: "primary" }], notificationsLabel: "Notifications", userMenuLabel: "Open user menu" },
   stats,
   sections: [
     { type: "rankProgress", title: "Rank Promotion Progress", icon: "award", row: "promotion", progress: promotion },
