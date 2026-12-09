@@ -10,7 +10,8 @@
 - Direct seller, beneficiary rank, SG ID, hierarchy, price, rate, formula, configuration, booking, and actor snapshots.
 - Database uniqueness prevents repeated calculation for the same booking, formula version, and configuration version.
 - EBP and CBP direct commission generation is blocked when the rate is null.
-- Inactive/suspended/disabled upline cases are blocked pending policy approval.
+- Inactive/suspended/disabled upline entitlements are stored as `ON_HOLD`.
+- Missing leadership rates are stored as `RETAINED_BY_COMPANY`.
 - Audit event after successful calculation.
 
 ## Calculation endpoint
@@ -23,11 +24,11 @@ Only an authenticated Super Admin may generate a calculation in this increment. 
 
 ## Formula
 
-Amounts use paise and rates use basis points conceptually. The PostgreSQL function calculates:
+Amounts use paise and rates use basis points conceptually. Following the supplied PDF, the commissionable base is the verified eligible payment received. The final agreed selling price remains preserved as a historical booking snapshot. The PostgreSQL function calculates:
 
 ```text
-direct amount = final agreed price × direct percentage / 100
-leadership amount = final agreed price × upline leadership percentage / 100
+direct amount = verified eligible payment × direct percentage / 100
+leadership amount = verified eligible payment × upline leadership percentage / 100
 ```
 
 The source configuration is retained, so later rate changes do not alter historical records.
