@@ -5,11 +5,11 @@ import { resolveIdentity } from "@/src/lib/auth/identity";
 
 const dateSchema = z.string().date();
 
-export async function GET(request: Request, context: { params: Promise<{ accountId: string }> }) {
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   const identity = await resolveIdentity();
   if (!identity) return jsonError("UNAUTHORIZED", "Authentication is required.", 401);
   if (!["ACTIVE", "RESTRICTED"].includes(identity.account_status)) return jsonError("FORBIDDEN", "This account cannot access the application.", 403);
-  const { accountId } = await context.params;
+  const { id: accountId } = await context.params;
   if (identity.office_role !== "SUPER_ADMIN" && identity.id !== accountId) return jsonError("FORBIDDEN", "You can only view your own commission statement.", 403);
   const params = new URL(request.url).searchParams;
   const now = new Date();

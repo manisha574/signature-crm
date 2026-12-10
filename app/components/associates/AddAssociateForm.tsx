@@ -7,6 +7,7 @@ import type { AssociateRankOption, AssociateSponsor } from "../../lib/associate-
 import { ApiError, createAssociateRegistration, createInOfficeAssociateRegistration, submitAssociateJoiningLink } from "../../lib/api";
 import { workflowOneSubmissionError } from "../../lib/workflow-one-error";
 import { Icon } from "../icons";
+import Logo from "../Logo";
 import { clearInvitationMemory, retainInvitationToken } from "../../lib/invitation-memory";
 import { buildAssociateRegistrationDetails, validateAndSubmitAssociateForm, type AssociateFormErrors, type AssociateFormKey, type AssociateFormValues } from "../../lib/associate-form-validation";
 import FormField from "./FormField";
@@ -23,6 +24,47 @@ type RegistrationSuccess = {
   status: string;
   invitationUrl: string | null;
 };
+
+function RegistrationSubmittedCard({ registration, identifierLabel, identifier }: { registration: RegistrationSuccess; identifierLabel: string; identifier: string }) {
+  const statusLabel = registration.status === "PENDING" || registration.status === "PENDING_APPROVAL" ? "Pending Approval" : registration.status;
+
+  return <section aria-labelledby="registration-submitted-title" className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10">
+    <header className="bg-sidebar px-5 py-4 text-white sm:px-7">
+      <div className="flex items-center gap-3 sm:gap-4">
+        <div className="w-32 shrink-0 rounded-md bg-white p-1.5 sm:w-40"><Logo className="object-contain" /></div>
+        <div className="border-l border-white/25 pl-3 sm:pl-4"><p className="text-xs font-bold tracking-wide sm:text-sm">SIGNATURE DEVELOPERS</p><p className="mt-1 text-xs text-slate-200">Real Estate CRM</p></div>
+      </div>
+    </header>
+    <div className="p-5 sm:p-8">
+      <div className="text-center">
+        <span aria-hidden="true" className="relative mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-100 text-emerald-700 ring-8 ring-emerald-50">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="h-9 w-9"><path d="m5 12 4 4L19 6" /></svg>
+          <span className="absolute -left-3 top-1 h-1.5 w-1.5 rounded-full bg-amber-400" /><span className="absolute -right-3 top-3 h-1.5 w-1.5 rounded-full bg-sky-500" /><span className="absolute bottom-0 -left-2 h-1.5 w-1.5 rounded-full bg-orange-400" /><span className="absolute -right-2 bottom-0 h-1.5 w-1.5 rounded-full bg-emerald-500" />
+        </span>
+        <h2 id="registration-submitted-title" className="mt-5 text-2xl font-extrabold tracking-tight text-slate-950 sm:text-3xl">Registration Submitted Successfully!</h2>
+        <p role="status" className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-700 sm:text-base">Your application has been submitted to Signature Developers and is pending Admin approval.</p>
+      </div>
+      <dl className="mt-6 overflow-hidden rounded-xl border border-blue-200 bg-sky-50/70 px-4 sm:px-6">
+        <div className="grid grid-cols-[1.25rem_minmax(6rem,0.7fr)_minmax(0,1.3fr)] items-center gap-3 border-b border-slate-200 py-3.5">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-primary"><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0" /></svg><dt className="text-sm text-slate-700">Associate Name</dt><dd className="min-w-0 break-words text-sm font-bold text-slate-950">{registration.applicantName}</dd>
+        </div>
+        <div className="grid grid-cols-[1.25rem_minmax(6rem,0.7fr)_minmax(0,1.3fr)] items-center gap-3 border-b border-slate-200 py-3.5">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-primary"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" /></svg><dt className="text-sm text-slate-700">Associate Rank</dt><dd className="min-w-0 break-words text-sm font-bold text-slate-950">{registration.proposedRank}</dd>
+        </div>
+        <div className="grid grid-cols-[1.25rem_minmax(6rem,0.7fr)_minmax(0,1.3fr)] items-center gap-3 border-b border-slate-200 py-3.5">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-primary"><circle cx="9" cy="6" r="3" /><circle cx="17" cy="8" r="2" /><path d="M3 20a6 6 0 0 1 12 0M15 15a4 4 0 0 1 6 3v2" /></svg><dt className="text-sm text-slate-700">Referred By</dt><dd className="min-w-0 break-words text-sm font-bold text-slate-950">{registration.sponsorName}{registration.sponsorRank && registration.sponsorRank !== "Not applicable" ? ` (${registration.sponsorRank})` : ""}</dd>
+        </div>
+        <div className="grid grid-cols-[1.25rem_minmax(6rem,0.7fr)_minmax(0,1.3fr)] items-center gap-3 border-b border-slate-200 py-3.5">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-primary"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 8h8M8 12h8M8 16h4" /></svg><dt className="text-sm text-slate-700">{identifierLabel}</dt><dd className="min-w-0 break-all text-sm font-bold text-slate-950">{identifier}</dd>
+        </div>
+        <div className="grid grid-cols-[1.25rem_minmax(6rem,0.7fr)_minmax(0,1.3fr)] items-center gap-3 py-3.5">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-amber-700"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg><dt className="text-sm text-slate-700">Status</dt><dd><span className="inline-flex rounded-full border border-amber-200 bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">{statusLabel}</span></dd>
+        </div>
+      </dl>
+      {registration.invitationUrl ? <Link href={registration.invitationUrl} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-sidebar px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#12345a] sm:text-base">Continue to Account Setup <Icon name="arrowRight" className="h-5 w-5" /></Link> : <p role="alert" className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm leading-6 text-amber-950">The registration was created, but the server did not return an account setup link. Contact your sponsor or the office.</p>}
+    </div>
+  </section>;
+}
 
 const emptyValues: AssociateFormValues = {
   fullName: "", mobile: "", email: "", rank: "", dateOfBirth: "", gender: "", maritalStatus: "", profession: "", parentName: "",
@@ -186,41 +228,21 @@ export default function AddAssociateForm({
     return <FormField id={id} label={label} required={options.required} error={errors[id]} helper={options.helper} className={options.className}>{child}</FormField>;
   }
 
-  if (success) {
-    const completedRegistration = success;
-    if (joiningLinkToken) {
-      return (
-        <section aria-labelledby="dashboard-joining-success" className="rounded-xl border border-green-200 bg-white p-5 shadow-sm sm:p-6">
-          <div className="text-center">
-            <span aria-hidden="true" className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-green-100 text-2xl font-bold text-green-700">✓</span>
-            <h2 id="dashboard-joining-success" className="mt-3 text-xl font-bold text-slate-950">Registration Completed</h2>
-            <p role="status" className="mt-2 text-sm leading-6 text-slate-700">The Associate registration has been successfully submitted and is awaiting approval.</p>
-          </div>
-          <dl className="mt-5 grid gap-3 rounded-lg bg-success-soft p-4 text-sm sm:grid-cols-2">
-            <div><dt className="font-semibold text-slate-700">Associate Name</dt><dd className="mt-1 text-slate-950">{completedRegistration.applicantName}</dd></div>
-            <div><dt className="font-semibold text-slate-700">Associate Rank</dt><dd className="mt-1 text-slate-950">{completedRegistration.proposedRank}</dd></div>
-            <div><dt className="font-semibold text-slate-700">Associate ID</dt><dd className="mt-1 text-slate-950">{completedRegistration.sgId}</dd></div>
-            <div><dt className="font-semibold text-slate-700">Status</dt><dd className="mt-1"><span className="inline-flex rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-900">{completedRegistration.status === "PENDING" ? "Pending Approval" : completedRegistration.status}</span></dd></div>
-          </dl>
-          <section className="mt-5 rounded-xl border border-blue-200 bg-blue-50/70 p-4 sm:p-5">
-            <h3 className="text-lg font-bold text-slate-900">Account Setup</h3>
-            {completedRegistration.invitationUrl ? (
-              <>
-                <Link href={completedRegistration.invitationUrl} className="mt-3 inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Continue to Account Setup</Link>
-              </>
-            ) : <p role="alert" className="mt-2 text-sm text-red-700">The registration was created, but the server did not return an account setup link. Please contact your sponsor or the office.</p>}
-          </section>
-        </section>
-      );
+  const completedRegistration = success;
+  if (completedRegistration) {
+    const workflowOne = Boolean(joiningLinkToken);
+    if (workflowOne) {
+      return <RegistrationSubmittedCard registration={completedRegistration} identifierLabel="Registration ID" identifier={completedRegistration.registrationId} />;
     }
     const shareMessage = `Hello! You have been registered as an Associate with Signature Developers. Please open the link below to create your password and access your account.\n\n${completedRegistration.invitationUrl ?? ""}\n\nYour registration is currently pending Admin approval.`;
     const encodedMessage = encodeURIComponent(shareMessage);
     const emailSubject = encodeURIComponent("Your Signature Developers account setup link");
 
     async function copyInvitationLink() {
-      if (!completedRegistration.invitationUrl) return;
+      const invitationUrl = completedRegistration?.invitationUrl;
+      if (!invitationUrl) return;
       try {
-        await navigator.clipboard.writeText(completedRegistration.invitationUrl);
+        await navigator.clipboard.writeText(invitationUrl);
         setFormError("");
         setCopied(true);
         window.setTimeout(() => setCopied(false), 2000);
@@ -230,18 +252,8 @@ export default function AddAssociateForm({
     }
 
     return (
-      <section aria-labelledby="associate-registration-success" className="rounded-xl border border-green-200 bg-white p-5 shadow-sm sm:p-6">
-        <div className="text-center">
-          <span aria-hidden="true" className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-green-100 text-2xl font-bold text-green-700">✓</span>
-          <h2 id="associate-registration-success" className="mt-3 text-xl font-bold text-slate-950">Registration Completed</h2>
-          <p role="status" className="mt-2 text-sm leading-6 text-slate-700">The Associate registration has been successfully submitted and is awaiting approval.</p>
-        </div>
-        <dl className="mt-5 grid gap-3 rounded-lg bg-success-soft p-4 text-sm sm:grid-cols-2">
-          <div><dt className="font-semibold text-slate-700">Associate Name</dt><dd className="mt-1 text-slate-950">{completedRegistration.applicantName}</dd></div>
-          <div><dt className="font-semibold text-slate-700">Associate Rank</dt><dd className="mt-1 text-slate-950">{completedRegistration.proposedRank}</dd></div>
-          <div><dt className="font-semibold text-slate-700">Associate ID</dt><dd className="mt-1 text-slate-950">{completedRegistration.sgId}</dd></div>
-          <div><dt className="font-semibold text-slate-700">Status</dt><dd className="mt-1"><span className="inline-flex rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-900">{completedRegistration.status === "PENDING" ? "Pending Approval" : completedRegistration.status}</span></dd></div>
-        </dl>
+      <div>
+        <RegistrationSubmittedCard registration={completedRegistration} identifierLabel="Associate ID" identifier={completedRegistration.sgId} />
         <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50/70 p-4 sm:p-5">
           <h3 className="text-lg font-bold text-slate-900">Share Joining Link</h3>
           {completedRegistration.invitationUrl ? (
@@ -272,7 +284,7 @@ export default function AddAssociateForm({
             <button type="button" onClick={() => { setSuccess(null); setCopied(false); setFormError(""); setSuccessError(""); }} className="min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-offset-2">Add Another Associate</button>
           </>}
         </div>
-      </section>
+      </div>
     );
   }
 
@@ -304,34 +316,34 @@ export default function AddAssociateForm({
         </div>
       )}
       {formError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{formError}</p>}
-      <div className="flex flex-col gap-3 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 to-white p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+      <div className="flex flex-col gap-3 rounded-xl border border-blue-200 bg-gradient-to-r from-sky-50 to-white p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
         <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-4">
           <div className="flex min-w-0 items-center gap-2">
-            <Icon name="team" className="h-6 w-6 shrink-0 text-amber-700" />
-            <span className="shrink-0 text-sm font-bold text-slate-800">Sponsor Name</span>
-            <span className="min-w-0 flex-1 truncate rounded-md border border-amber-200 bg-white px-3 py-2 text-sm font-bold text-slate-900">{sponsor?.name ?? "Not applicable"}</span>
+            <Icon name="team" className="h-6 w-6 shrink-0 text-[#a58249]" />
+            <span className="shrink-0 text-sm font-bold text-[#102b4e]">Sponsor Name</span>
+            <span className="min-w-0 flex-1 truncate rounded-md border border-blue-100 bg-white px-3 py-2 text-sm font-bold text-[#102b4e]">{sponsor?.name ?? "Not applicable"}</span>
           </div>
-          <span aria-hidden="true" className="hidden h-8 border-l border-amber-300 sm:block" />
+          <span aria-hidden="true" className="hidden h-8 border-l border-blue-200 sm:block" />
           <div className="flex min-w-0 items-center gap-2">
-            <Icon name="list" className="h-6 w-6 shrink-0 text-amber-700" />
-            <span className="shrink-0 text-sm font-bold text-slate-800">Sponsor ID</span>
-            <span className="min-w-0 flex-1 rounded-md border border-amber-200 bg-white px-3 py-2 text-sm font-bold text-slate-900">{sponsor?.id ?? "—"}</span>
+            <Icon name="list" className="h-6 w-6 shrink-0 text-[#a58249]" />
+            <span className="shrink-0 text-sm font-bold text-[#102b4e]">Sponsor ID</span>
+            <span className="min-w-0 flex-1 rounded-md border border-blue-100 bg-white px-3 py-2 text-sm font-bold text-[#102b4e]">{sponsor?.id ?? "—"}</span>
           </div>
         </div>
-        <div className="flex shrink-0 items-center justify-between gap-3 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm sm:block sm:min-w-36">
-          <span className="font-semibold text-slate-700">Application Date</span>
-          <span className="block font-medium text-slate-900">{applicationDate}</span>
+        <div className="flex shrink-0 items-center justify-between gap-3 rounded-md border border-blue-200 bg-white px-3 py-2 text-sm sm:block sm:min-w-36">
+          <span className="font-semibold text-[#102b4e]">Application Date</span>
+          <span className="block font-medium text-[#102b4e]">{applicationDate}</span>
         </div>
       </div>
 
-      <FormSection title="1. Applicant (Associate) Information" icon="userPlus">
+      <FormSection title="1. Applicant (Associate) Information" icon="userPlus" blueAccent>
         {renderField("fullName", "Full Name (as per PAN)", <input {...inputProps("fullName")} autoComplete="name" />, { required: true, className: "sm:col-span-1 lg:col-span-2" })}
         {renderField("mobile", "Mobile Number", <div className="flex min-w-0"><span className="inline-flex min-h-11 items-center rounded-l-lg border border-r-0 border-slate-300 bg-slate-100 px-3 text-sm font-semibold text-slate-700">+91</span><input {...digitInputProps("mobile", 10)} type="tel" className={`${controlClass} rounded-l-none`} /></div>, { required: true, className: "lg:col-span-2" })}
         {renderField("email", "Email ID", <input {...inputProps("email", "email")} autoComplete="email" />, { required: true, className: "sm:col-span-1 lg:col-span-2" })}
         {renderField("rank", "Proposed Rank", <select {...fieldProps("rank")}><option value="">Select</option>{rankOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>, { required: true, className: "lg:col-span-2" })}
       </FormSection>
 
-      <FormSection title="2. Personal Details" icon="team">
+      <FormSection title="2. Personal Details" icon="team" blueAccent>
         {renderField("dateOfBirth", "Date of Birth", <input {...inputProps("dateOfBirth", "date")} />, { required: true })}
         {renderField("gender", "Gender", selectField("gender", ["Female", "Male", "Non-binary", "Prefer not to say"]), { required: true })}
         {renderField("maritalStatus", "Marital Status", selectField("maritalStatus", ["Single", "Married", "Divorced", "Widowed"]), { required: true })}
@@ -339,7 +351,7 @@ export default function AddAssociateForm({
         {renderField("parentName", "Father's / Spouse's Name", <input {...inputProps("parentName")} />, { required: true, className: "sm:col-span-2 lg:col-span-4" })}
       </FormSection>
 
-      <FormSection title="3. Address Details" icon="home">
+      <FormSection title="3. Address Details" icon="home" blueAccent>
         {renderField("address", "Address (Current)", <input {...inputProps("address")} />, { required: true, className: "sm:col-span-2 lg:col-span-4" })}
         {renderField("city", "City / Town", <input {...inputProps("city")} />, { required: true })}
         {renderField("district", "District", <input {...inputProps("district")} />, { required: true })}
@@ -347,7 +359,7 @@ export default function AddAssociateForm({
         {renderField("pinCode", "PIN Code", <input {...digitInputProps("pinCode", 6)} />, { required: true })}
       </FormSection>
 
-      <FormSection title="4. ID Proof & Documents" icon="list">
+      <FormSection title="4. ID Proof & Documents" icon="list" blueAccent>
         {renderField("pan", "PAN Number", <input {...inputProps("pan")} maxLength={10} autoCapitalize="characters" />, { required: true, className: "sm:col-span-1 lg:col-span-2" })}
         {renderField("aadhaar", "Aadhaar Number", <input {...digitInputProps("aadhaar", 12)} />, { required: true, className: "sm:col-span-1 lg:col-span-2" })}
       </FormSection>
@@ -367,7 +379,7 @@ export default function AddAssociateForm({
       </div>
 
       <section className="overflow-hidden rounded-xl border border-sidebar/25 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.07)]">
-        <h2 className="flex items-center gap-2 border-l-4 border-amber-400 bg-sidebar px-4 py-2.5 text-base font-bold text-white sm:text-lg"><Icon name="check" className="h-5 w-5" />7. Declaration</h2>
+        <h2 className="flex items-center gap-2 border-l-4 border-sky-300 bg-sidebar px-4 py-2.5 text-base font-bold text-white sm:text-lg"><Icon name="check" className="h-5 w-5" />7. Declaration</h2>
         <div className="p-4 sm:p-5">
           <label className="flex items-start gap-3 text-sm leading-6 text-slate-800">
             <input id="declaration" type="checkbox" checked={declaration} onChange={(event) => { setDeclaration(event.target.checked); setErrors((previous) => ({ ...previous, declaration: undefined })); }} aria-invalid={Boolean(errors.declaration)} aria-describedby={errors.declaration ? "declaration-error" : undefined} className="mt-1 h-5 w-5 shrink-0 rounded border-slate-400 accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500" />
@@ -378,7 +390,7 @@ export default function AddAssociateForm({
       </section>
 
       <div className="flex flex-col items-stretch gap-3 pb-1 sm:flex-row sm:justify-center">
-        <button type="submit" disabled={processing} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-b-4 border-amber-500 bg-sidebar px-7 py-3 font-bold text-white shadow-sm transition hover:bg-[#12345a] focus-visible:outline-offset-4 disabled:cursor-wait disabled:opacity-70 sm:min-w-64">
+        <button type="submit" disabled={processing} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-b-4 border-primary bg-sidebar px-7 py-3 font-bold text-white shadow-sm transition hover:bg-[#12345a] focus-visible:outline-offset-4 disabled:cursor-wait disabled:opacity-70 sm:min-w-64">
           <Icon name="arrowRight" className="h-5 w-5" />{processing ? "Submitting…" : "Submit for Approval"}
         </button>
       </div>
