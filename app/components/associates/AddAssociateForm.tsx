@@ -9,6 +9,7 @@ import { workflowOneSubmissionError } from "../../lib/workflow-one-error";
 import { Icon } from "../icons";
 import Logo from "../Logo";
 import { clearInvitationMemory, retainInvitationToken } from "../../lib/invitation-memory";
+import { addInvitationSponsorFallback } from "../../lib/invitation-sponsor";
 import { buildAssociateRegistrationDetails, validateAndSubmitAssociateForm, type AssociateFormErrors, type AssociateFormKey, type AssociateFormValues } from "../../lib/associate-form-validation";
 import FormField from "./FormField";
 import FormSection from "./FormSection";
@@ -184,7 +185,7 @@ export default function AddAssociateForm({
         ? (() => {
             const url = new URL("/invitation", window.location.origin);
             url.searchParams.set("token", result.invitationToken!);
-            return url.toString();
+            return addInvitationSponsorFallback(url.toString(), sponsor);
           })()
         : null;
       setSuccess({

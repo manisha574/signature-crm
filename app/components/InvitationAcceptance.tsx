@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Logo from "./Logo";
 import { acceptInvitation, ApiError, validateInvitation, type ValidatedInvitation } from "../lib/api";
+import { getInvitationSponsorLabel } from "../lib/invitation-sponsor";
 
 function InvitationForm() {
   const search = useSearchParams();
   const token = search.get("token") ?? "";
+  const fallbackSponsorName = search.get("sponsorName");
+  const fallbackSponsorRank = search.get("sponsorRank");
   const [invitation, setInvitation] = useState<ValidatedInvitation | null>(null);
   const [checking, setChecking] = useState(Boolean(token));
   const [password, setPassword] = useState("");
@@ -63,6 +66,8 @@ function InvitationForm() {
   const rankLabel = invitation?.registration?.proposed_office_role === "IN_OFFICE_ASSOCIATE" || invitation?.account.office_role === "IN_OFFICE_ASSOCIATE"
     ? "In-Office Associate"
     : invitation?.registration?.proposed_rank ?? invitation?.account.associate_rank ?? "Not provided";
+  // Query values are display-only fallbacks; validated invitation data always takes precedence.
+  const sponsorLabel = getInvitationSponsorLabel(invitation?.sponsor, fallbackSponsorName, fallbackSponsorRank);
 
   return (
     <main className="flex min-h-svh items-center justify-center bg-slate-100 px-3 py-5 text-slate-950 sm:px-6 sm:py-10">
@@ -106,7 +111,7 @@ function InvitationForm() {
                     <div className="grid grid-cols-[1.25rem_minmax(5.5rem,0.7fr)_minmax(0,1.3fr)] items-center gap-3 py-3 sm:py-3.5">
                       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-sidebar"><circle cx="9" cy="6" r="3" /><circle cx="17" cy="8" r="2" /><path d="M3 20a6 6 0 0 1 12 0M15 15a4 4 0 0 1 6 3v2" /></svg>
                       <dt className="text-sm text-slate-700">Referred By</dt>
-                      <dd className="min-w-0 break-words text-sm font-bold text-slate-950">{invitation?.sponsor?.display_name ?? "Not available"}{invitation?.sponsor?.associate_rank ? ` (${invitation.sponsor.associate_rank})` : ""}</dd>
+                      <dd className="min-w-0 break-words text-sm font-bold text-slate-950">{sponsorLabel ?? "Not available"}</dd>
                     </div>
                     <div className="grid grid-cols-[1.25rem_minmax(5.5rem,0.7fr)_minmax(0,1.3fr)] items-center gap-3 py-3 sm:py-3.5">
                       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-amber-700"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
@@ -162,7 +167,7 @@ function InvitationForm() {
                     <div className="grid grid-cols-[1.25rem_minmax(5rem,0.65fr)_minmax(0,1.35fr)] items-center gap-3 py-3.5 sm:gap-4 sm:py-4">
                       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-[#a58249]"><circle cx="9" cy="6" r="3" /><circle cx="17" cy="8" r="2" /><path d="M3 20a6 6 0 0 1 12 0M15 15a4 4 0 0 1 6 3v2" /></svg>
                       <dt className="text-sm text-slate-700 sm:text-base">Referred By</dt>
-                      <dd className="min-w-0 break-words text-sm font-bold text-slate-950 sm:text-base">{invitation.sponsor?.display_name ?? "Not applicable"}{invitation.sponsor?.associate_rank ? ` (${invitation.sponsor.associate_rank})` : ""}</dd>
+                      <dd className="min-w-0 break-words text-sm font-bold text-slate-950 sm:text-base">{sponsorLabel ?? "Not applicable"}</dd>
                     </div>
                   </dl>
                 </section>
