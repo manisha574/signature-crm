@@ -653,6 +653,14 @@ GET http://localhost:3000/api/v1/financial/commissions/statements/{accountId}?fr
 
 The response contains period totals and source-linked entries. Statement totals are not stored as an independent source of truth.
 
+## GET `/api/v1/financial/commissions/statements/by-id/:id`
+
+Returns one statement with its source-linked entitlement items, status, approval metadata, and derived totals.
+
+```http
+GET http://localhost:3000/api/v1/financial/commissions/statements/by-id/{statementId}
+```
+
 ## POST `/api/v1/financial/incentives/targets`
 
 Creates a six-month target assignment foundation. The default incentive amount is `300000` paise (₹3,000). Actual incentive generation remains `PENDING_POLICY` until eligible-plot, cancellation, and target-completion timing rules are approved.
@@ -669,6 +677,23 @@ Content-Type: application/json
   "periodEnd": "2026-12-31",
   "targetPlotCount": 10
 }
+
+## POST `/api/v1/financial/incentives/targets/:id/evaluate`
+
+Counts approved and verified bookings for the target period and creates an incentive evaluation. One approved/verified booking is currently treated as one eligible plot for evaluation. Because cancellation and post-target eligibility rules remain open, the record is stored as `PENDING_POLICY` and cannot become payable automatically.
+
+```http
+POST http://localhost:3000/api/v1/financial/incentives/targets/{targetId}/evaluate
+Content-Type: application/json
+```
+
+```json
+{
+  "confirmPolicyPending": true
+}
+```
+
+The response includes `eligiblePlotCount`, `achieved`, and the pending-policy incentive record.
 
 ## POST `/api/v1/financial/commissions/statements`
 
