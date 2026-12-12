@@ -122,8 +122,8 @@ export type InvitationAccount = {
   sg_id: string | null;
   username: string | null;
   display_name: string;
-  account_type: string;
-  office_role: string | null;
+  account_type?: string;
+  office_role?: string | null;
   associate_rank: string | null;
   account_status: string;
 };
@@ -132,12 +132,12 @@ export type ValidatedInvitation = {
   invitationId: string;
   expiresAt: string;
   account: InvitationAccount;
-  registration: {
+  registration?: {
     id: string;
     proposed_rank: string | null;
     proposed_office_role: string | null;
   } | null;
-  sponsor: {
+  sponsor?: {
     display_name: string;
     associate_rank: string | null;
   } | null;

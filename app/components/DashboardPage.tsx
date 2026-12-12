@@ -100,9 +100,21 @@ export default function DashboardPage({ config, joiningLinkSponsor }: { config: 
   return (
     <div className="space-y-5">
       {config.user.accountStatus === "Pending Approval" && (
-        <section role="status" aria-label="Pending approval" className="rounded-card border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 sm:px-5">
-          <p className="font-semibold">Pending Approval</p>
-          <p className="mt-1">Your Associate registration is under review. Dashboard access is limited until an Admin or Super Admin approves it.</p>
+        <section role="status" aria-label="Pending approval" className="overflow-hidden rounded-card border border-slate-200 bg-white text-slate-950 shadow-sm">
+          <div className="flex flex-wrap items-start gap-4 bg-sidebar px-4 py-4 text-white sm:items-center sm:px-6">
+            <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-emerald-500 text-2xl font-bold text-white ring-4 ring-white/15">✓</span>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">Congratulations, {config.user.name}!</h1>
+              <p className="mt-1 text-sm leading-5 text-slate-200">Your Associate registration has been submitted and is awaiting review.</p>
+            </div>
+            <span className="inline-flex rounded-full border border-amber-200/50 bg-amber-300 px-3 py-1 text-sm font-bold text-amber-950">Pending Approval</span>
+          </div>
+          <dl className="grid gap-x-8 px-4 py-2 sm:grid-cols-2 sm:px-6">
+            <div className="border-b border-slate-200 py-3"><dt className="text-sm text-slate-600">Associate Name</dt><dd className="mt-1 font-bold">{config.user.name}</dd></div>
+            <div className="border-b border-slate-200 py-3 sm:border-b-0"><dt className="text-sm text-slate-600">Associate Rank</dt><dd className="mt-1 font-bold">{config.user.associateRank ?? config.user.accountType}</dd></div>
+            {config.user.associateId && <div className="py-3 sm:col-span-2"><dt className="text-sm text-slate-600">Associate ID</dt><dd className="mt-1 font-bold">{config.user.associateId}</dd></div>}
+          </dl>
+          <p className="mx-4 mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950 sm:mx-6">Your dashboard access is restricted until an Admin or Super Admin approves your registration.</p>
         </section>
       )}
       <WelcomeBanner

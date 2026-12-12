@@ -34,6 +34,12 @@ export function isPendingAssociate(identity: AccountIdentity): boolean {
   return identity.account_type === "ASSOCIATE" && identity.account_status === "PENDING_APPROVAL";
 }
 
+export function isInOfficeAssociateDashboardUnderDevelopment(identity: AccountIdentity): boolean {
+  return identity.account_type === "OFFICE"
+    && identity.office_role === "IN_OFFICE_ASSOCIATE"
+    && ["ACTIVE", "RESTRICTED", "PENDING_APPROVAL"].includes(identity.account_status);
+}
+
 // Alias used by the pending-approval status components introduced on dev.
 export const isPendingApprovalAssociate = isPendingAssociate;
 

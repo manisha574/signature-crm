@@ -35,13 +35,25 @@ export default async function NewAssociatePage() {
   });
   if (!config || isPendingAssociate(identity) || !hasCreatePermission || rankOptions.length === 0) return <NoAccess />;
 
-  const sponsor = identity.account_type === "OFFICE" && ["ADMIN", "SUPER_ADMIN"].includes(identity.office_role ?? "")
-    ? null
-    : {
-        name: identity.display_name ?? "",
-        id: identity.sg_id ?? "Not assigned",
-        rank: identity.office_role === "IN_OFFICE_ASSOCIATE" ? "In-Office Associate" : identity.associate_rank,
-      };
+  // const sponsor = identity.account_type === "OFFICE" && ["ADMIN", "SUPER_ADMIN"].includes(identity.office_role ?? "")
+  //   ? null
+  //   : {
+  //       name: identity.display_name ?? "",
+  //       id: identity.sg_id ?? "Not assigned",
+  //       rank: identity.office_role === "IN_OFFICE_ASSOCIATE" ? "In-Office Associate" : identity.associate_rank,
+  //     };
+  const sponsor = {
+  name: identity.display_name ?? "Not available",
+  id: identity.sg_id ?? "Not assigned",
+  rank:
+    identity.office_role === "SUPER_ADMIN"
+      ? "Super Admin"
+      : identity.office_role === "ADMIN"
+        ? "Admin"
+        : identity.office_role === "IN_OFFICE_ASSOCIATE"
+          ? "In-Office Associate"
+          : identity.associate_rank,
+};
 
   return (
     <DashboardShell config={config}>

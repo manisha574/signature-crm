@@ -145,9 +145,10 @@ import { redirect } from "next/navigation";
 import DashboardPage from "./components/DashboardPage";
 import DashboardShell from "./components/DashboardShell";
 import AssociateDashboardUnderDevelopment from "./components/AssociateDashboardUnderDevelopment";
+import InOfficeAssociateDashboardUnderDevelopment from "./components/InOfficeAssociateDashboardUnderDevelopment";
 import PADashboard from "./components/pa/PADashboard";
 import { dashboards } from "./lib/dashboards";
-import { dashboardForIdentity, isAssociateDashboardUnderDevelopment, isPendingAssociate, joiningLinkSponsorForIdentity, pickDashboard } from "./lib/dashboard-access";
+import { dashboardForIdentity, isAssociateDashboardUnderDevelopment, isInOfficeAssociateDashboardUnderDevelopment, isPendingAssociate, joiningLinkSponsorForIdentity, pickDashboard } from "./lib/dashboard-access";
 import { resolveIdentity } from "@/src/lib/auth/identity";
 
 async function Dashboard() {
@@ -157,6 +158,15 @@ async function Dashboard() {
 
   if (!identity) {
     redirect("/login");
+  }
+
+  if (isInOfficeAssociateDashboardUnderDevelopment(identity)) {
+    return (
+      <InOfficeAssociateDashboardUnderDevelopment
+        name={identity.display_name?.trim() || "In-Office Associate"}
+        accountStatus={identity.account_status}
+      />
+    );
   }
 
   if (isAssociateDashboardUnderDevelopment(identity)) {

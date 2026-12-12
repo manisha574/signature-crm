@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent, type ClipboardEvent, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ClipboardEvent, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AssociateRankOption, AssociateSponsor } from "../../lib/associate-form-data";
@@ -26,7 +26,21 @@ type RegistrationSuccess = {
   invitationUrl: string | null;
 };
 
-function RegistrationSubmittedCard({ registration, identifierLabel, identifier }: { registration: RegistrationSuccess; identifierLabel: string; identifier: string }) {
+export function DuplicateEmailToast({ message, onDismiss }: { message: string; onDismiss: () => void }) {
+  return <div role="alert" aria-live="assertive" className="fixed inset-x-4 top-4 z-[120] mx-auto flex w-auto max-w-md items-start gap-3 rounded-xl border border-red-200 bg-white p-4 text-red-900 shadow-xl shadow-slate-900/15 sm:left-auto sm:right-6 sm:inset-x-auto sm:mx-0">
+    <span aria-hidden="true" className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-red-50 text-sm font-bold text-red-700">!</span>
+    <p className="min-w-0 flex-1 text-sm font-semibold leading-6">{message}</p>
+    <button type="button" aria-label="Dismiss notification" onClick={onDismiss} className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-4 w-4"><path d="m6 6 12 12M18 6 6 18" /></svg>
+    </button>
+  </div>;
+}
+
+export function isDuplicateEmailApiError(error: Pick<ApiError, "code">) {
+  return error.code === "EMAIL_ALREADY_EXISTS";
+}
+
+function RegistrationSubmittedCard({ registration, identifierLabel, identifier, continueSetup }: { registration: RegistrationSuccess; identifierLabel: string; identifier: string; continueSetup?: { invitationUrl: string | null } }) {
   const statusLabel = registration.status === "PENDING" || registration.status === "PENDING_APPROVAL" ? "Pending Approval" : registration.status;
 
   return <section aria-labelledby="registration-submitted-title" className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10">
@@ -62,7 +76,7 @@ function RegistrationSubmittedCard({ registration, identifierLabel, identifier }
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-amber-700"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg><dt className="text-sm text-slate-700">Status</dt><dd><span className="inline-flex rounded-full border border-amber-200 bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">{statusLabel}</span></dd>
         </div>
       </dl>
-      {registration.invitationUrl ? <Link href={registration.invitationUrl} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-sidebar px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#12345a] sm:text-base">Continue to Account Setup <Icon name="arrowRight" className="h-5 w-5" /></Link> : <p role="alert" className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm leading-6 text-amber-950">The registration was created, but the server did not return an account setup link. Contact your sponsor or the office.</p>}
+      {continueSetup && (continueSetup.invitationUrl ? <Link href={continueSetup.invitationUrl} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-sidebar px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#12345a] sm:text-base">Continue to Account Setup <Icon name="arrowRight" className="h-5 w-5" /></Link> : <p role="alert" className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm leading-6 text-amber-950">The registration was created, but the server did not return an account setup link. Contact your sponsor or the office.</p>)}
     </div>
   </section>;
 }
@@ -99,9 +113,16 @@ export default function AddAssociateForm({
   const [formError, setFormError] = useState("");
   const [validationDialog, setValidationDialog] = useState<AssociateFormErrors | null>(null);
   const [success, setSuccess] = useState<RegistrationSuccess | null>(null);
+  const [duplicateEmailToast, setDuplicateEmailToast] = useState<{ message: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [successError, setSuccessError] = useState("");
   const processingRef = useRef(false);
+
+  useEffect(() => {
+    if (!duplicateEmailToast) return;
+    const timeout = window.setTimeout(() => setDuplicateEmailToast(null), 4500);
+    return () => window.clearTimeout(timeout);
+  }, [duplicateEmailToast]);
 
   function update<K extends AssociateFormKey>(key: K, value: AssociateFormValues[K]) {
     setValues((previous) => ({ ...previous, [key]: value }));
@@ -210,7 +231,8 @@ export default function AddAssociateForm({
           router.replace("/login");
           return;
         }
-        if (joiningLinkToken) setFormError(workflowOneSubmissionError(error));
+        if (isDuplicateEmailApiError(error)) setDuplicateEmailToast({ message: "An account with this email already exists. Check the email and try again." });
+        else if (joiningLinkToken) setFormError(workflowOneSubmissionError(error));
         else if (error.status === 403) setFormError(error.message || "Your account cannot create this Associate registration.");
         else if (error.status === 400) setFormError(error.message || "Please correct the registration details.");
         else if (error.status === 409) setFormError(error.message || "An account with this email already exists.");
@@ -233,7 +255,7 @@ export default function AddAssociateForm({
   if (completedRegistration) {
     const workflowOne = Boolean(joiningLinkToken);
     if (workflowOne) {
-      return <RegistrationSubmittedCard registration={completedRegistration} identifierLabel="Registration ID" identifier={completedRegistration.registrationId} />;
+      return <RegistrationSubmittedCard registration={completedRegistration} identifierLabel="Registration ID" identifier={completedRegistration.registrationId} continueSetup={{ invitationUrl: completedRegistration.invitationUrl }} />;
     }
     const shareMessage = `Hello! You have been registered as an Associate with Signature Developers. Please open the link below to create your password and access your account.\n\n${completedRegistration.invitationUrl ?? ""}\n\nYour registration is currently pending Admin approval.`;
     const encodedMessage = encodeURIComponent(shareMessage);
@@ -291,6 +313,7 @@ export default function AddAssociateForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="associate-joining-form space-y-4 sm:space-y-5">
+      {duplicateEmailToast && <DuplicateEmailToast message={duplicateEmailToast.message} onDismiss={() => setDuplicateEmailToast(null)} />}
       {validationDialog && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/45 p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setValidationDialog(null); }}>
           <section role="alertdialog" aria-modal="true" aria-labelledby="associate-validation-title" aria-describedby="associate-validation-description" className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 shadow-xl sm:p-6">
