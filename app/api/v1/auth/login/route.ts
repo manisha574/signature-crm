@@ -27,8 +27,9 @@ export async function POST(request: Request) {
   let loginEmail = identifier;
   const admin = createSupabaseAdminClient();
   if (!identifier.includes("@")) {
-    const lookup = await admin.from("accounts").select("auth_user_id,office_role,account_status").ilike("username", identifier).maybeSingle();
-    if (lookup.error || !lookup.data || lookup.data.office_role === "SUPER_ADMIN" || !["ACTIVE", "RESTRICTED", "PENDING_APPROVAL"].includes(lookup.data.account_status)) return jsonError("INVALID_CREDENTIALS", "Invalid credentials.", 401);
+    const bySgId = await admin.from("accounts").select("auth_user_id,office_role,account_status").eq("sg_id", identifier.toUpperCase()).maybeSingle();
+    const lookup = bySgId.data ? bySgId : await admin.from("accounts").select("auth_user_id,office_role,account_status").ilike("username", identifier).maybeSingle();
+    if (bySgId.error || lookup.error || !lookup.data || !["ACTIVE", "RESTRICTED", "PENDING_APPROVAL"].includes(lookup.data.account_status)) return jsonError("INVALID_CREDENTIALS", "Invalid credentials.", 401);
     const authUser = await admin.auth.admin.getUserById(lookup.data.auth_user_id);
     if (authUser.error || !authUser.data.user.email) return jsonError("INVALID_CREDENTIALS", "Invalid credentials.", 401);
     loginEmail = authUser.data.user.email;
@@ -43,6 +44,6 @@ export async function POST(request: Request) {
     return jsonError("ACCOUNT_INACTIVE", "This account cannot access the application.", 403);
   }
 
-  await writeAudit("LOGIN_SUCCESS", data.user.id, data.user.id, { identifierType: identifier.includes("@") ? "email" : "username" });
+  await writeAudit("LOGIN_SUCCESS", data.user.id, data.user.id, { identifierType: identifier.includes("@") ? "email" : /^SG\d+$/i.test(identifier) ? "sg_id" : "username" });
   return jsonSuccess({ userId: data.user.id, expiresAt: data.session.expires_at ?? null });
 }
