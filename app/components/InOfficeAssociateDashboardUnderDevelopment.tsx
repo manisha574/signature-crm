@@ -1,4 +1,6 @@
-import SignOutButton from "./SignOutButton";
+import { inOfficeDashboard } from "../lib/dashboards/in-office";
+import type { DashboardConfig } from "../lib/dashboards/types";
+import DashboardShell from "./DashboardShell";
 
 const placeholderCards = [
   { title: "Associate workspace", description: "Associate tools and team views are being prepared." },
@@ -14,9 +16,31 @@ export default function InOfficeAssociateDashboardUnderDevelopment({
   accountStatus: string;
 }) {
   const isPending = accountStatus === "PENDING_APPROVAL";
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  const config: DashboardConfig = {
+    ...inOfficeDashboard,
+    user: {
+      ...inOfficeDashboard.user,
+      name,
+      initials: initials || inOfficeDashboard.user.initials,
+    },
+    sidebar: {
+      ...inOfficeDashboard.sidebar,
+      items: isPending
+        ? inOfficeDashboard.sidebar.items.filter((item) => item.id === "dashboard")
+        : inOfficeDashboard.sidebar.items,
+    },
+    topbar: {
+      ...inOfficeDashboard.topbar,
+      actions: isPending ? [] : inOfficeDashboard.topbar.actions,
+    },
+    permissions: isPending
+      ? { financial: false, restrictedAdminFinancials: false, adminFinancialVisibility: false, inOfficeCommission: false, inOfficeAssociateCreation: false }
+      : inOfficeDashboard.permissions,
+  };
 
   return (
-    <main className="min-h-svh bg-background px-4 py-6 text-foreground sm:px-8 sm:py-10">
+    <DashboardShell config={config}>
       <div className="mx-auto w-full max-w-5xl space-y-5">
         <header className="rounded-xl bg-sidebar px-5 py-5 text-white shadow-sm sm:px-7 sm:py-6">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">Signature Developers CRM</p>
@@ -45,11 +69,8 @@ export default function InOfficeAssociateDashboardUnderDevelopment({
               </article>
             ))}
           </div>
-          <div className="mt-6 max-w-xs border-t border-slate-100 pt-4">
-            <SignOutButton compact />
-          </div>
         </section>
       </div>
-    </main>
+    </DashboardShell>
   );
 }
