@@ -47,12 +47,23 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-:focus-visible {
-  outline: 3px solid #93c5fd;
-  outline-offset: 3px;
+/* Keep browser defaults and legacy Tailwind rings from drawing harsh focus boxes. */
+:focus {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
-.associate-joining-form :is(input, select, textarea):focus-visible {
-  outline: 1px solid #a97822;
-  outline-offset: 1px;
+:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+:where(input, textarea, select):focus {
+  border-color: #a58249 !important;
+}
+
+:where(button, a, [role="button"], [role="tab"], [role="switch"], [tabindex]):focus-visible {
+  outline: 2px solid #a58249 !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
 }

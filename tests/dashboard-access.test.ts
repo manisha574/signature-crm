@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canAccessPaWorkspace, dashboardForIdentity, isAssociateDashboardUnderDevelopment, isPendingAssociate, joiningLinkSponsorForIdentity, pickDashboard } from "@/app/lib/dashboard-access";
+import { canAccessPaWorkspace, dashboardForIdentity, isAssociateDashboardUnderDevelopment, isInOfficeAssociateDashboardUnderDevelopment, isPendingAssociate, joiningLinkSponsorForIdentity, pickDashboard } from "@/app/lib/dashboard-access";
 import { dashboards } from "@/app/lib/dashboards";
 import { pendingPermissionsAllowed } from "@/src/lib/auth/joining";
 
@@ -25,6 +25,18 @@ describe("Associate dashboard access by account status", () => {
   ] as const)("leaves office routing unchanged for %s", (identity, dashboard) => {
     expect(isAssociateDashboardUnderDevelopment(identity)).toBe(false);
     expect(pickDashboard(identity)).toBe(dashboard);
+  });
+
+  it.each(["ACTIVE", "RESTRICTED", "PENDING_APPROVAL"])("shows the In-Office Associate placeholder for %s accounts", (account_status) => {
+    const identity = { account_type: "OFFICE", office_role: "IN_OFFICE_ASSOCIATE", account_status };
+    expect(isInOfficeAssociateDashboardUnderDevelopment(identity)).toBe(true);
+    if (account_status === "PENDING_APPROVAL") expect(pickDashboard(identity)).toBeNull();
+  });
+
+  it("does not route other pending office roles to the In-Office Associate placeholder", () => {
+    expect(isInOfficeAssociateDashboardUnderDevelopment({ account_type: "OFFICE", office_role: "ADMIN", account_status: "PENDING_APPROVAL" })).toBe(false);
+    expect(isInOfficeAssociateDashboardUnderDevelopment({ account_type: "OFFICE", office_role: "SUPER_ADMIN", account_status: "PENDING_APPROVAL" })).toBe(false);
+    expect(isInOfficeAssociateDashboardUnderDevelopment({ account_type: "ASSOCIATE", associate_rank: "SPA", account_status: "PENDING_APPROVAL" })).toBe(false);
   });
 
   it("shows the placeholder for pending non-PA Associates without granting a dashboard config", () => {
