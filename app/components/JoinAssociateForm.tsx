@@ -110,7 +110,7 @@ export default function JoinAssociateForm({ token }: { token: string }) {
         <div><dt className="font-semibold text-slate-700">Applicant Name</dt><dd className="mt-1 text-slate-950">{submitted.name}</dd></div>
         <div><dt className="font-semibold text-slate-700">Proposed Rank</dt><dd className="mt-1 text-slate-950">{submitted.rank}</dd></div>
         <div><dt className="font-semibold text-slate-700">Referred By</dt><dd className="mt-1 text-slate-950">{submitted.sponsor.displayName} ({submitted.sponsor.rank})</dd></div>
-        <div><dt className="font-semibold text-slate-700">Registration ID</dt><dd className="mt-1 break-all text-slate-950">{submitted.result.registration.id}</dd></div>
+        <div><dt className="font-semibold text-slate-700">Registration ID</dt><dd className="mt-1 break-all text-slate-950">{submitted.result.sgId}</dd></div>
         <div><dt className="font-semibold text-slate-700">Status</dt><dd className="mt-1 text-amber-800">Pending Approval</dd></div>
       </dl>
       {submitted.result.invitationToken ? <div className="mt-5 rounded-lg border border-blue-200 bg-blue-50 p-4">

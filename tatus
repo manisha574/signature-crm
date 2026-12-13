@@ -1,0 +1,12 @@
+  backup-dev-before-sync                  [m 38de74d Merge pull request #1 from techteam-ga/backend
+  backup/frontend-before-dev-sync-20261205[m c96bfb5 feat: add in-office associate registration
+  backup/frontend-before-dev-sync-20261208[m c41a2ef Merge pull request #19 from techteam-ga/backend
+  backup/frontend-before-override-20261208[m afd9212 Merge pull request #20 from techteam-ga/backend
+  backup/pre-dev-sync-20261209            [m afd9212 Merge pull request #20 from techteam-ga/backend
+  backup/ui-full-20261208b                [m 2a7dff1 Backup: full UI work, including invitation changes
+  dev                                     [m afd9212 [[34morigin/dev[m: ahead 28] Merge pull request #20 from techteam-ga/backend
+  feature/pa-ui                           [m 7f1c01c [[34mupstream/dev[m: behind 11] Implement PA dashboard and associate onboarding UI
+  fix/associate-account-activation        [m 534a58c Polish associate registration and approval UI
+  frontend                                [m 7f1c01c [[34morigin/frontend[m] Implement PA dashboard and associate onboarding UI
+  main                                    [m 878488e [[34mupstream/main[m: behind 30] first commit
+* [32msync-backend-dev-20261209               [m fb3026c [[34morigin/sync-backend-dev-20261209[m] fix sponsor details on invitation acceptance page
