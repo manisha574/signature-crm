@@ -730,6 +730,74 @@ Super Admin approval uses:
 {
   "status": "APPROVED"
 }
+
+---
+
+# Phase 2D Payment Ledger Foundation
+
+## POST `/api/v1/financial/payments`
+
+Records a customer payment for authorized office verification. Associates cannot record or verify payments. The payment starts as `PENDING_VERIFICATION` and requires an `Idempotency-Key` header.
+
+```http
+POST http://localhost:3000/api/v1/financial/payments
+Content-Type: application/json
+Idempotency-Key: payment-ledger-2026-0001
+```
+
+```json
+{
+  "bookingId": "booking-uuid",
+  "customerAccountId": "customer-account-uuid",
+  "amountPaise": "10000000",
+  "paymentDate": "2026-12-13",
+  "paymentMethod": "BANK_TRANSFER",
+  "externalReference": "UTR-20261213-0001",
+  "proofMetadata": {
+    "documentReference": "proof-file-reference"
+  }
+}
+```
+
+## GET `/api/v1/financial/payments`
+
+Returns up to 100 newest payment records for authorized payment viewers. Proof metadata is excluded from this list response.
+
+## PATCH `/api/v1/financial/payments/:id/status`
+
+Authorized Accounts Admin or Super Admin verifies or rejects a payment. Rejection requires a reason.
+
+Verify:
+
+```json
+{
+  "status": "VERIFIED"
+}
+```
+
+Reject:
+
+```json
+{
+  "status": "REJECTED",
+  "rejectionReason": "Payment reference could not be confirmed."
+}
+```
+
+Payment correction, reversal, receipts, instalments, and outstanding-balance workflows remain separate follow-up work.
+
+Additional Phase 2D endpoints:
+
+```http
+GET  /api/v1/financial/payments/:id
+POST /api/v1/financial/payments/:id/reverse
+POST /api/v1/financial/payments/:id/receipt
+POST /api/v1/financial/bookings/:id/installments
+GET  /api/v1/financial/bookings/:id/installments
+GET  /api/v1/financial/bookings/:id/ledger
+```
+
+Payment proof detail is restricted to authorized office users. Reversal is Super Admin-only and creates a linked reversal transaction. Ledger responses include verified collections and outstanding paise; no interest, late-fee, or penalty calculations are performed.
 ```
 ```
 
