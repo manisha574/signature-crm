@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addInvitationSponsorFallback, getInvitationSponsorLabel } from "../app/lib/invitation-sponsor";
+import { addInvitationRegistrationIdFallback, addInvitationSponsorFallback, getInvitationSponsorLabel } from "../app/lib/invitation-sponsor";
 
 describe("invitation sponsor display", () => {
   it("prefers sponsor details returned by invitation validation", () => {
@@ -17,6 +17,13 @@ describe("invitation sponsor display", () => {
     expect(parsed.searchParams.get("token")).toBe("invite-token");
     expect(parsed.searchParams.get("sponsorName")).toBe("Manisha Rao");
     expect(parsed.searchParams.get("sponsorRank")).toBe("SPA");
+  });
+
+  it("adds the existing human-readable registration identifier without replacing the invitation token", () => {
+    const url = addInvitationRegistrationIdFallback("https://crm.example/invitation?token=invite-token", "SG000041");
+    const parsed = new URL(url);
+    expect(parsed.searchParams.get("token")).toBe("invite-token");
+    expect(parsed.searchParams.get("registrationId")).toBe("SG000041");
   });
 
   it("returns null when no sponsor details are available", () => {

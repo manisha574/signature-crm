@@ -9,7 +9,8 @@ import { workflowOneSubmissionError } from "../../lib/workflow-one-error";
 import { Icon } from "../icons";
 import Logo from "../Logo";
 import { clearInvitationMemory, retainInvitationToken } from "../../lib/invitation-memory";
-import { addInvitationSponsorFallback } from "../../lib/invitation-sponsor";
+import { addInvitationRegistrationIdFallback, addInvitationSponsorFallback } from "../../lib/invitation-sponsor";
+import { associateFormDraftKey, clearAssociateFormDraft, readAssociateFormDraft, saveAssociateFormDraft } from "../../lib/associate-form-draft";
 import { buildAssociateRegistrationDetails, validateAndSubmitAssociateForm, type AssociateFormErrors, type AssociateFormKey, type AssociateFormValues } from "../../lib/associate-form-validation";
 import FormField from "./FormField";
 import FormSection from "./FormSection";
@@ -61,7 +62,7 @@ function RegistrationSubmittedCard({ registration, identifierLabel, identifier, 
       </div>
       <dl className="mt-6 overflow-hidden rounded-xl border border-blue-200 bg-sky-50/70 px-4 sm:px-6">
         <div className="grid grid-cols-[1.25rem_minmax(6rem,0.7fr)_minmax(0,1.3fr)] items-center gap-3 border-b border-slate-200 py-3.5">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-primary"><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0" /></svg><dt className="text-sm text-slate-700">Associate Name</dt><dd className="min-w-0 break-words text-sm font-bold text-slate-950">{registration.applicantName}</dd>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-primary"><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0" /></svg><dt className="text-sm text-slate-700">Applicant Name</dt><dd className="min-w-0 break-words text-sm font-bold text-slate-950">{registration.applicantName}</dd>
         </div>
         <div className="grid grid-cols-[1.25rem_minmax(6rem,0.7fr)_minmax(0,1.3fr)] items-center gap-3 border-b border-slate-200 py-3.5">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-primary"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" /></svg><dt className="text-sm text-slate-700">Associate Rank</dt><dd className="min-w-0 break-words text-sm font-bold text-slate-950">{registration.proposedRank}</dd>
@@ -108,6 +109,7 @@ export default function AddAssociateForm({
   const router = useRouter();
   const [values, setValues] = useState<AssociateFormValues>(emptyValues);
   const [declaration, setDeclaration] = useState(false);
+  const [loadedDraftKey, setLoadedDraftKey] = useState<string | null>(null);
   const [errors, setErrors] = useState<AssociateFormErrors>({});
   const [processing, setProcessing] = useState(false);
   const [formError, setFormError] = useState("");
@@ -117,6 +119,33 @@ export default function AddAssociateForm({
   const [copied, setCopied] = useState(false);
   const [successError, setSuccessError] = useState("");
   const processingRef = useRef(false);
+  const draftKey = associateFormDraftKey(joiningLinkToken, sponsor?.id);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      try {
+        const draft = readAssociateFormDraft(window.sessionStorage, draftKey);
+        if (draft) {
+          setValues({ ...emptyValues, ...draft.values });
+          setDeclaration(draft.declaration);
+        }
+      } catch {
+        // The form remains usable when browser storage is unavailable.
+      }
+      setLoadedDraftKey(draftKey);
+    }, 0);
+    return () => window.clearTimeout(timeout);
+  }, [draftKey]);
+
+  useEffect(() => {
+    if (loadedDraftKey !== draftKey) return;
+    try {
+      if (success) clearAssociateFormDraft(window.sessionStorage, draftKey);
+      else saveAssociateFormDraft(window.sessionStorage, draftKey, values, declaration);
+    } catch {
+      // Draft persistence is best-effort and must not affect registration.
+    }
+  }, [declaration, draftKey, loadedDraftKey, success, values]);
 
   useEffect(() => {
     if (!duplicateEmailToast) return;
@@ -206,7 +235,9 @@ export default function AddAssociateForm({
         ? (() => {
             const url = new URL("/invitation", window.location.origin);
             url.searchParams.set("token", result.invitationToken!);
-            return addInvitationSponsorFallback(url.toString(), sponsor);
+            const urlWithSponsor = addInvitationSponsorFallback(url.toString(), sponsor);
+            if (joiningLinkToken) return urlWithSponsor;
+            return addInvitationRegistrationIdFallback(urlWithSponsor, result.sgId);
           })()
         : null;
       setSuccess({
@@ -414,8 +445,8 @@ export default function AddAssociateForm({
       </section>
 
       <div className="flex flex-col items-stretch gap-3 pb-1 sm:flex-row sm:justify-center">
-        <button type="submit" disabled={processing} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-b-4 border-primary bg-sidebar px-7 py-3 font-bold text-white shadow-sm transition hover:bg-[#12345a] focus-visible:outline-offset-4 disabled:cursor-wait disabled:opacity-70 sm:min-w-64">
-          <Icon name="arrowRight" className="h-5 w-5" />{processing ? "Submitting…" : "Submit for Approval"}
+        <button type="submit" disabled={processing || loadedDraftKey !== draftKey} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-b-4 border-primary bg-sidebar px-7 py-3 font-bold text-white shadow-sm transition hover:bg-[#12345a] focus-visible:outline-offset-4 disabled:cursor-wait disabled:opacity-70 sm:min-w-64">
+          <Icon name="arrowRight" className="h-5 w-5" />{processing ? "Submitting…" : loadedDraftKey !== draftKey ? "Restoring form…" : "Submit for Approval"}
         </button>
       </div>
     </form>

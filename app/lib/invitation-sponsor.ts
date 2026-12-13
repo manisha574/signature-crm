@@ -15,3 +15,9 @@ export function addInvitationSponsorFallback(invitationUrl: string, sponsor: Spo
   if (sponsor.rank?.trim()) url.searchParams.set("sponsorRank", sponsor.rank.trim());
   return url.toString();
 }
+
+export function addInvitationRegistrationIdFallback(invitationUrl: string, registrationId: string): string {
+  const url = new URL(invitationUrl);
+  url.searchParams.set("registrationId", registrationId);
+  return url.toString();
+}

@@ -12,6 +12,7 @@ function InvitationForm() {
   const token = search.get("token") ?? "";
   const fallbackSponsorName = search.get("sponsorName");
   const fallbackSponsorRank = search.get("sponsorRank");
+  const fallbackRegistrationId = search.get("registrationId");
   const [invitation, setInvitation] = useState<ValidatedInvitation | null>(null);
   const [checking, setChecking] = useState(Boolean(token));
   const [password, setPassword] = useState("");
@@ -68,6 +69,9 @@ function InvitationForm() {
     : invitation?.registration?.proposed_rank ?? invitation?.account.associate_rank ?? "Not provided";
   // Query values are display-only fallbacks; validated invitation data always takes precedence.
   const sponsorLabel = getInvitationSponsorLabel(invitation?.sponsor, fallbackSponsorName, fallbackSponsorRank);
+  const registrationDisplayId = fallbackRegistrationId
+    ? invitation?.account.sg_id?.trim() || fallbackRegistrationId.trim()
+    : null;
 
   return (
     <main className="flex min-h-svh items-center justify-center bg-slate-100 px-3 py-5 text-slate-950 sm:px-6 sm:py-10">
@@ -169,6 +173,11 @@ function InvitationForm() {
                       <dt className="text-sm text-slate-700 sm:text-base">Referred By</dt>
                       <dd className="min-w-0 break-words text-sm font-bold text-slate-950 sm:text-base">{sponsorLabel ?? "Not applicable"}</dd>
                     </div>
+                    {registrationDisplayId && <div className="grid grid-cols-[1.25rem_minmax(5rem,0.65fr)_minmax(0,1.35fr)] items-center gap-3 py-3.5 sm:gap-4 sm:py-4">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-[#a58249]"><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 8h8M8 12h8M8 16h4" /></svg>
+                      <dt className="text-sm text-slate-700 sm:text-base">Registration ID</dt>
+                      <dd className="min-w-0 break-all text-sm font-bold text-slate-950 sm:text-base">{registrationDisplayId}</dd>
+                    </div>}
                   </dl>
                 </section>
               )}
