@@ -730,6 +730,100 @@ Super Admin approval uses:
 {
   "status": "APPROVED"
 }
+
+---
+
+# Phase 2D Payment Ledger Foundation
+
+## POST `/api/v1/financial/payments`
+
+Records a customer payment for authorized office verification. Associates cannot record or verify payments. The payment starts as `PENDING_VERIFICATION` and requires an `Idempotency-Key` header.
+
+```http
+POST http://localhost:3000/api/v1/financial/payments
+Content-Type: application/json
+Idempotency-Key: payment-ledger-2026-0001
+```
+
+```json
+{
+  "bookingId": "booking-uuid",
+  "customerAccountId": "customer-account-uuid",
+  "amountPaise": "10000000",
+  "paymentDate": "2026-12-13",
+  "paymentMethod": "BANK_TRANSFER",
+  "externalReference": "UTR-20261213-0001",
+  "proofMetadata": {
+    "documentReference": "proof-file-reference"
+  }
+}
+```
+
+## GET `/api/v1/financial/payments`
+
+Returns up to 100 newest payment records for authorized payment viewers. Proof metadata is excluded from this list response.
+
+## PATCH `/api/v1/financial/payments/:id/status`
+
+Authorized Accounts Admin or Super Admin verifies or rejects a payment. Rejection requires a reason.
+
+Verify:
+
+```json
+{
+  "status": "VERIFIED"
+}
+```
+
+Reject:
+
+```json
+{
+  "status": "REJECTED",
+  "rejectionReason": "Payment reference could not be confirmed."
+}
+```
+
+Payment correction, reversal, receipts, instalments, and outstanding-balance workflows remain separate follow-up work.
+
+## Phase 2G Reporting APIs
+
+```http
+GET /api/v1/financial/reports/summary
+GET /api/v1/financial/reports/reconciliation
+GET /api/v1/financial/reports/export?type=payments
+GET /api/v1/financial/reports/export?type=payouts
+GET /api/v1/financial/reports/export?type=refunds
+```
+
+Global reports and exports are currently restricted to Super Admin. They read authoritative financial tables and return CSV for supported transaction types.
+
+---
+
+# Phase 2E Payout APIs
+
+```http
+POST  /api/v1/financial/payouts/batches
+GET   /api/v1/financial/payouts/batches
+GET   /api/v1/financial/payouts/batches/:id
+PATCH /api/v1/financial/payouts/batches/:id/status
+POST  /api/v1/financial/payouts/items/:id/pay
+```
+
+Payout creation selects only approved/payable commission entitlements. Batch approval prevents self-approval. Payment execution supports partial amounts and preserves the outstanding balance. A batch becomes `PAID` only when every item is fully settled. Payout authority is temporarily restricted to Super Admin pending business confirmation of Accounts Admin stage permissions.
+
+Additional Phase 2D endpoints:
+
+```http
+GET  /api/v1/financial/payments/:id
+POST /api/v1/financial/payments/:id/reverse
+POST /api/v1/financial/payments/:id/receipt
+POST /api/v1/financial/bookings/:id/installments
+GET  /api/v1/financial/bookings/:id/installments
+GET  /api/v1/financial/bookings/:id/ledger
+```
+
+Payment proof detail is restricted to authorized office users. Reversal is Super Admin-only and creates a linked reversal transaction. Ledger responses include verified collections and outstanding paise; no interest, late-fee, or penalty calculations are performed.
 ```
 ```
 

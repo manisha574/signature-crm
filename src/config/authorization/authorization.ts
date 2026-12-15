@@ -67,6 +67,7 @@ export const PERMISSIONS = {
   COMMISSION_STATEMENTS_MANAGE: "commission_statements.manage",
   PAYMENTS_RECORD: "payments.record",
   PAYMENTS_VERIFY: "payments.verify",
+  PAYOUTS_MANAGE: "payouts.manage",
 } as const;
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 const all = Object.values(PERMISSIONS);
