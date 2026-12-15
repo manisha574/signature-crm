@@ -1,0 +1,8 @@
+import { z } from "zod";
+import { PERMISSIONS } from "@/src/config/authorization/authorization";
+import { authorizeRequest } from "@/src/lib/auth/authorize";
+import { createSupabaseAdminClient } from "@/src/lib/auth/supabase";
+import { writeAudit } from "@/src/lib/auth/audit";
+import { jsonError, jsonSuccess } from "@/src/lib/http/response";
+const schema = z.object({ reason: z.string().trim().min(1).max(500) });
+export async function POST(request: Request, context: { params: Promise<unknown> }) { const auth = await authorizeRequest(PERMISSIONS.PAYMENTS_VERIFY); if (auth.response) return auth.response; if (!auth.identity!.office_role || !["ADMIN", "SUPER_ADMIN"].includes(auth.identity!.office_role)) return jsonError("FORBIDDEN", "Only authorized office users can request cancellation.", 403); const parsed = schema.safeParse(await request.json().catch(() => null)); if (!parsed.success) return jsonError("INVALID_REQUEST", "A cancellation reason is required.", 400); const { id } = await context.params as { id: string }; const result = await createSupabaseAdminClient().from("cancellation_requests").insert({ booking_id: id, reason: parsed.data.reason, requested_by_user_id: auth.identity!.auth_user_id }).select("id,booking_id,reason,status,requested_by_user_id,created_at").single(); if (result.error) return jsonError(result.error.code === "23505" ? "CANCELLATION_EXISTS" : "CANCELLATION_CREATE_FAILED", "Unable to create cancellation request.", result.error.code === "23505" ? 409 : 500); await writeAudit("BOOKING_CANCELLATION_REQUESTED", auth.identity!.auth_user_id, auth.identity!.auth_user_id, { bookingId: id, cancellationId: result.data.id }); return jsonSuccess(result.data, 201); }

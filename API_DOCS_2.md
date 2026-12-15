@@ -786,6 +786,32 @@ Reject:
 
 Payment correction, reversal, receipts, instalments, and outstanding-balance workflows remain separate follow-up work.
 
+## Phase 2G Reporting APIs
+
+```http
+GET /api/v1/financial/reports/summary
+GET /api/v1/financial/reports/reconciliation
+GET /api/v1/financial/reports/export?type=payments
+GET /api/v1/financial/reports/export?type=payouts
+GET /api/v1/financial/reports/export?type=refunds
+```
+
+Global reports and exports are currently restricted to Super Admin. They read authoritative financial tables and return CSV for supported transaction types.
+
+---
+
+# Phase 2E Payout APIs
+
+```http
+POST  /api/v1/financial/payouts/batches
+GET   /api/v1/financial/payouts/batches
+GET   /api/v1/financial/payouts/batches/:id
+PATCH /api/v1/financial/payouts/batches/:id/status
+POST  /api/v1/financial/payouts/items/:id/pay
+```
+
+Payout creation selects only approved/payable commission entitlements. Batch approval prevents self-approval. Payment execution supports partial amounts and preserves the outstanding balance. A batch becomes `PAID` only when every item is fully settled. Payout authority is temporarily restricted to Super Admin pending business confirmation of Accounts Admin stage permissions.
+
 Additional Phase 2D endpoints:
 
 ```http
