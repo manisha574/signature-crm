@@ -2,6 +2,7 @@ import type { DashboardStat, QuickAction, VisibilityCondition } from "../mock-da
 import { rankLadder } from "../mock-data";
 import type { ActivityItem, ProjectTile, TableEntry } from "./types";
 import { createRoleScaffold } from "./scaffold";
+import { PAYMENT_SCREENS } from "../payments-navigation";
 
 const allRolesVisible: VisibilityCondition = { ranks: [...rankLadder], statuses: ["Active"] };
 const stats: DashboardStat[] = [
@@ -13,9 +14,9 @@ const stats: DashboardStat[] = [
 ];
 const actions: QuickAction[] = [
   { label: "Add Associate", icon: "userPlus", href: "/associates/new", tone: "blue", visibleWhen: allRolesVisible },
-  { label: "Add Customer", icon: "customers", href: "#add-customer", tone: "green", visibleWhen: allRolesVisible },
-  { label: "Add Project", icon: "project", href: "#add-project", tone: "purple", visibleWhen: allRolesVisible },
-  { label: "Manage Projects", icon: "list", href: "#manage-projects", tone: "neutral", visibleWhen: allRolesVisible },
+  { label: "Add Customer", icon: "customers", href: "/admin/customers", tone: "green", visibleWhen: allRolesVisible },
+  { label: "Add Project", icon: "project", href: "/admin/projects/add", tone: "purple", visibleWhen: allRolesVisible },
+  { label: "Manage Projects", icon: "list", href: "/admin/projects/manage", tone: "neutral", visibleWhen: allRolesVisible },
   { label: "System Settings", icon: "settings", href: "#settings", tone: "blue", visibleWhen: allRolesVisible },
 ];
 const projects: ProjectTile[] = [
@@ -41,18 +42,26 @@ export const superAdminDashboard = createRoleScaffold({
   associateId: null, welcomeSubtitle: "", welcomeDetails: [{ label: "", value: "Full System Access" }, { label: "", value: "Manage Users, Projects, Plots, Approvals, Payments, Reports" }],
   sidebarItems: [
     { id: "dashboard", label: "Dashboard", href: "/", icon: "home" },
-    { id: "users", label: "User Management", icon: "team", defaultExpanded: true, children: [{ id: "associate-users", label: "Associates", href: "#associates" }, { id: "approval-requests", label: "Approval Requests", href: "/associates/approvals" }, { id: "customer-users", label: "Customers", href: "#customers" }, { id: "admin-users", label: "Admins", href: "/admins" }, { id: "add-admin", label: "Add Admin", href: "/admins/new" }, { id: "add-associate", label: "Add Associate", href: "/associates/new" }] },
-    { id: "projects", label: "Projects & Plots", icon: "project", defaultExpanded: true, children: [{ id: "add-project", label: "Add Project", href: "#add-project" }, { id: "manage-projects", label: "Manage Projects", href: "#manage-projects" }, { id: "plot-inventory", label: "Plot Inventory", href: "#plot-inventory" }] },
-    { id: "customers", label: "Customers", href: "#customers", icon: "customers" },
+    { id: "users", label: "User Management", icon: "team", defaultExpanded: true, children: [{ id: "associate-users", label: "Associates", href: "/admin/associates" }, { id: "approval-requests", label: "Approval Requests", href: "/associates/approvals" }, { id: "customer-users", label: "Customers", href: "/admin/customers" }, { id: "admin-users", label: "Admins", href: "/admins" }, { id: "add-admin", label: "Add Admin", href: "/admins/new" }, { id: "add-associate", label: "Add Associate", href: "/associates/new" }] },
+    { id: "projects", label: "Projects & Plots", icon: "project", defaultExpanded: true, children: [{ id: "add-project", label: "Add Project", href: "/admin/projects/add" }, { id: "manage-projects", label: "Manage Projects", href: "/admin/projects/manage" }, { id: "plot-inventory", label: "Plot Inventory", href: "/admin/projects/plots" }] },
+    { id: "customers", label: "Customers", href: "/admin/customers", icon: "customers" },
     { id: "investors", label: "Investors", href: "#investors", icon: "investors" },
-    { id: "bookings", label: "Bookings", href: "#bookings", icon: "bookings" },
-    { id: "payments", label: "Payments", href: "#payments", icon: "payments", requires: "financial" },
-    { id: "commission-payouts", label: "Commission & Payouts", href: "#commission-payouts", icon: "commission" },
+    { id: "bookings", label: "Bookings", href: "/bookings", icon: "bookings" },
+    { id: "payments", label: "Payments", icon: "payments", requires: "financial", autoExpandOnActive: true, highlightActiveChild: true, children: PAYMENT_SCREENS.map((screen) => ({ id: `payment-${screen.id}`, label: screen.label, href: screen.href, icon: screen.icon })) },
+    { id: "commission-payouts", label: "Commission & Payouts", icon: "commission", requires: "financial", autoExpandOnActive: true, highlightActiveChild: true, children: [
+      { id: "commission-overview", label: "Commission Overview", href: "/admin/commission" },
+      { id: "commission-records", label: "Commission Records", href: "/admin/commission/records" },
+      { id: "payout-requests", label: "Payout Requests", href: "/admin/commission/payout-requests" },
+      { id: "approval-queue", label: "Approval Queue", href: "/admin/commission/approval-queue" },
+      { id: "payouts-disbursed", label: "Payouts (Disbursed)", href: "/admin/commission/disbursed" },
+      { id: "commission-rules", label: "Commission Rules", href: "/admin/commission/rules" },
+      { id: "hierarchy-targets", label: "Hierarchy & Targets", href: "/admin/commission/hierarchy-targets" },
+    ] },
     { id: "reports", label: "Reports & Analytics", href: "#reports", icon: "reports" },
     { id: "master-data", label: "Master Data", icon: "layers", children: [{ id: "master-projects", label: "Projects", href: "#master-projects" }] },
     { id: "settings", label: "Settings", href: "#settings", icon: "settings" },
   ],
-  topbarActions: [{ label: "Add Associate", icon: "userPlus", href: "/associates/new" }, { label: "Add Customer", icon: "customers" }],
+  topbarActions: [{ label: "Add Associate", icon: "userPlus", href: "/associates/new" }, { label: "Add Customer", icon: "customers", href: "/admin/customers" }],
   financial: true,
   showChildBullets: true,
   rowOrder: { salesProjects: ["salesChart", "projectOverview"] },

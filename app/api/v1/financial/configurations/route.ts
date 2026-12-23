@@ -11,7 +11,15 @@ export async function GET() {
   const auth = await authorizeRequest(PERMISSIONS.FINANCIAL_CONFIG_VIEW);
   if (auth.response) return auth.response;
   const { data, error } = await createSupabaseAdminClient().from("financial_configurations").select("id,version,effective_from,effective_to,status,configuration,created_by_user_id,activated_by_user_id,created_at,activated_at").order("effective_from", { ascending: false });
-  if (error) return jsonError("FINANCIAL_CONFIG_LOOKUP_FAILED", "Unable to load financial configurations.", 500);
+  if (error) {
+    // Log only PostgREST's diagnostic code/message; never include auth cookies,
+    // API keys, request headers, or account identity in server logs.
+    console.error("Financial configuration lookup failed", {
+      code: error.code ?? "UNKNOWN",
+      message: error.message,
+    });
+    return jsonError("FINANCIAL_CONFIG_LOOKUP_FAILED", "Unable to load financial configurations.", 500);
+  }
   return jsonSuccess(data);
 }
 

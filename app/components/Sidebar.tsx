@@ -1,12 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import type { DashboardConfig, SidebarItem } from "../lib/dashboards/types";
 import { Icon } from "./icons";
 import Logo from "./Logo";
 import SidebarGroup from "./SidebarGroup";
 import SignOutButton from "./SignOutButton";
+
+function subscribeToHash(callback: () => void) {
+  window.addEventListener("hashchange", callback);
+  return () => window.removeEventListener("hashchange", callback);
+}
+
+function getHash() {
+  return window.location.hash;
+}
 
 type SidebarProps = {
   onNavigate?: () => void;
@@ -18,6 +27,7 @@ type SidebarProps = {
 export default function Sidebar({ onNavigate, config, permissions, submenuPrefix }: SidebarProps) {
   const pathname = usePathname();
   const [expansionOverride, setExpansionOverride] = useState<Record<string, boolean>>({});
+  const activeHash = useSyncExternalStore(subscribeToHash, getHash, () => "");
 
   const visibleItems = config.items.filter((item) => !item.requires || permissions[item.requires]);
   const visibleChildren = (item: SidebarItem) => (item.children ?? []).filter((child) => !child.requires || permissions[child.requires]);
@@ -34,7 +44,11 @@ export default function Sidebar({ onNavigate, config, permissions, submenuPrefix
           {visibleItems.map((item) => {
             const children = visibleChildren(item);
             const hasChildren = children.length > 0;
-            const expanded = expansionOverride[item.id] ?? item.defaultExpanded ?? false;
+            const activeChild = children.some((child) => child.href.startsWith("#")
+              ? activeHash === child.href
+              : pathname === child.href || pathname.startsWith(`${child.href}/`));
+            const expanded = expansionOverride[item.id] ?? (item.autoExpandOnActive && activeChild ? true : item.defaultExpanded ?? false);
+            const activePath = `${pathname}${activeHash}`;
             const isActive = item.href === pathname || (item.id === "bookings" && pathname === "/bookings");
             if (hasChildren) {
               return (
@@ -44,12 +58,13 @@ export default function Sidebar({ onNavigate, config, permissions, submenuPrefix
                   icon={item.icon}
                   items={children}
                   expanded={expanded}
+                  highlightActive={item.highlightActiveChild ?? false}
                   submenuId={`${submenuPrefix}-${item.id}`}
                   showChildBullets={config.showChildBullets ?? false}
                   compact={config.showChildBullets ?? false}
                   onToggle={() => setExpansionOverride((previous) => ({ ...previous, [item.id]: !expanded }))}
                   onNavigate={onNavigate}
-                  activePath={pathname}
+                  activePath={activePath}
                 />
               );
             }

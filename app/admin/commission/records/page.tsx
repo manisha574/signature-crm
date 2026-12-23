@@ -1,0 +1,14 @@
+import { Suspense } from "react";
+import DashboardShell from "@/app/components/DashboardShell";
+import NoAccess from "@/app/components/NoAccess";
+import AdminCommissionPage from "@/app/components/admin/AdminCommissionPage";
+import { getCommissionDashboardAccess } from "@/app/lib/admin-commission-access";
+
+async function CommissionRecordsContent() {
+  const access = await getCommissionDashboardAccess();
+  if (!access) return <NoAccess />;
+  return <DashboardShell config={{ ...access.config, topbar: { ...access.config.topbar, title: "Commission & Payouts" } }}><AdminCommissionPage section="records" canManagePolicy={access.canManagePolicy} canCreateTargets={access.canCreateTargets} canEvaluateTargets={access.canEvaluateTargets} canManagePayouts={access.canManagePayouts} canViewGlobalReports={access.canViewGlobalReports} canViewTransactions={access.canViewTransactions} canCreateTransactions={access.canCreateTransactions} canPreviewCommission={access.canPreviewCommission} canManageCalculations={access.canManageCalculations} canSetFinalPrice={access.canSetFinalPrice} canManageStatements={access.canManageStatements} isSuperAdmin={access.isSuperAdmin} /></DashboardShell>;
+}
+export default function CommissionRecordsPage() {
+  return <Suspense fallback={<div className="p-6 text-sm text-slate-600">Loading Commission Records…</div>}><CommissionRecordsContent /></Suspense>;
+}

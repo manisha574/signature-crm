@@ -25,6 +25,8 @@ const stats: DashboardStat[] = [
   { label: "My Commission", value: 4_850_000, icon: "commission", tone: "commission", formatAsCurrency: true, requires: "inOfficeCommission" },
 ];
 
+
+
 export const inOfficeDashboard = createRoleScaffold({
   role: "in-office", name: "Office Associate", initials: "O", accountType: "Office Associate", officeRole: "Office Associate", associateRank: null,
   associateId: null, badge: "Office Associate", welcomeSubtitle: "", welcomeDetails: [{ label: "Office ID", value: "OFF001" }, { label: "Role", value: "In-Office Associate" }, { label: "Location", value: "Head Office, Bangalore" }],

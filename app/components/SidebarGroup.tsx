@@ -7,6 +7,7 @@ export default function SidebarGroup({
   icon,
   items,
   expanded,
+  highlightActive = false,
   showChildBullets = false,
   compact = false,
   submenuId,
@@ -18,6 +19,7 @@ export default function SidebarGroup({
   icon: IconName;
   items: SidebarChild[];
   expanded: boolean;
+  highlightActive?: boolean;
   showChildBullets?: boolean;
   compact?: boolean;
   submenuId: string;
@@ -35,7 +37,7 @@ export default function SidebarGroup({
       <ul id={submenuId} hidden={!expanded} className={`ml-6 border-l border-white/15 ${compact ? "mt-0.5 space-y-0 pl-3" : "mt-1 space-y-0.5 pl-4"}`}>
         {items.map((child) => (
           <li key={child.id}>
-            <a href={child.href} onClick={onNavigate} aria-current={activePath === child.href ? "page" : undefined} className={`flex items-center gap-2 rounded-md px-2 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-offset-2 ${compact ? "min-h-7 text-[13px]" : "min-h-9 text-[14px]"} ${activePath === child.href ? "font-semibold text-white" : "text-slate-200"}`}>
+            <a href={child.href} onClick={onNavigate} aria-current={activePath === child.href || Boolean(child.href.startsWith("#") && activePath?.endsWith(child.href)) ? "page" : undefined} className={`flex items-center gap-2 rounded-md px-2 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-offset-2 ${compact ? "min-h-7 text-[13px]" : "min-h-9 text-[14px]"} ${activePath === child.href || Boolean(child.href.startsWith("#") && activePath?.endsWith(child.href)) ? highlightActive ? "bg-primary font-semibold text-white shadow-sm" : "font-semibold text-white" : "text-slate-200"}`}>
               {showChildBullets && <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />}
               {child.label}
             </a>

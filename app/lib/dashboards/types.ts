@@ -25,6 +25,8 @@ export type SidebarItem = {
   href?: string;
   icon: IconName;
   defaultExpanded?: boolean;
+  autoExpandOnActive?: boolean;
+  highlightActiveChild?: boolean;
   requires?: keyof DashboardPermissions;
   children?: SidebarChild[];
 };
